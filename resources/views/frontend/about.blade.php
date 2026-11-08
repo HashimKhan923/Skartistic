@@ -24,7 +24,8 @@
 /* ======================================================
    1. HERO
    ====================================================== */
-.ab-hero { padding:80px 0 48px; }
+.ab-hero { padding:110px 0 48px; }
+.ab-hero .breadcrumb { margin-bottom:0 }
 .ab-hero-tag {
   color:var(--ab-purple);
   font-size:14px;
@@ -134,8 +135,8 @@
   opacity:0; transform:translateY(18px);
 }
 .ab-award-item.ab-visible { animation:ab-fadeup .55s ease forwards; }
-.ab-award-logo { width:190px; max-width:100%; height:120px; padding:14px; object-fit:contain; background:#fff; border-radius:16px; border:1px solid var(--ab-border) }
-.ab-award-brand  { width:190px; max-width:100%; height:120px; display:flex; align-items:center; justify-content:center; text-align:center; padding:14px; font-size:20px; font-weight:800; color:var(--ab-text); background:var(--ab-bg); border-radius:16px; border:1px solid var(--ab-border); letter-spacing:-.01em; }
+.ab-award-logo { width:190px; max-width:100%; height:120px; object-fit:contain; background:none; border:0 }
+.ab-award-brand  { width:190px; max-width:100%; height:120px; display:flex; align-items:center; justify-content:center; text-align:center; font-size:20px; font-weight:800; color:var(--ab-text); background:none; border:0; letter-spacing:-.01em; }
 .ab-award-achiev { font-size:15px; font-weight:700; margin-top:6px; color:var(--ab-text); text-align:center; line-height:1.4; }
 .ab-award-year   { font-size:13.5px; color:var(--ab-muted); }
 
@@ -323,6 +324,7 @@
      ============================================================ --}}
 <section class="ab-hero">
   <div class="container">
+    <div class="breadcrumb"><a href="{{ route('home') }}">Home</a><span class="sep">/</span><span>About</span></div>
     <span class="ab-hero-tag">{{ $about->hero_tag ?? 'About us' }}</span>
     <h1>{{ $about->hero_title ?? "Building Tomorrow's Digital Frontier" }}</h1>
     <p class="ab-hero-sub">{{ $about->hero_subtitle ?? 'We are a team of developers who are passionate about building beautiful and functional websites and mobile apps.' }}</p>
