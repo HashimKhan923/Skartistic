@@ -17,7 +17,7 @@
 
         <div class="card">
             <div class="card-head">
-                <div class="card-title">{{ isset($portfolio) ? '✏️ Edit Project' : '🎨 New Project' }}</div>
+                <div class="card-title">{{ isset($portfolio) ? 'Edit Project' : 'New Project' }}</div>
                 <a href="{{ route('admin.portfolio.index') }}" class="btn btn-ghost btn-sm">← Back</a>
             </div>
             <div class="card-body">
@@ -63,7 +63,7 @@
             </div>
         </div>
         <div style="margin-top:16px;display:flex;gap:10px">
-            <button type="submit" class="btn btn-primary">💾 {{ isset($portfolio) ? 'Update Project' : 'Add Project' }}</button>
+            <button type="submit" class="btn btn-primary"><x-icon name="save" :size="16"/> {{ isset($portfolio) ? 'Update Project' : 'Add Project' }}</button>
             <a href="{{ route('admin.portfolio.index') }}" class="btn btn-ghost">Cancel</a>
         </div>
     </form>
@@ -71,7 +71,7 @@
     {{-- Sidebar --}}
     <div style="position:sticky;top:92px;display:flex;flex-direction:column;gap:16px">
         <div class="card">
-            <div class="card-head"><div class="card-title">⚙️ Options</div></div>
+            <div class="card-head"><div class="card-title"><x-icon name="settings"/> Options</div></div>
             <div class="card-body">
                 <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px">
                     <label class="form-check"><input type="checkbox" name="is_published" value="1" {{ old('is_published', $portfolio->is_published ?? true) ? 'checked' : '' }} form="pForm"><span>Published (visible)</span></label>
@@ -85,7 +85,7 @@
         </div>
 
         <div class="card">
-            <div class="card-head"><div class="card-title">🖼️ Thumbnail</div></div>
+            <div class="card-head"><div class="card-title"><x-icon name="image"/> Thumbnail</div></div>
             <div class="card-body">
                 @if(isset($portfolio) && $portfolio->thumbnail)
                 <img src="{{ asset('storage/'.$portfolio->thumbnail) }}" style="width:100%;height:140px;object-fit:cover;border-radius:10px;margin-bottom:10px">
@@ -105,7 +105,7 @@
             .pf-thumb input:checked ~ .pf-del{background:#fff;color:#dc2626;z-index:1}
             .pf-thumb input:focus-visible ~ .pf-del{outline:3px solid var(--p);outline-offset:2px}
             </style>
-            <div class="card-head"><div class="card-title">📸 Gallery Images</div></div>
+            <div class="card-head"><div class="card-title"><x-icon name="image"/> Gallery Images</div></div>
             <div class="card-body">
                 @if(isset($portfolio) && $portfolio->images && count($portfolio->images))
                 <div class="img-grid">
@@ -113,12 +113,12 @@
                     <label class="img-thumb-wrap pf-thumb" title="Mark for deletion">
                         <img src="{{ asset('storage/'.$img) }}" alt="">
                         <input type="checkbox" name="remove_images[]" value="{{ $img }}" form="pForm" aria-label="Delete this image">
-                        <span class="pf-del" aria-hidden="true">✕</span>
+                        <span class="pf-del" aria-hidden="true"><x-icon name="x" :size="22"/></span>
                         <span class="pf-note">Will be deleted</span>
                     </label>
                     @endforeach
                 </div>
-                <div class="form-hint" style="margin-top:8px">{{ count($portfolio->images) }} image(s). Click ✕ on any image, then save the project to delete it. Click again to keep it.</div>
+                <div class="form-hint" style="margin-top:8px">{{ count($portfolio->images) }} image(s). Click the cross on any image, then save the project to delete it. Click again to keep it.</div>
                 @endif
                 <input type="file" name="images[]" accept="image/*" multiple class="form-control" style="{{ (isset($portfolio) && $portfolio->images) ? 'margin-top:10px' : '' }}" form="pForm">
                 <div class="form-hint">Select multiple images for the gallery</div>

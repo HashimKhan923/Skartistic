@@ -82,6 +82,6 @@
 
 <div id="lightbox" role="dialog" aria-modal="true" aria-label="Image preview" onclick="if(event.target===this)closeLightbox()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:99999;align-items:center;justify-content:center">
   <img id="lb-img" alt="" style="max-width:90vw;max-height:90vh;object-fit:contain">
-  <button type="button" class="lb-close" aria-label="Close preview" onclick="closeLightbox()">✕</button>
+  <button type="button" class="lb-close" aria-label="Close preview" onclick="closeLightbox()"><x-icon name="x" size="18"/></button>
 </div>
 @endsection

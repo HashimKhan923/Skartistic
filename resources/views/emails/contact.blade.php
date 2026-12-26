@@ -4,10 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <style>
-  body { margin: 0; padding: 0; background: #f1f4f9; font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif; }
+  body { margin: 0; padding: 0; background: #f1f4f9; font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif; }
   .wrapper { max-width: 600px; margin: 40px auto; background: #fff; border-radius: 20px; overflow: hidden; box-shadow: 0 4px 40px rgba(0,0,0,0.08); }
-  .header { background: linear-gradient(135deg, #6655e7, #06b6d4); padding: 40px 36px; text-align: center; }
-  .header-icon { font-size: 3rem; display: block; margin-bottom: 12px; }
+  .header { background: linear-gradient(135deg, #2c2464, #6655e7); padding: 40px 36px; text-align: center; }
   .header h1 { color: #fff; margin: 0; font-size: 1.5rem; font-weight: 700; letter-spacing: -0.5px; }
   .header p { color: rgba(255,255,255,0.75); margin: 6px 0 0; font-size: 14px; }
   .body { padding: 36px; }
@@ -17,14 +16,13 @@
   .field-value { font-size: 15px; color: #1e293b; line-height: 1.6; }
   .message-box { background: #f8fafc; border-radius: 12px; padding: 20px; border-left: 4px solid #6655e7; }
   .cta { text-align: center; padding: 28px 36px; background: #f8fafc; border-top: 1px solid #e8ecf0; }
-  .btn { display: inline-block; background: linear-gradient(135deg, #6655e7, #06b6d4); color: #fff; padding: 14px 32px; border-radius: 10px; font-weight: 700; font-size: 14px; text-decoration: none; }
+  .btn { display: inline-block; background: linear-gradient(135deg, #2c2464, #6655e7); color: #fff; padding: 14px 32px; border-radius: 10px; font-weight: 700; font-size: 14px; text-decoration: none; }
   .footer { text-align: center; padding: 20px; font-size: 12px; color: #94a3b8; }
 </style>
 </head>
 <body>
 <div class="wrapper">
   <div class="header">
-    <span class="header-icon">📬</span>
     <h1>New Contact Message</h1>
     <p>Someone reached out through your website</p>
   </div>

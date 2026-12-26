@@ -3,7 +3,7 @@
 @section('content')
 <div class="card">
     <div class="card-header">
-        <div class="card-title">{{ isset($page) ? '✏️ Edit Page' : '➕ New Page' }}</div>
+        <div class="card-title">{{ isset($page) ? 'Edit Page' : 'New Page' }}</div>
         <a href="{{ route('admin.pages.index') }}" class="btn btn-secondary">← Back</a>
     </div>
     <form method="POST" action="{{ isset($page) ? route('admin.pages.update', $page) : route('admin.pages.store') }}">
@@ -41,7 +41,7 @@
                 Show in Navigation Menu
             </label>
         </div>
-        <button type="submit" class="btn btn-primary">💾 Save Page</button>
+        <button type="submit" class="btn btn-primary"><x-icon name="save" :size="16"/> Save Page</button>
     </form>
 </div>
 @endsection

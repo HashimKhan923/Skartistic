@@ -6,7 +6,7 @@
     <div>
         <div class="card">
             <div class="card-head">
-                <div class="card-title">📬 Message Details</div>
+                <div class="card-title"><x-icon name="mail"/> Message Details</div>
                 <a href="{{ route('admin.contacts.index') }}" class="btn btn-ghost btn-sm">← Back</a>
             </div>
             <div class="card-body">
@@ -28,20 +28,20 @@
     </div>
     <div style="position:sticky;top:92px;display:flex;flex-direction:column;gap:16px">
         <div class="card">
-            <div class="card-head"><div class="card-title">⚡ Quick Reply</div></div>
+            <div class="card-head"><div class="card-title"><x-icon name="zap"/> Quick Reply</div></div>
             <div class="card-body">
                 <a href="mailto:{{ $contact->email }}?subject=Re: {{ $contact->subject ?? 'Your inquiry' }}" class="btn btn-primary" style="display:flex;width:100%;justify-content:center;margin-bottom:10px">
-                    ✉️ Reply via Email
+                    <x-icon name="mail" :size="16"/> Reply via Email
                 </a>
                 @if($contact->phone)
                 <a href="tel:{{ $contact->phone }}" class="btn btn-ghost" style="display:flex;width:100%;justify-content:center">
-                    📞 Call {{ $contact->phone }}
+                    <x-icon name="phone" :size="16"/> Call {{ $contact->phone }}
                 </a>
                 @endif
             </div>
         </div>
         <div class="card">
-            <div class="card-head"><div class="card-title">🗑️ Danger Zone</div></div>
+            <div class="card-head"><div class="card-title"><x-icon name="trash"/> Danger Zone</div></div>
             <div class="card-body">
                 <form method="POST" action="{{ route('admin.contacts.destroy', $contact) }}" onsubmit="return confirm('Permanently delete this message?')">
                     @csrf @method('DELETE')

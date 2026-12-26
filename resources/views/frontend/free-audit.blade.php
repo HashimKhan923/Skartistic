@@ -1,36 +1,29 @@
 @extends('frontend.layouts.app')
 @section('title','Free Website Audit — '.($settings['site_name']??'SK Artistic'))
 @section('content')
-<div class="page-hero">
-  <div class="page-hero-grid"></div><div class="page-hero-orb"></div>
-  <div class="container">
-    <div class="breadcrumb"><a href="{{ route('home') }}">Home</a><span class="sep">/</span><span>Free Audit</span></div>
-    <h1>Free <span class="g">audit.</span></h1>
-    <p>We'll review your site and tell you exactly what's holding it back — for free, no strings.</p>
-  </div>
-</div>
+<x-page-hero key="audit.hero" crumb="Free Audit" sub="We'll review your site and tell you exactly what's holding it back, for free, no strings."/>
 <section class="section">
   <div class="container">
-    <div class="reveal" style="margin-bottom:36px"><div class="s-tag">What's Included</div><h2 class="s-h">Your digital presence, <span class="g2">reviewed.</span></h2></div>
+    <x-sec-head key="audit.list"/>
     <div class="split">
       <div class="reveal-l">
 <p style="font-size:16px;color:var(--muted);line-height:1.85;font-weight:400;margin-bottom:48px">Not an automated report — a real human reviews your site and gives you actionable, personalised feedback within 48 hours.</p>
         <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:48px">
-          <div class="audit-item"><div class="audit-item-icon">🎨</div><div><h4>Design & UX Review</h4><p>Is your site compelling? Does it guide users toward conversion effectively?</p></div></div>
-          <div class="audit-item"><div class="audit-item-icon">⚡</div><div><h4>Performance Analysis</h4><p>Load speed, Core Web Vitals, and technical health checks that matter for rankings.</p></div></div>
-          <div class="audit-item"><div class="audit-item-icon">🔍</div><div><h4>SEO Overview</h4><p>How visible are you on Google? On-page SEO assessment with real recommendations.</p></div></div>
-          <div class="audit-item"><div class="audit-item-icon">📱</div><div><h4>Mobile Experience</h4><p>How your site looks and performs on every screen size and device.</p></div></div>
-          <div class="audit-item"><div class="audit-item-icon">🎯</div><div><h4>Conversion Audit</h4><p>Where are you losing visitors? CTA clarity, form UX, and trust signal review.</p></div></div>
+          <div class="audit-item"><div class="audit-item-icon"><x-icon name="palette" size="22"/></div><div><h4>Design & UX Review</h4><p>Is your site compelling? Does it guide users toward conversion effectively?</p></div></div>
+          <div class="audit-item"><div class="audit-item-icon"><x-icon name="zap" size="22"/></div><div><h4>Performance Analysis</h4><p>Load speed, Core Web Vitals, and technical health checks that matter for rankings.</p></div></div>
+          <div class="audit-item"><div class="audit-item-icon"><x-icon name="search" size="22"/></div><div><h4>SEO Overview</h4><p>How visible are you on Google? On-page SEO assessment with real recommendations.</p></div></div>
+          <div class="audit-item"><div class="audit-item-icon"><x-icon name="smartphone" size="22"/></div><div><h4>Mobile Experience</h4><p>How your site looks and performs on every screen size and device.</p></div></div>
+          <div class="audit-item"><div class="audit-item-icon"><x-icon name="target" size="22"/></div><div><h4>Conversion Audit</h4><p>Where are you losing visitors? CTA clarity, form UX, and trust signal review.</p></div></div>
         </div>
         <div style="background:rgba(var(--accent-rgb),.04);border:1px solid rgba(var(--accent-rgb),.15);padding:20px 24px;display:flex;gap:14px;align-items:flex-start">
-          <span style="color:var(--cyan);font-size:1.2rem;flex-shrink:0">✦</span>
+          <span style="color:var(--cyan);flex-shrink:0"><x-icon name="badge-check" size="22"/></span>
           <p style="font-size:14px;color:var(--muted);line-height:1.7;font-weight:400"><strong style="color:var(--text)">100% free, zero obligation.</strong> Personalised report delivered within 48 hours. No sales pressure, no strings attached.</p>
         </div>
       </div>
       <div class="reveal-r">
         <div class="form-card">
-          @if(session('success'))<div class="flash-success"><span class="icon">✓</span><span class="msg">{{ session('success') }}</span></div>@endif
-          <div style="font-family:var(--font-d);font-size:1.8rem;letter-spacing:1px;color:var(--text);margin-bottom:6px">REQUEST YOUR <span style="color:var(--accent)">FREE AUDIT</span></div>
+          @if(session('success'))<div class="flash-success"><span class="icon"><x-icon name="check" size="18" stroke="2.6"/></span><span class="msg">{{ session('success') }}</span></div>@endif
+          <div style="font-size:1.5rem;font-weight:800;color:var(--text);margin-bottom:6px">Request your <span style="color:var(--accent)">free audit</span></div>
           <p style="font-size:13.5px;color:var(--dim);margin-bottom:32px;font-weight:400">Fill in your details — we'll respond within 48 hours.</p>
           <form action="{{ route('audit.submit') }}" method="POST" class="m-form" data-busy="Submitting…">
             @csrf

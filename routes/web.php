@@ -22,6 +22,14 @@ use App\Http\Controllers\Admin\AnalyticsController;
 use App\Http\Controllers\Admin\AuditLeadController;
 use App\Http\Controllers\Admin\SeoController;
 use App\Http\Controllers\Admin\AboutController;
+use App\Http\Controllers\Admin\AnnouncementController;
+use App\Http\Controllers\Admin\DocumentController;
+use App\Http\Controllers\Admin\HeadingController;
+use App\Http\Controllers\Admin\PlanToolsController;
+use App\Http\Controllers\Admin\ProfileController;
+use App\Http\Controllers\Admin\TechnologyController;
+use App\Http\Controllers\Admin\TrustController;
+use App\Http\Controllers\Admin\WorkController;
 
 /*
 |--------------------------------------------------------------------------
@@ -80,7 +88,71 @@ Route::prefix('admin')->name('admin.')->group(function () {
         // Dashboard
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
+        Route::get('/dashboard/data', [DashboardController::class, 'data'])->name('dashboard.data');
+        Route::get('/notifications', [DashboardController::class, 'notifications'])->name('notifications');
+        Route::get('/search', [DashboardController::class, 'search'])->name('search');
+
+        // Profile
+        Route::get('/profile', [ProfileController::class, 'edit'])->name('profile');
+        Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+
+        // Announcement bar
+        Route::post('/announcements/enable', [AnnouncementController::class, 'enable'])->name('announcements.enable');
+        Route::post('/announcements/{announcement}/toggle', [AnnouncementController::class, 'toggle'])->name('announcements.toggle');
+        Route::resource('announcements', AnnouncementController::class)->only(['index', 'store', 'update', 'destroy']);
+
+        // Section headings
+        Route::get('/headings', [HeadingController::class, 'index'])->name('headings.index');
+        Route::put('/headings/{key}', [HeadingController::class, 'update'])->name('headings.update');
+        Route::delete('/headings/{key}', [HeadingController::class, 'destroy'])->name('headings.destroy');
+
+        // Verified & partners
+        Route::get('/trust', [TrustController::class, 'index'])->name('trust.index');
+        Route::post('/trust/groups', [TrustController::class, 'storeGroup'])->name('trust.groups.store');
+        Route::put('/trust/groups/{group}', [TrustController::class, 'updateGroup'])->name('trust.groups.update');
+        Route::delete('/trust/groups/{group}', [TrustController::class, 'destroyGroup'])->name('trust.groups.destroy');
+        Route::post('/trust/items', [TrustController::class, 'storeItem'])->name('trust.items.store');
+        Route::put('/trust/items/{item}', [TrustController::class, 'updateItem'])->name('trust.items.update');
+        Route::delete('/trust/items/{item}', [TrustController::class, 'destroyItem'])->name('trust.items.destroy');
+
+        // Technology logos
+        Route::resource('technologies', TechnologyController::class)->only(['index', 'store', 'update', 'destroy']);
+
+        // Compare Plans table and quote builder (before the pricing resource, which owns /pricing/{id})
+        Route::get('/pricing/compare', [PlanToolsController::class, 'compare'])->name('compare');
+        Route::put('/pricing/compare', [PlanToolsController::class, 'saveCompare'])->name('compare.update');
+        Route::delete('/pricing/compare', [PlanToolsController::class, 'resetCompare'])->name('compare.reset');
+        Route::get('/pricing/quote-builder', [PlanToolsController::class, 'quote'])->name('quote');
+        Route::put('/pricing/quote-builder', [PlanToolsController::class, 'saveQuote'])->name('quote.update');
+
+        // Documents
+        Route::get('/documents/designs', [DocumentController::class, 'designs'])->name('documents.designs');
+        Route::put('/documents/designs/{slot}', [DocumentController::class, 'saveDesign'])->name('documents.designs.update');
+        Route::redirect('/documents', '/admin/documents/invoice');
+        Route::prefix('documents/{type}')->name('documents.')->controller(DocumentController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/create', 'create')->name('create');
+            Route::post('/', 'store')->name('store');
+            Route::get('/{document}/edit', 'edit')->whereNumber('document')->name('edit');
+            Route::put('/{document}', 'update')->whereNumber('document')->name('update');
+            Route::patch('/{document}/status', 'status')->whereNumber('document')->name('status');
+            Route::post('/{document}/duplicate', 'duplicate')->whereNumber('document')->name('duplicate');
+            Route::delete('/{document}', 'destroy')->whereNumber('document')->name('destroy');
+        });
+
+        // Clients, projects and tasks
+        Route::prefix('work/{module}')->where(['module' => 'clients|projects|tasks', 'id' => '[0-9]+'])->name('work.')->controller(WorkController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/create', 'create')->name('create');
+            Route::post('/', 'store')->name('store');
+            Route::get('/{id}/edit', 'edit')->name('edit');
+            Route::put('/{id}', 'update')->name('update');
+            Route::patch('/{id}/status', 'status')->name('status');
+            Route::delete('/{id}', 'destroy')->name('destroy');
+        });
+
         // Settings
+        Route::post('/settings/instagram-check', [SettingsController::class, 'checkInstagram'])->name('settings.instagram');
         Route::get('/settings',  [SettingsController::class, 'index'])->name('settings');
         Route::post('/settings', [SettingsController::class, 'update'])->name('settings.update');
 
@@ -134,6 +206,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::resource('testimonials', TestimonialController::class)->except(['show']);
         Route::resource('faqs',         FaqController::class)->except(['show']);
         Route::resource('pricing',      PricingController::class)->except(['show']);
+        Route::post('careers/{career}/toggle/{field}', [CareerController::class, 'toggle'])->whereIn('field', ['status', 'show_dot', 'is_published'])->name('careers.toggle');
         Route::resource('careers',      CareerController::class)->except(['show']);
 
         // Contact Submissions

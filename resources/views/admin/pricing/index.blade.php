@@ -13,7 +13,7 @@
 @if($plans->isEmpty())
 <div class="card">
     <div class="card-body" style="text-align:center;padding:60px 20px;color:var(--a-dim)">
-        <div style="font-size:3rem;margin-bottom:12px">💰</div>
+        <div style="color:var(--p);margin-bottom:12px"><x-icon name="dollar" :size="34" :stroke="1.5"/></div>
         <p style="font-weight:600;margin:0">No pricing plans yet</p>
         <p style="font-size:13px;margin:6px 0 20px">Create your first pricing plan</p>
         <a href="{{ route('admin.pricing.create') }}" class="btn btn-primary">+ Add Plan</a>
@@ -25,7 +25,7 @@
     <div class="card" style="position:relative;{{ $plan->is_featured ? 'border:2px solid var(--p);' : '' }}">
         @if($plan->is_featured)
         <div style="position:absolute;top:-1px;left:50%;transform:translateX(-50%);background:var(--p);color:#fff;font-size:11px;font-weight:700;padding:3px 14px;border-radius:0 0 8px 8px;letter-spacing:.5px;white-space:nowrap">
-            ⭐ FEATURED
+            <x-icon name="star" :size="16"/> FEATURED
         </div>
         @endif
         <div class="card-body" style="padding-top:{{ $plan->is_featured ? '28px' : '20px' }}">
@@ -58,7 +58,7 @@
                 <div style="font-size:11px;font-weight:700;color:var(--a-dim);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">Features ({{ count($plan->features ?? []) }})</div>
                 @foreach(array_slice($plan->features ?? [], 0, 4) as $feat)
                 <div style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--a-text);margin-bottom:4px">
-                    <span style="color:var(--p);font-size:12px">✓</span> {{ $feat }}
+                    <span style="color:var(--p);font-size:12px"><x-icon name="check" :size="14" :stroke="2.4"/></span> {{ $feat }}
                 </div>
                 @endforeach
                 @if(count($plan->features ?? []) > 4)

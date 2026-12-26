@@ -25,7 +25,7 @@
 
         {{-- Job Basics --}}
         <div class="card full">
-            <div class="card-head"><div class="card-title">💼 Job Details</div></div>
+            <div class="card-head"><div class="card-title"><x-icon name="briefcase"/> Job Details</div></div>
             <div class="card-body">
                 <div class="form-group">
                     <label class="form-label">Job Title <span style="color:#ef4444">*</span></label>
@@ -80,7 +80,7 @@
 
         {{-- Full description --}}
         <div class="card full">
-            <div class="card-head"><div class="card-title">📄 Full Job Description</div></div>
+            <div class="card-head"><div class="card-title"><x-icon name="file-text"/> Full Job Description</div></div>
             <div class="card-body">
                 <div class="form-group">
                     <textarea class="form-control" name="description" rows="8"
@@ -92,7 +92,7 @@
 
         {{-- Responsibilities --}}
         <div class="card">
-            <div class="card-head"><div class="card-title">📌 Responsibilities</div></div>
+            <div class="card-head"><div class="card-title"><x-icon name="flag"/> Responsibilities</div></div>
             <div class="card-body">
                 <div class="form-group">
                     <textarea class="form-control" name="responsibilities_raw" rows="8"
@@ -104,7 +104,7 @@
 
         {{-- Requirements --}}
         <div class="card">
-            <div class="card-head"><div class="card-title">✅ Requirements</div></div>
+            <div class="card-head"><div class="card-title"><x-icon name="check"/> Requirements</div></div>
             <div class="card-body">
                 <div class="form-group">
                     <textarea class="form-control" name="requirements_raw" rows="8"
@@ -116,7 +116,7 @@
 
         {{-- Benefits --}}
         <div class="card">
-            <div class="card-head"><div class="card-title">🎁 Benefits</div></div>
+            <div class="card-head"><div class="card-title"><x-icon name="award"/> Benefits</div></div>
             <div class="card-body">
                 <div class="form-group">
                     <textarea class="form-control" name="benefits_raw" rows="6"
@@ -128,7 +128,7 @@
 
         {{-- Apply --}}
         <div class="card">
-            <div class="card-head"><div class="card-title">📬 How to Apply</div></div>
+            <div class="card-head"><div class="card-title"><x-icon name="mail"/> How to Apply</div></div>
             <div class="card-body">
                 <div class="form-group">
                     <label class="form-label">Apply Email</label>
@@ -148,13 +148,25 @@
 
         {{-- Options --}}
         <div class="card">
-            <div class="card-head"><div class="card-title">⚙️ Options</div></div>
+            <div class="card-head"><div class="card-title"><x-icon name="settings"/> Options</div></div>
             <div class="card-body">
                 <div class="form-group">
                     <label class="form-label">Sort Order</label>
                     <input class="form-control" type="number" name="sort_order"
                            value="{{ old('sort_order', $career->sort_order ?? 0) }}">
                 </div>
+                <div class="form-group">
+                    <label class="form-label" for="status">Applications</label>
+                    <select class="form-control" id="status" name="status">
+                        <option value="open" @selected(old('status', $career->status ?? 'open') === 'open')>Open: people can apply</option>
+                        <option value="closed" @selected(old('status', $career->status ?? 'open') === 'closed')>Closed: no applications</option>
+                    </select>
+                    <div class="form-hint">A closed job stays on the page with a Closed label and no Apply button.</div>
+                </div>
+                <label class="form-check">
+                    <input type="checkbox" name="show_dot" value="1" {{ old('show_dot', $career->show_dot ?? true) ? 'checked' : '' }}>
+                    <span>Show the bouncing green dot while open</span>
+                </label>
                 <label class="form-check" style="margin-top:8px">
                     <input type="checkbox" name="is_published" value="1"
                            {{ old('is_published', $career->is_published ?? true) ? 'checked' : '' }}>
@@ -167,7 +179,7 @@
 
     <div style="margin-top:22px;display:flex;gap:10px">
         <button type="submit" class="btn btn-primary">
-            💾 {{ isset($career) ? 'Update Job Posting' : 'Post Job' }}
+            <x-icon name="save" :size="16"/> {{ isset($career) ? 'Update Job Posting' : 'Post Job' }}
         </button>
         <a href="{{ route('admin.careers.index') }}" class="btn btn-ghost">Cancel</a>
     </div>

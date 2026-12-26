@@ -101,7 +101,7 @@ class AboutController extends Controller
 
         foreach ($request->input('new_values', []) as $data) {
             if (empty($data['title'])) continue;
-            CoreValue::create(['icon' => $data['icon'] ?? '✨', 'title' => $data['title'], 'description' => $data['description'] ?? '', 'sort_order' => CoreValue::max('sort_order') + 1, 'is_active' => true]);
+            CoreValue::create(['icon' => $data['icon'] ?? 'sparkles', 'title' => $data['title'], 'description' => $data['description'] ?? '', 'sort_order' => CoreValue::max('sort_order') + 1, 'is_active' => true]);
         }
 
         foreach ($request->input('founders', []) as $i => $data) {

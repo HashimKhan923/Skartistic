@@ -353,12 +353,12 @@ function initButtons() {
 function initCards() {
     if (!fine) return;
     // Purple sweep on service cards grows from where the pointer came in
-    $('.svc-cell').forEach((el) => el.addEventListener('pointerenter', (e) => {
+    $$('.svc-cell').forEach((el) => el.addEventListener('pointerenter', (e) => {
         const r = el.getBoundingClientRect();
         el.style.setProperty('--fx', `${e.clientX - r.left}px`);
         el.style.setProperty('--fy', `${e.clientY - r.top}px`);
     }));
-    $$('.svc-cell,.price-card,.testi-block,.benefit-box,.info-card,.audit-item,.stat-box,.sv-offer-card,.ab-val-item,.team-card,.blog-card,.job-card,.cta-block,.form-card').forEach((el) => {
+    $$('.svc-cell,.price-card,.testi-block,.benefit-box,.info-card,.audit-item,.stat-box,.sv-offer-card,.ab-val-item,.team-card,.blog-card,.job-card,.vl-card,.cr-perk,.tm-card,.bl-card,.ct-way,.cta-block').forEach((el) => {
         el.classList.add('has-spot');
         const s = document.createElement('span');
         s.className = 'spot';
@@ -371,7 +371,7 @@ function initCards() {
         }, { passive: true });
     });
 
-    $$('.svc-cell,.price-card,.team-card,.blog-card,.sv-offer-card,.project-card').forEach((el) => {
+    $$('.svc-cell,.price-card,.team-card,.blog-card,.sv-offer-card,.project-card,.tm-card,.bl-card').forEach((el) => {
         let rx, ry, active = false;
         el.addEventListener('pointerenter', () => {
             if (gsap.isTweening(el)) return;
@@ -564,8 +564,8 @@ function initHeadings() {
 function initReveals() {
     const special = '.cta-block,.ab-cta-box,.sv-cta,.proc-item,.work-head *';
     batchReveal($$('.reveal, .sv-reveal, .ab-anim:not(.ab-num-cell):not(.ab-photo-item):not(.ab-award-item):not(.ab-val-item):not(.ab-founder-row):not(.ab-team-card):not(.ab-faq-item)').filter((el) => !el.matches(special)), { y: 46 });
-    batchReveal($$('.reveal-l, .sv-reveal-l').filter((el) => !el.matches(special)), { x: -70 });
-    batchReveal($$('.reveal-r, .sv-reveal-r').filter((el) => !el.matches(special)), { x: 70 });
+    batchReveal($$('.reveal-l, .sv-reveal-l').filter((el) => !el.matches(special)), isDesktop() ? { x: -70 } : { y: 50 });
+    batchReveal($$('.reveal-r, .sv-reveal-r').filter((el) => !el.matches(special)), isDesktop() ? { x: 70 } : { y: 50 });
 
     // Cards rise out of the page in 3D
     batchReveal($$('.svc-cell,.blog-card,.team-card,.benefit-box,.audit-item,.info-card,.job-card,.project-card,.sv-offer-card,.sv-reveal-s,.ab-val-item,.ab-award-item,.ab-team-card,.ab-num-cell,.ab-photo-item'), { y: 70, rotateX: -14, scale: 0.96, transformPerspective: 1100 }, { stagger: 0.1 });
@@ -624,6 +624,26 @@ function runMarquee(track, isLogos) {
     track.addEventListener('pointerleave', () => gsap.to(loop, { timeScale: 1, duration: 0.6, overwrite: true }));
 }
 
+function driftLogos(track) {
+    const box = track.parentElement;
+    let pos = 0, idle = 0;
+    const touched = () => { idle = performance.now() + 2200; };
+    ['touchstart', 'touchmove', 'pointerdown', 'wheel'].forEach((t) => box.addEventListener(t, touched, { passive: true }));
+    const visible = { on: false };
+    new IntersectionObserver(([e]) => { visible.on = e.isIntersecting; }).observe(box);
+    gsap.ticker.add((time, dt) => {
+        const half = track.scrollWidth / 2;
+        if (!visible.on || !half) return;
+        if (performance.now() < idle) {
+            pos = box.scrollLeft;
+            if (pos >= half) { pos -= half; box.scrollLeft = pos; }
+            return;
+        }
+        pos = (pos + Math.min(dt, 50) * 0.035) % half;
+        box.scrollLeft = pos;
+    });
+}
+
 function setupLogoLoop(track) {
     const originals = Array.from(track.children);
     if (originals.length < 2) return; // a single logo just sits centred
@@ -636,6 +656,8 @@ function setupLogoLoop(track) {
     });
     while (track.scrollWidth < window.innerWidth * 1.1) addCopy(originals);
     addCopy(Array.from(track.children)); // two identical halves, so -50% lands seamlessly
+    // On phones the row is a real scroller, so a finger can move it; it drifts by itself otherwise
+    if (window.matchMedia('(max-width: 760px)').matches) { driftLogos(track); return; }
     runMarquee(track, true);
 }
 
@@ -742,8 +764,8 @@ function initCtaAndFooter() {
         gsap.from(btns, { opacity: 0, y: 24, duration: 1, stagger: 0.1, clearProps: 'transform,opacity,visibility', scrollTrigger: { trigger: cta, start: 'top 62%', once: true } });
     });
 
-    const cols = $('.footer-top > div, .f-badge, .footer-bottom');
-    batchReveal(cols, { y: 40 }, { stagger: 0.09 });
+    const cols = $$('.footer-top > div, .f-badge');
+    batchReveal(cols, { y: 40 }, { stagger: 0.09, start: 'top 100%' });
 }
 
 /* ── Forms ────────────────────────────────────────────────── */

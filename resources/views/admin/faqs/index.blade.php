@@ -14,7 +14,7 @@
     <div class="card-body" style="padding:0">
         @if($faqs->isEmpty())
         <div style="text-align:center;padding:60px 20px;color:var(--a-dim)">
-            <div style="font-size:3rem;margin-bottom:12px">❓</div>
+            <div style="color:var(--p);margin-bottom:12px"><x-icon name="help" :size="34" :stroke="1.5"/></div>
             <p style="font-weight:600;margin:0">No FAQs yet</p>
             <p style="font-size:13px;margin:6px 0 20px">Add your first FAQ to get started</p>
             <a href="{{ route('admin.faqs.create') }}" class="btn btn-primary">+ Add FAQ</a>

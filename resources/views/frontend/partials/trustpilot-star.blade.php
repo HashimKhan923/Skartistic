@@ -1,0 +1,1 @@
+<svg class="tp-star" width="{{ $size }}" height="{{ $size }}" viewBox="0 0 24 24" aria-hidden="true"><path fill="#00b67a" d="M23.5 9.3h-8.8L12 .9 9.3 9.3H.5l7.1 5.2-2.7 8.4L12 17.7l7.1 5.2-2.7-8.4z"/><path fill="#005128" d="m17 16.4-.6-1.9-4.4 3.2z"/></svg>

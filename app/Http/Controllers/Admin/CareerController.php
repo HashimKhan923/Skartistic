@@ -47,6 +47,19 @@ class CareerController extends Controller
         return redirect()->route('admin.careers.index')->with('success', 'Job posting deleted.');
     }
 
+    /** One-click switches on the list: open/closed, the green dot, and live/draft. */
+    public function toggle(Career $career, string $field)
+    {
+        $career->update([$field => $field === 'status' ? ($career->isOpen() ? 'closed' : 'open') : ! $career->$field]);
+        $message = match ($field) {
+            'status'   => $career->isOpen() ? 'is open for applications.' : 'is closed. Applications are off.',
+            'show_dot' => $career->show_dot ? 'shows the status dot.' : 'no longer shows the status dot.',
+            default    => $career->is_published ? 'is live.' : 'is hidden.',
+        };
+
+        return back()->with('success', $career->title.' '.$message);
+    }
+
     private function prepareData(Request $request): array
     {
         $parseList = fn($raw) => array_values(array_filter(
@@ -68,6 +81,8 @@ class CareerController extends Controller
             'apply_url'        => $request->apply_url,
             'deadline'         => $request->deadline ?: null,
             'is_published'     => $request->boolean('is_published'),
+            'status'           => $request->input('status') === 'closed' ? 'closed' : 'open',
+            'show_dot'         => $request->boolean('show_dot'),
             'sort_order'       => $request->sort_order ?? 0,
         ];
     }

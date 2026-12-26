@@ -1,115 +1,127 @@
 @extends('admin.layouts.app')
 @section('title', 'Dashboard')
 
+@section('styles')
+<link rel="stylesheet" href="{{ \App\Support\Asset::url('css/dashboard.css') }}">
+@endsection
+
+@section('banner')
+<section class="hello">
+    <svg class="hello-lines" viewBox="0 0 600 200" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><path d="M180 210C320 190 340 60 620 30M220 220C370 200 390 90 640 70M270 230C420 210 450 120 660 110"/></svg>
+    <div class="hello-main">
+        <h1><span id="hello-word">Welcome</span>, {{ auth()->user()->name }}</h1>
+        <p>Here is what is happening with your business today.</p>
+    </div>
+    <div class="hello-time">
+        <span><x-icon name="calendar" :size="17"/> <b id="hello-date">{{ now()->format('l, j F Y') }}</b></span>
+        <span class="hello-clock"><x-icon name="clock" :size="17"/> <b id="hello-clock">--:--</b><em id="live-tag">Live</em></span>
+    </div>
+    <a href="{{ route('admin.profile') }}" class="hello-avatar" aria-label="My profile">
+        @if(auth()->user()->avatar)<img src="{{ asset('storage/'.auth()->user()->avatar) }}" alt="">@else<x-icon name="user" :size="26"/>@endif
+    </a>
+</section>
+@endsection
+
 @section('content')
-{{-- Stats --}}
-<div class="stats-row">
-    <div class="stat-box" style="--box-color:rgba(var(--p-rgb),.08)">
-        <div class="stat-box-icon">📬</div>
-        <div class="stat-box-num" >{{ $unread_contacts }}</div>
-        <div class="stat-box-lbl">Unread Messages</div>
-        <div class="stat-box-change change-{{ $unread_contacts > 0 ? 'down' : 'up' }}">
-            {{ $unread_contacts > 0 ? '⚡ Needs attention' : '✓ All caught up' }}
-        </div>
-    </div>
-    <div class="stat-box" style="--box-color:rgba(var(--p-rgb),.08)">
-        <div class="stat-box-icon">⚡</div>
-        <div class="stat-box-num" style="color:var(--s)">{{ $services_count }}</div>
-        <div class="stat-box-lbl">Services</div>
-        <a href="{{ route('admin.services.index') }}" style="font-size:12px;color:var(--s);font-weight:600;display:inline-block;margin-top:8px">Manage →</a>
-    </div>
-    <div class="stat-box" style="--box-color:rgba(var(--p-rgb),.08)">
-        <div class="stat-box-icon">✏️</div>
-        <div class="stat-box-num" style="color:var(--success)">{{ $posts_count }}</div>
-        <div class="stat-box-lbl">Blog Posts</div>
-        <a href="{{ route('admin.blog.index') }}" style="font-size:12px;color:var(--success);font-weight:600;display:inline-block;margin-top:8px">Manage →</a>
-    </div>
-    <div class="stat-box" style="--box-color:rgba(var(--p-rgb),.08)">
-        <div class="stat-box-icon">👥</div>
-        <div class="stat-box-num" style="color:var(--warn)">{{ $team_count }}</div>
-        <div class="stat-box-lbl">Team Members</div>
-        <a href="{{ route('admin.team.index') }}" style="font-size:12px;color:var(--warn);font-weight:600;display:inline-block;margin-top:8px">Manage →</a>
-    </div>
-    <div class="stat-box" style="--box-color:rgba(239,68,68,.06)">
-        <div class="stat-box-icon">💬</div>
-        <div class="stat-box-num">{{ $contacts_count }}</div>
-        <div class="stat-box-lbl">Total Messages</div>
-        <a href="{{ route('admin.contacts.index') }}" style="font-size:12px;color:var(--p);font-weight:600;display:inline-block;margin-top:8px">View all →</a>
-    </div>
-</div>
+<nav class="quick" aria-label="Quick actions">
+    @foreach([
+        ['Create Invoice', 'receipt', route('admin.documents.create', 'invoice')],
+        ['Create Quotation', 'calculator', route('admin.documents.create', 'quotation')],
+        ['Create Proposal', 'file-text', route('admin.documents.create', 'proposal')],
+        ['Add Client', 'user-plus', route('admin.work.create', 'clients')],
+        ['Create Project', 'folder', route('admin.work.create', 'projects')],
+        ['Add Task', 'check-square', route('admin.work.create', 'tasks')],
+        ['Manage Website', 'globe', route('admin.pages.index')],
+    ] as [$label, $icon, $url])
+    <a href="{{ $url }}"><x-icon :name="$icon" :size="17"/> {{ $label }}</a>
+    @endforeach
+</nav>
 
-{{-- Grid --}}
-<div class="dash-grid">
-    {{-- Recent messages --}}
-    <div class="card">
-        <div class="card-head">
-            <div class="card-title">📬 Recent Messages</div>
-            <a href="{{ route('admin.contacts.index') }}" class="btn btn-ghost btn-sm">View All</a>
+<div class="dash" id="dash" data-url="{{ route('admin.dashboard.data') }}">
+    <div class="dash-error" id="dash-error" role="alert" hidden><x-icon name="alert" :size="17"/> <span>Live figures could not be refreshed. Showing the last ones received.</span> <button type="button" class="btn btn-ghost btn-sm" id="dash-retry">Try again</button></div>
+
+    <section class="kpis" aria-label="Business overview">
+        @foreach([
+            ['clients', 'Total clients', 'users', route('admin.work.index', 'clients')],
+            ['active', 'Active projects', 'folder', route('admin.work.index', ['projects', 'status' => 'active'])],
+            ['completed', 'Completed projects', 'badge-check', route('admin.work.index', ['projects', 'status' => 'completed'])],
+            ['tasks', 'Pending tasks', 'check-square', route('admin.work.index', ['tasks', 'status' => 'open'])],
+            ['invoices', 'Invoices', 'receipt', route('admin.documents.index', 'invoice')],
+            ['unpaid', 'Unpaid invoices', 'alert', route('admin.documents.index', 'invoice').'#open'],
+            ['quotations', 'Quotations', 'calculator', route('admin.documents.index', 'quotation')],
+            ['unread', 'Unread messages', 'mail', route('admin.contacts.index')],
+        ] as [$key, $label, $icon, $url])
+        <a href="{{ $url }}" class="kpi">
+            <span class="kpi-ico"><x-icon :name="$icon" :size="20"/></span>
+            <span class="kpi-n" data-stat="{{ $key }}">{{ number_format($initial['stats'][$key]) }}</span>
+            <span class="kpi-l">{{ $label }}</span>
+            <x-icon name="arrow-up-right" :size="15" class="kpi-go"/>
+        </a>
+        @endforeach
+    </section>
+
+    <div class="filterbar">
+        <div class="seg" role="group" aria-label="Date range" id="range">
+            @foreach(['7d' => '7 days', '30d' => '30 days', '90d' => '90 days', '12m' => '12 months', 'custom' => 'Custom'] as $key => $label)
+            <button type="button" data-range="{{ $key }}" aria-pressed="{{ $key === '30d' ? 'true' : 'false' }}">{{ $label }}</button>
+            @endforeach
         </div>
-        @if($recent_contacts->count())
-        <div class="table-wrap">
-            <table>
-                <thead><tr><th>From</th><th>Subject</th><th>Date</th><th>Status</th><th></th></tr></thead>
-                <tbody>
-                @foreach($recent_contacts as $c)
-                <tr>
-                    <td>
-                        <div style="font-weight:600;color:var(--a-text)">{{ $c->name }}</div>
-                        <div style="font-size:12px;color:var(--a-dim)">{{ $c->email }}</div>
-                    </td>
-                    <td>{{ $c->subject ?? 'General Inquiry' }}</td>
-                    <td style="white-space:nowrap;color:var(--a-muted);font-size:13px">{{ $c->created_at->diffForHumans() }}</td>
-                    <td><span class="badge {{ $c->is_read ? 'badge-green' : 'badge-blue' }}">{{ $c->is_read ? 'Read' : 'New' }}</span></td>
-                    <td><a href="{{ route('admin.contacts.show', $c) }}" class="btn btn-ghost btn-sm">View</a></td>
-                </tr>
-                @endforeach
-                </tbody>
-            </table>
-        </div>
-        @else
-        <div class="empty-state">
-            <span class="empty-state-icon">📭</span>
-            <p>No messages yet</p>
-        </div>
-        @endif
+        <form class="custom-range" id="custom-range" hidden>
+            <input type="date" name="from" class="form-control" aria-label="From" required value="{{ now()->subDays(29)->toDateString() }}" max="{{ now()->toDateString() }}">
+            <span>to</span>
+            <input type="date" name="to" class="form-control" aria-label="To" required value="{{ now()->toDateString() }}">
+            <button class="btn btn-primary btn-sm">Apply</button>
+        </form>
+        <span class="updated" id="updated" aria-live="polite"></span>
     </div>
 
-    {{-- Quick actions --}}
-    <div style="display:flex;flex-direction:column;gap:16px">
-        <div class="card">
-            <div class="card-head"><div class="card-title">⚡ Quick Actions</div></div>
-            <div class="card-body" style="display:flex;flex-direction:column;gap:8px">
-                @foreach([
-                    ['icon'=>'📝','label'=>'New Blog Post','route'=>'admin.blog.create'],
-                    ['icon'=>'⚡','label'=>'Add Service','route'=>'admin.services.create'],
-                    ['icon'=>'👤','label'=>'Add Team Member','route'=>'admin.team.create'],
-                    ['icon'=>'📄','label'=>'New Page','route'=>'admin.pages.create'],
-                    ['icon'=>'⚙️','label'=>'General Settings','route'=>'admin.settings'],
-                ] as $action)
-                <a href="{{ route($action['route']) }}" style="display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:10px;font-size:14px;font-weight:500;color:var(--a-text);transition:all .2s;border:1px solid transparent" onmouseenter="this.style.background='rgba(var(--p-rgb),.05)';this.style.borderColor='rgba(var(--p-rgb),.15)'" onmouseleave="this.style.background='';this.style.borderColor='transparent'">
-                    <span style="font-size:1.2rem">{{ $action['icon'] }}</span> {{ $action['label'] }}
-                    <span style="margin-left:auto;color:var(--a-dim)">→</span>
-                </a>
-                @endforeach
-            </div>
-        </div>
-        <div class="card">
-            <div class="card-head"><div class="card-title">📊 Content Summary</div></div>
-            <div class="card-body" style="display:flex;flex-direction:column;gap:10px">
-                @foreach([
-                    ['label'=>'Published Services','value'=>\App\Models\Service::where('is_published',true)->count(),'color'=>'var(--s)'],
-                    ['label'=>'Published Posts','value'=>\App\Models\BlogPost::where('is_published',true)->count(),'color'=>'var(--success)'],
-                    ['label'=>'Testimonials','value'=>\App\Models\Testimonial::where('is_published',true)->count(),'color'=>'var(--warn)'],
-                    ['label'=>'Open Positions','value'=>\App\Models\Career::where('is_published',true)->count(),'color'=>'var(--danger)'],
-                    ['label'=>'Active FAQs','value'=>\App\Models\Faq::where('is_published',true)->count(),'color'=>'var(--p)'],
-                ] as $item)
-                <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--a-soft)">
-                    <span style="font-size:13px;color:var(--a-muted)">{{ $item['label'] }}</span>
-                    <span style="font-family:var(--font-ui);font-weight:700;color:{{ $item['color'] }}">{{ $item['value'] }}</span>
-                </div>
-                @endforeach
-            </div>
-        </div>
+    <div class="dash-main">
+        <section class="panel span2">
+            <header><h2><x-icon name="chart" :size="19"/> Website analytics</h2><a href="{{ route('admin.analytics') }}">View all</a></header>
+            <div class="metrics" id="metrics"></div>
+            <div class="chart" id="views-chart"></div>
+        </section>
+        <section class="panel">
+            <header><h2><x-icon name="activity" :size="19"/> Recent activity</h2></header>
+            <div id="activity" class="feed"></div>
+        </section>
+
+        <section class="panel span2">
+            <header><h2><x-icon name="wallet" :size="19"/> Financial overview</h2><div class="seg small" id="currency" role="group" aria-label="Currency"></div></header>
+            <div id="money"></div>
+        </section>
+        <section class="panel">
+            <header><h2><x-icon name="bell" :size="19"/> Notifications</h2></header>
+            <div id="notes" class="feed"><div class="empty">Loading…</div></div>
+        </section>
+
+        <section class="panel">
+            <header><h2><x-icon name="folder" :size="19"/> Recent projects</h2><a href="{{ route('admin.work.index', 'projects') }}">View all</a></header>
+            <div id="projects"></div>
+        </section>
+        <section class="panel">
+            <header><h2><x-icon name="calendar" :size="19"/> Deadlines</h2><a href="{{ route('admin.work.index', 'tasks') }}">View all</a></header>
+            <div id="deadlines"></div>
+        </section>
+        <section class="panel">
+            <header><h2><x-icon name="server" :size="19"/> System overview</h2><span class="badge" id="site-badge">Checking</span></header>
+            <div class="site-line"><b>{{ parse_url(route('home'), PHP_URL_HOST) }}</b><span id="site-ms"></span></div>
+            <ul class="checks" id="checks"></ul>
+        </section>
+
+        <section class="panel span2">
+            <header><h2><x-icon name="trending" :size="19"/> Most visited pages</h2></header>
+            <div id="top"></div>
+        </section>
+        <section class="panel">
+            <header><h2><x-icon name="layers" :size="19"/> Published content</h2></header>
+            <div id="content-list" class="rows"></div>
+        </section>
     </div>
 </div>
+<script type="application/json" id="dash-data">{!! json_encode($initial, JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
+@endsection
+
+@section('scripts')
+<script src="{{ \App\Support\Asset::url('js/dashboard.js') }}"></script>
 @endsection

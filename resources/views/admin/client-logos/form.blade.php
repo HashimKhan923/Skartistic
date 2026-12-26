@@ -7,7 +7,7 @@
         @csrf @if(isset($logo)) @method('PUT') @endif
         <div class="card">
             <div class="card-head">
-                <div class="card-title">{{ isset($logo) ? '✏️ Edit Client Logo' : '🏢 Add Client Logo' }}</div>
+                <div class="card-title">{{ isset($logo) ? 'Edit Client Logo' : 'Add Client Logo' }}</div>
                 <a href="{{ route('admin.client-logos.index') }}" class="btn btn-ghost btn-sm">← Back</a>
             </div>
             <div class="card-body">
@@ -22,8 +22,8 @@
                         <img src="{{ asset('storage/'.$logo->logo) }}" alt="{{ $logo->name }}" style="max-height:60px;max-width:180px;object-fit:contain">
                     </div>
                     @endif
-                    <input type="file" name="logo" accept="image/*" class="form-control" {{ !isset($logo) ? 'required' : '' }}>
-                    <div class="form-hint">PNG with transparent background recommended. Max 2MB.</div>
+                    <input type="file" name="logo" accept=".png,.jpg,.jpeg,.webp,.svg" class="form-control" {{ !isset($logo) ? 'required' : '' }}>
+                    <div class="form-hint">PNG with transparent background or SVG recommended. Max 4 MB.</div>
                 </div>
                 <div class="form-group">
                     <label class="form-label">Website URL (optional)</label>
@@ -41,7 +41,7 @@
             </div>
         </div>
         <div style="margin-top:16px;display:flex;gap:10px">
-            <button type="submit" class="btn btn-primary">💾 {{ isset($logo) ? 'Update Logo' : 'Add Logo' }}</button>
+            <button type="submit" class="btn btn-primary"><x-icon name="save" :size="16"/> {{ isset($logo) ? 'Update Logo' : 'Add Logo' }}</button>
             <a href="{{ route('admin.client-logos.index') }}" class="btn btn-ghost">Cancel</a>
         </div>
     </form>

@@ -4,7 +4,7 @@
 @section('content')
 <div class="card">
     <div class="card-head">
-        <div class="card-title">⚡ Services <span style="background:var(--a-tint);color:var(--p);padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;margin-left:8px">{{ $services->count() }}</span></div>
+        <div class="card-title"><x-icon name="zap"/> Services <span style="background:var(--a-tint);color:var(--p);padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;margin-left:8px">{{ $services->count() }}</span></div>
         <a href="{{ route('admin.services.create') }}" class="btn btn-primary">+ Add Service</a>
     </div>
     @if($services->count())
@@ -14,7 +14,7 @@
             <tbody>
             @foreach($services as $s)
             <tr>
-                <td><span class="td-emoji">{{ $s->icon ?? '⚡' }}</span></td>
+                <td><span class="note-ico"><x-icon :name="\App\Support\Icons::name($s->icon, \App\Support\Icons::guess($s->title, 'layers'))" :size="18"/></span></td>
                 <td>
                     <div style="font-weight:600;color:var(--a-text)">{{ $s->title }}</div>
                     <div style="font-size:12px;color:var(--a-dim);margin-top:2px">{{ Str::limit($s->short_description, 60) }}</div>
@@ -38,7 +38,7 @@
     </div>
     @else
     <div class="empty-state">
-        <span class="empty-state-icon">⚡</span>
+        <span class="empty-state-icon"><x-icon name="zap" :size="42" :stroke="1.5"/></span>
         <p>No services yet. Add your first service to get started.</p>
         <a href="{{ route('admin.services.create') }}" class="btn btn-primary">Add Service</a>
     </div>

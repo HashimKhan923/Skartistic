@@ -412,21 +412,21 @@ document.addEventListener('DOMContentLoaded', function () {
           <div class="device-fallback">
             <div class="mock-card" >
               <div class="mock-card-tag">UI Design</div>
-              <div class="mock-card-img">🎨</div>
+              <div class="mock-card-img"><x-icon name="palette" size="44" stroke="1.4"/></div>
               <div class="mock-bar w60"></div>
               <div class="mock-bar w75"></div>
               <div class="mock-bar w40"></div>
             </div>
             <div class="mock-card" >
               <div class="mock-card-tag">Development</div>
-              <div class="mock-card-img">⚡</div>
+              <div class="mock-card-img"><x-icon name="code" size="44" stroke="1.4"/></div>
               <div class="mock-bar w50"></div>
               <div class="mock-bar w40"></div>
               <div class="mock-bar w75"></div>
             </div>
             <div class="mock-card" >
               <div class="mock-card-tag">Strategy</div>
-              <div class="mock-card-img">🚀</div>
+              <div class="mock-card-img"><x-icon name="rocket" size="44" stroke="1.4"/></div>
               <div class="mock-bar w35"></div>
               <div class="mock-bar w75"></div>
               <div class="mock-bar w60"></div>
@@ -456,18 +456,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
 {{-- SERVICES --}}
 @if($services->count())
-<section class="section" style="padding-top:40px">
+<section class="section" id="services">
   <div class="container">
-    <div class="split-end">
-      <div class="reveal-l">
-        <div class="s-tag">Our Expertise</div>
-        <h2 class="s-h">Services that <span class="g">hit.</span></h2>
-      </div>
-      <div class="reveal-r text-end-md" style="text-align:right">
-        <a href="{{ route('services') }}" class="btn-ghost" style="display:inline-flex">View All Services <span class="arr">→</span></a>
-      </div>
-    </div>
-    <div class="svc-grid">
+    <x-sec-head key="home.services"><a href="{{ route('services') }}" class="btn-ghost">View All Services <span class="arr">→</span></a></x-sec-head>
+    <div class="svc-grid hs">
       @foreach($services as $i => $service)
       @include('frontend.partials.service-card', ['service' => $service, 'index' => $i])
       @endforeach
@@ -478,18 +470,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
 {{-- FEATURED WORK --}}
 @if($featured_portfolios->count())
-<section class="section" id="work" style="padding-top:40px">
+<section class="section" id="work">
   <div class="container">
-    <div class="split-end">
-      <div class="reveal-l">
-        <div class="s-tag">Selected Work</div>
-        <h2 class="s-h">Work we're <span class="g2">proud of.</span></h2>
-      </div>
-      <div class="reveal-r text-end-md" style="text-align:right">
-        <a href="{{ route('portfolio') }}" class="btn-ghost" style="display:inline-flex">All Projects <span class="arr">→</span></a>
-      </div>
-    </div>
-    <div class="project-grid">
+    <x-sec-head key="home.work"><a href="{{ route('portfolio') }}" class="btn-ghost">All Projects <span class="arr">→</span></a></x-sec-head>
+    <div class="project-grid hs">
       @foreach($featured_portfolios as $project)
       @include('frontend.partials.project-card', ['project' => $project])
       @endforeach
@@ -500,12 +484,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
 {{-- CLIENT LOGOS --}}
 @if($client_logos->count())
-<section class="section" style="padding-top:40px">
+<section class="section" id="clients">
   <div class="container">
-    <div style="text-align:center;margin:0 auto" class="reveal">
-      <div class="s-tag" style="justify-content:center">Our Clients</div>
-      <h2 class="s-h" style="margin-bottom:0">Trusted by <span class="g">great teams.</span></h2>
-    </div>
+    <x-sec-head key="home.clients" align="center"/>
     <div class="clients-marquee">
       <div class="clients-track">
         @foreach($client_logos as $logo)
@@ -517,50 +498,25 @@ document.addEventListener('DOMContentLoaded', function () {
 </section>
 @endif
 
-{{-- STATS BAND --}}
-<div class="stats-band">
-  <div class="container">
-    <div class="stats-row">
-      <div class="stat-box"><div class="stat-box-n" data-count="{{ preg_replace('/\D/','',$settings['stats_projects']??'65') }}">{{ $settings['stats_projects'] ?? '65+' }}</div><div class="stat-box-l">Projects</div></div>
-      <div class="stat-box"><div class="stat-box-n" data-count="{{ preg_replace('/\D/','',$settings['stats_clients']??'70') }}">{{ $settings['stats_clients'] ?? '70+' }}</div><div class="stat-box-l">Clients</div></div>
-      <div class="stat-box"><div class="stat-box-n" data-count="{{ preg_replace('/\D/','',$settings['stats_reviews']??'60') }}">{{ $settings['stats_reviews'] ?? '60+' }}</div><div class="stat-box-l">5-Star Reviews</div></div>
-      <div class="stat-box"><div class="stat-box-n" data-count="{{ preg_replace('/\D/','',$settings['stats_revenue']??'46') }}">{{ $settings['stats_revenue'] ?? '46+' }}</div><div class="stat-box-l">Revenue (M)</div></div>
-    </div>
-  </div>
-</div>
+@include('frontend.partials.trust')
+
+@include('frontend.partials.stats')
 
 {{-- PROCESS --}}
-<section class="section section-alt">
-  <div class="container">
-    <div style="text-align:center;margin:0 auto 64px" class="reveal">
-      <div class="s-tag" style="justify-content:center">How It Works</div>
-      <h2 class="s-h">Three steps. <span class="g">Zero fluff.</span></h2>
-    </div>
-    <div class="proc-row">
-      <div class="proc-item reveal"><div class="proc-n">01</div><div class="proc-circle">I</div><h3>Discovery</h3><p>We deep-dive into your goals, audience, and competitive landscape before a single pixel is placed.</p></div>
-      <div class="proc-item reveal" style="transition-delay:.15s"><div class="proc-n">02</div><div class="proc-circle" style="color:var(--accent)">II</div><h3>Design & Build</h3><p>High-fidelity prototypes, rapid iteration, production-grade code. You're involved at every checkpoint.</p></div>
-      <div class="proc-item reveal" style="transition-delay:.3s"><div class="proc-n">03</div><div class="proc-circle" style="color:var(--magenta)">III</div><h3>Launch & Grow</h3><p>Rigorous testing, on-time delivery, and we stay post-launch — measuring and refining for real growth.</p></div>
-    </div>
-  </div>
-</section>
+@include('frontend.partials.process', ['key' => 'home.process'])
 
 {{-- TESTIMONIALS --}}
 @if($testimonials->count())
-<section class="section">
+<section class="section" id="testimonials">
   <div class="container">
-    <div style="text-align:center;margin:0 auto 64px" class="reveal">
-      <div class="s-tag" style="justify-content:center">Client Voices</div>
-      <h2 class="s-h">They said it. <span class="g2">We did it.</span></h2>
-    </div>
-    <div class="testi-wrap">
+    <x-sec-head key="home.testimonials" align="center"/>
+    <div class="testi-wrap hs">
       @foreach($testimonials as $t)
-      <div class="testi-block">
-        <div class="testi-stars">@for($i=0;$i<$t->rating;$i++)<span>★</span>@endfor</div>
-        <p class="testi-text">"{{ $t->review }}"</p>
-        <div class="testi-sep"></div>
-        <div class="testi-name">{{ $t->client_name }}</div>
-        <div class="testi-role">{{ $t->client_position }}</div>
-      </div>
+      <figure class="testi-block">
+        <div class="testi-stars" role="img" aria-label="{{ $t->rating }} out of 5 stars">@for($i = 0; $i < $t->rating; $i++)<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.4-5.8-3-5.8 3 1.1-6.4L2.6 9.4l6.5-.9z"/></svg>@endfor</div>
+        <blockquote class="testi-text">{{ $t->review }}</blockquote>
+        <figcaption><span class="testi-av" aria-hidden="true">{{ mb_strtoupper(mb_substr($t->client_name, 0, 1)) }}</span><span><b class="testi-name">{{ $t->client_name }}</b>@if($t->client_position)<small class="testi-role">{{ $t->client_position }}</small>@endif</span></figcaption>
+      </figure>
       @endforeach
     </div>
   </div>
@@ -569,58 +525,24 @@ document.addEventListener('DOMContentLoaded', function () {
 
 {{-- PRICING --}}
 @if($pricing_plans->count())
-<section class="section section-alt">
+<section class="section section-alt" id="pricing">
   <div class="container">
-    <div style="text-align:center;margin:0 auto 64px" class="reveal">
-      <div class="s-tag" style="justify-content:center">Investment</div>
-      <h2 class="s-h">Clear <span class="g">pricing.</span></h2>
-      <p class="s-body" style="text-align:center;margin:16px auto 0">No surprises. Honest numbers for serious work.</p>
-    </div>
-    <div class="price-wrap">
+    <x-sec-head key="home.pricing" align="center" sub="No surprises. Honest numbers for serious work."/>
+    <div class="price-wrap hs">
       @foreach($pricing_plans as $plan)
       @include('frontend.partials.pricing-card', ['plan' => $plan])
       @endforeach
     </div>
+    @if($pricing_plans->count() > 1)<p class="price-compare"><a href="{{ route('pricing') }}#compare">Compare all plans side by side <x-icon name="arrow-right" size="16" stroke="2.2"/></a></p>@endif
   </div>
 </section>
 @endif
 
-{{-- FAQ --}}
-@if($faqs->count())
-<section class="section">
-  <div class="container">
-    <div style="text-align:center;margin:0 auto 64px" class="reveal">
-      <div class="s-tag" style="justify-content:center">Questions</div>
-      <h2 class="s-h">Got <span class="g2">questions?</span></h2>
-    </div>
-    <div class="faq-list">
-      @foreach($faqs as $faq)
-      <div class="faq-item">
-        <button class="faq-q-btn"><span class="faq-question">{{ $faq->question }}</span><span class="faq-icon-wrap">+</span></button>
-        <div class="faq-answer"><div><p>{{ $faq->answer }}</p></div></div>
-      </div>
-      @endforeach
-    </div>
-  </div>
-</section>
-@endif
+@include('frontend.partials.quote')
 
-{{-- CTA --}}
-<section class="section" style="padding-top:0;padding-bottom:80px">
-  <div class="container">
-    <div class="cta-block reveal">
-      <div class="cta-glow1"></div><div class="cta-glow2"></div>
-      <div class="cta-corner tl"></div><div class="cta-corner tr"></div><div class="cta-corner bl"></div><div class="cta-corner br"></div>
-      <div style="font-family:var(--font-ui);font-size:11px;font-weight:600;letter-spacing:4px;text-transform:uppercase;color:rgba(255,255,255,.45);margin-bottom:20px;position:relative;z-index:1">Ready when you are →</div>
-      <h2>Build something <span class="g">extraordinary.</span></h2>
-      <p>Join {{ $settings['stats_clients'] ?? '70+' }} businesses who trusted SK Artistic.</p>
-      <div class="cta-btns">
-        <a href="{{ route('contact') }}" class="btn-primary"><span>Start Your Project</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
-        <a href="{{ route('free-audit') }}" class="btn-ghost">Free Audit <span class="arr">→</span></a>
-      </div>
-    </div>
-  </div>
-</section>
+@include('frontend.partials.faq', ['key' => 'home.faq'])
+
+<x-cta key="home.cta" eyebrow="Ready when you are" :text="'Join '.($settings['stats_clients'] ?? '70+').' businesses who trusted SK Artistic.'" label="Start Your Project" audit/>
 
 @include('frontend.partials.instagram')
 

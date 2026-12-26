@@ -6,7 +6,7 @@
     <div>
         <div class="card">
             <div class="card-head">
-                <div class="card-title">🔍 Audit Request Details</div>
+                <div class="card-title"><x-icon name="search"/> Audit Request Details</div>
                 <a href="{{ route('admin.audit-leads.index') }}" class="btn btn-ghost btn-sm">← Back</a>
             </div>
             <div class="card-body">
@@ -58,25 +58,25 @@
 
     <div style="position:sticky;top:92px;display:flex;flex-direction:column;gap:16px">
         <div class="card">
-            <div class="card-head"><div class="card-title">⚡ Quick Actions</div></div>
+            <div class="card-head"><div class="card-title"><x-icon name="zap"/> Quick Actions</div></div>
             <div class="card-body">
                 <a href="mailto:{{ $lead->email }}?subject=Re: Your Free Website Audit Request" class="btn btn-primary" style="display:flex;width:100%;justify-content:center;margin-bottom:10px">
-                    ✉️ Send Audit Email
+                    <x-icon name="mail" :size="16"/> Send Audit Email
                 </a>
                 @if($lead->phone)
                 <a href="tel:{{ $lead->phone }}" class="btn btn-ghost" style="display:flex;width:100%;justify-content:center;margin-bottom:10px">
-                    📞 {{ $lead->phone }}
+                    <x-icon name="phone" :size="16"/> {{ $lead->phone }}
                 </a>
                 @endif
                 @if($lead->website_url)
                 <a href="{{ $lead->website_url }}" target="_blank" class="btn btn-ghost" style="display:flex;width:100%;justify-content:center;font-family:monospace;font-size:12px">
-                    🌐 Visit Website
+                    <x-icon name="globe" :size="16"/> Visit Website
                 </a>
                 @endif
             </div>
         </div>
         <div class="card">
-            <div class="card-head"><div class="card-title" style="color:var(--danger)">🗑️ Danger Zone</div></div>
+            <div class="card-head"><div class="card-title" style="color:var(--danger)"><x-icon name="trash"/> Danger Zone</div></div>
             <div class="card-body">
                 <form method="POST" action="{{ route('admin.audit-leads.destroy', $lead) }}" onsubmit="return confirm('Delete this lead permanently?')">
                     @csrf @method('DELETE')

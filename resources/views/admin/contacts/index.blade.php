@@ -4,7 +4,7 @@
 @section('content')
 <div class="card">
     <div class="card-head">
-        <div class="card-title">📬 Contact Messages
+        <div class="card-title"><x-icon name="mail"/> Contact Messages
             @php $unread = \App\Models\Contact::where('is_read', false)->count(); @endphp
             @if($unread)<span class="badge badge-blue" style="margin-left:8px">{{ $unread }} new</span>@endif
         </div>
@@ -40,7 +40,7 @@
     <div class="card-footer">{{ $contacts->links() }}</div>
     @else
     <div class="empty-state">
-        <span class="empty-state-icon">📬</span>
+        <span class="empty-state-icon"><x-icon name="mail" :size="42" :stroke="1.5"/></span>
         <p>No messages yet. Share the <a href="{{ route('contact') }}" style="color:var(--p);font-weight:600" target="_blank">Contact page</a> to start hearing from visitors!</p>
     </div>
     @endif

@@ -3,7 +3,7 @@
 @section('content')
 <div class="card">
     <div class="card-head">
-        <div class="card-title">👥 Team Members <span style="background:var(--a-tint);color:var(--p);padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;margin-left:8px">{{ $members->count() }}</span></div>
+        <div class="card-title"><x-icon name="users"/> Team Members <span style="background:var(--a-tint);color:var(--p);padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;margin-left:8px">{{ $members->count() }}</span></div>
         <a href="{{ route('admin.team.create') }}" class="btn btn-primary">+ Add Member</a>
     </div>
     @if($members->count())
@@ -41,7 +41,7 @@
         </table>
     </div>
     @else
-    <div class="empty-state"><span class="empty-state-icon">👥</span><p>No team members yet.</p><a href="{{ route('admin.team.create') }}" class="btn btn-primary">Add First Member</a></div>
+    <div class="empty-state"><span class="empty-state-icon"><x-icon name="users" :size="42" :stroke="1.5"/></span><p>No team members yet.</p><a href="{{ route('admin.team.create') }}" class="btn btn-primary">Add First Member</a></div>
     @endif
 </div>
 @endsection

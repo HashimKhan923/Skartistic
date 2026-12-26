@@ -21,7 +21,7 @@
 
     <div class="sg">
         <div class="card full">
-            <div class="card-head"><div class="card-title">❓ FAQ Content</div></div>
+            <div class="card-head"><div class="card-title"><x-icon name="help"/> FAQ Content</div></div>
             <div class="card-body">
                 <div class="form-group">
                     <label class="form-label">Question <span style="color:#ef4444">*</span></label>
@@ -38,7 +38,7 @@
         </div>
 
         <div class="card">
-            <div class="card-head"><div class="card-title">⚙️ Options</div></div>
+            <div class="card-head"><div class="card-title"><x-icon name="settings"/> Options</div></div>
             <div class="card-body">
                 <div class="form-group">
                     <label class="form-label">Sort Order</label>
@@ -55,7 +55,7 @@
         </div>
 
         <div class="card" style="grid-column:2">
-            <div class="card-head"><div class="card-title">💡 Tips</div></div>
+            <div class="card-head"><div class="card-title"><x-icon name="lightbulb"/> Tips</div></div>
             <div class="card-body">
                 <p style="font-size:13px;color:var(--a-muted);line-height:1.7;margin:0">
                     • Keep questions short and clear<br>
@@ -69,7 +69,7 @@
 
     <div style="margin-top:22px;display:flex;gap:10px">
         <button type="submit" class="btn btn-primary">
-            💾 {{ isset($faq) ? 'Update FAQ' : 'Create FAQ' }}
+            <x-icon name="save" :size="16"/> {{ isset($faq) ? 'Update FAQ' : 'Create FAQ' }}
         </button>
         <a href="{{ route('admin.faqs.index') }}" class="btn btn-ghost">Cancel</a>
     </div>

@@ -1,10 +1,6 @@
 <a href="{{ route('portfolio.detail', $project->slug) }}" class="project-card" data-cursor="View">
   <div class="project-media">
-    @if($project->thumbnail)
-      <img src="{{ asset('storage/'.$project->thumbnail) }}" alt="{{ $project->title }}" loading="lazy">
-    @else
-      <div class="project-ph" aria-hidden="true">{{ strtoupper(substr($project->title, 0, 1)) }}</div>
-    @endif
+    @include('frontend.partials.photo-frame', ['src' => $project->thumbnail ? asset('storage/'.$project->thumbnail) : null, 'letter' => $project->title])
   </div>
   <div class="project-body">
     @if($project->category)<span class="project-cat">{{ $project->category }}</span>@endif

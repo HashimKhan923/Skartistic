@@ -3,7 +3,7 @@
 @section('content')
 <div class="card">
     <div class="card-head">
-        <div class="card-title">✏️ Blog Posts <span style="background:var(--a-tint);color:var(--p);padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;margin-left:8px">{{ $posts->count() }}</span></div>
+        <div class="card-title"><x-icon name="pen"/> Blog Posts <span style="background:var(--a-tint);color:var(--p);padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;margin-left:8px">{{ $posts->count() }}</span></div>
         <a href="{{ route('admin.blog.create') }}" class="btn btn-primary">+ New Post</a>
     </div>
     @if($posts->count())
@@ -13,7 +13,7 @@
             <tbody>
             @foreach($posts as $p)
             <tr>
-                <td>@if($p->featured_image)<img src="{{ asset('storage/'.$p->featured_image) }}" class="td-img">@else<div style="width:40px;height:40px;background:var(--a-soft);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.2rem">📝</div>@endif</td>
+                <td>@if($p->featured_image)<img src="{{ asset('storage/'.$p->featured_image) }}" class="td-img">@else<div style="width:40px;height:40px;background:var(--a-soft);border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--p)"><x-icon name="pen" :size="17"/></div>@endif</td>
                 <td><div style="font-weight:600;color:var(--a-text);max-width:280px">{{ $p->title }}</div><div style="font-size:12px;color:var(--a-dim);margin-top:2px">{{ Str::limit($p->excerpt ?? '', 60) }}</div></td>
                 <td style="color:var(--a-muted);font-size:14px">{{ $p->author ?? '—' }}</td>
                 <td>@if($p->category)<span class="badge badge-purple">{{ $p->category }}</span>@else<span style="color:var(--a-dim)">—</span>@endif</td>
@@ -32,7 +32,7 @@
         </table>
     </div>
     @else
-    <div class="empty-state"><span class="empty-state-icon">✏️</span><p>No blog posts yet. Start writing!</p><a href="{{ route('admin.blog.create') }}" class="btn btn-primary">Write First Post</a></div>
+    <div class="empty-state"><span class="empty-state-icon"><x-icon name="pen" :size="42" :stroke="1.5"/></span><p>No blog posts yet. Start writing!</p><a href="{{ route('admin.blog.create') }}" class="btn btn-primary">Write First Post</a></div>
     @endif
 </div>
 @endsection

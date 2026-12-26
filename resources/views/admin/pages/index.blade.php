@@ -3,7 +3,7 @@
 @section('content')
 <div class="card">
     <div class="card-header">
-        <div class="card-title">📄 Custom Pages</div>
+        <div class="card-title"><x-icon name="file-text"/> Custom Pages</div>
         <a href="{{ route('admin.pages.create') }}" class="btn btn-primary">+ Add Page</a>
     </div>
     <table>

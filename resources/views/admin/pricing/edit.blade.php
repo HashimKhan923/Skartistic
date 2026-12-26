@@ -24,7 +24,7 @@
 
         {{-- Plan basics --}}
         <div class="card">
-            <div class="card-head"><div class="card-title">📋 Plan Details</div></div>
+            <div class="card-head"><div class="card-title"><x-icon name="file-text"/> Plan Details</div></div>
             <div class="card-body">
                 <div class="form-group">
                     <label class="form-label">Plan Name <span style="color:#ef4444">*</span></label>
@@ -50,7 +50,7 @@
 
         {{-- Pricing --}}
         <div class="card">
-            <div class="card-head"><div class="card-title">💲 Pricing</div></div>
+            <div class="card-head"><div class="card-title"><x-icon name="dollar"/> Pricing</div></div>
             <div class="card-body">
                 <div class="g2col">
                     <div class="form-group">
@@ -90,20 +90,20 @@
 
         {{-- Features --}}
         <div class="card full">
-            <div class="card-head"><div class="card-title">✅ Included Features</div></div>
+            <div class="card-head"><div class="card-title"><x-icon name="check"/> Included Features</div></div>
             <div class="card-body">
                 <div class="form-group">
                     <label class="form-label">Features</label>
                     <textarea class="form-control" name="features_raw" rows="10"
                               placeholder="One feature per line:&#10;Unlimited projects&#10;Priority support&#10;Custom domain&#10;Analytics dashboard">{{ old('features_raw', implode("\n", $plan->features ?? [])) }}</textarea>
-                    <div class="form-hint">One feature per line — each will show with a ✓ checkmark</div>
+                    <div class="form-hint">One feature per line — each will show with a tick</div>
                 </div>
             </div>
         </div>
 
         {{-- Excluded features --}}
         <div class="card full">
-            <div class="card-head"><div class="card-title">❌ Excluded Features <span style="font-size:12px;font-weight:400;color:var(--a-dim)">(shown crossed out)</span></div></div>
+            <div class="card-head"><div class="card-title"><x-icon name="x"/> Excluded Features <span style="font-size:12px;font-weight:400;color:var(--a-dim)">(shown crossed out)</span></div></div>
             <div class="card-body">
                 <div class="form-group">
                     <textarea class="form-control" name="excluded_features_raw" rows="5"
@@ -115,7 +115,7 @@
 
         {{-- Options --}}
         <div class="card">
-            <div class="card-head"><div class="card-title">⚙️ Options</div></div>
+            <div class="card-head"><div class="card-title"><x-icon name="settings"/> Options</div></div>
             <div class="card-body">
                 <div class="form-group">
                     <label class="form-label">Sort Order</label>
@@ -136,7 +136,7 @@
         </div>
 
         <div class="card">
-            <div class="card-head"><div class="card-title">👁 Preview</div></div>
+            <div class="card-head"><div class="card-title"><x-icon name="eye"/> Preview</div></div>
             <div class="card-body" id="plan-preview">
                 <p style="font-size:13px;color:var(--a-dim);text-align:center;padding:20px 0">
                     Fill in the form to see a preview
@@ -148,7 +148,7 @@
 
     <div style="margin-top:22px;display:flex;gap:10px">
         <button type="submit" class="btn btn-primary">
-            💾 {{ isset($plan) ? 'Update Plan' : 'Create Plan' }}
+            <x-icon name="save" :size="16"/> {{ isset($plan) ? 'Update Plan' : 'Create Plan' }}
         </button>
         <a href="{{ route('admin.pricing.index') }}" class="btn btn-ghost">Cancel</a>
     </div>
@@ -167,7 +167,7 @@ function updatePreview(){
 
     var featHtml = feats.slice(0,5).map(f=>`
         <div style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--a-text);margin-bottom:4px">
-            <span style="color:var(--p)">✓</span> ${f.trim()}
+            <span style="color:var(--p)"><x-icon name="check" :size="14" :stroke="2.4"/></span> ${f.trim()}
         </div>`).join('');
     if(feats.length>5) featHtml += `<div style="font-size:12px;color:var(--a-dim)">+${feats.length-5} more</div>`;
 

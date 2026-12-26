@@ -4,7 +4,7 @@
 @section('content')
 <div class="card">
     <div class="card-head">
-        <div class="card-title">🏢 Client Logos <span style="background:var(--a-tint);color:var(--p);padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;margin-left:8px">{{ $logos->count() }}</span></div>
+        <div class="card-title"><x-icon name="building"/> Client Logos <span style="background:var(--a-tint);color:var(--p);padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;margin-left:8px">{{ $logos->count() }}</span></div>
         <a href="{{ route('admin.client-logos.create') }}" class="btn btn-primary">+ Add Logo</a>
     </div>
     @if($logos->count())
@@ -25,7 +25,7 @@
     </div>
     @else
     <div class="empty-state">
-        <span class="empty-state-icon">🏢</span>
+        <span class="empty-state-icon"><x-icon name="building" :size="42" :stroke="1.5"/></span>
         <p>No client logos yet. Add logos to show in the marquee on your homepage.</p>
         <a href="{{ route('admin.client-logos.create') }}" class="btn btn-primary">Add First Logo</a>
     </div>

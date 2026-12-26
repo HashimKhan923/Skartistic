@@ -4,7 +4,7 @@
 @section('content')
 <div class="card">
     <div class="card-head">
-        <div class="card-title">🔍 Free Audit Requests
+        <div class="card-title"><x-icon name="search"/> Free Audit Requests
             @php $unread = \App\Models\AuditLead::where('is_read',false)->count(); @endphp
             @if($unread)<span class="badge badge-blue" style="margin-left:8px">{{ $unread }} new</span>@endif
         </div>
@@ -41,7 +41,7 @@
     <div class="card-footer">{{ $leads->links() }}</div>
     @else
     <div class="empty-state">
-        <span class="empty-state-icon">🔍</span>
+        <span class="empty-state-icon"><x-icon name="search" :size="42" :stroke="1.5"/></span>
         <p>No audit requests yet. Share the <a href="{{ route('free-audit') }}" style="color:var(--p);font-weight:600" target="_blank">Free Audit page</a> to start collecting leads!</p>
     </div>
     @endif

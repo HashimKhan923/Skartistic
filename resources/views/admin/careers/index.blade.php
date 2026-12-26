@@ -14,7 +14,7 @@
     <div class="card-body" style="padding:0">
         @if($careers->isEmpty())
         <div style="text-align:center;padding:60px 20px;color:var(--a-dim)">
-            <div style="font-size:3rem;margin-bottom:12px">💼</div>
+            <div style="color:var(--p);margin-bottom:12px"><x-icon name="briefcase" :size="34" :stroke="1.5"/></div>
             <p style="font-weight:600;margin:0">No job postings yet</p>
             <p style="font-size:13px;margin:6px 0 20px">Post your first job opening</p>
             <a href="{{ route('admin.careers.create') }}" class="btn btn-primary">+ Post Job</a>
@@ -27,7 +27,7 @@
                     <th style="padding:12px 20px;text-align:left;font-size:11px;font-weight:700;color:var(--a-dim);text-transform:uppercase;letter-spacing:.5px;width:120px">Department</th>
                     <th style="padding:12px 20px;text-align:left;font-size:11px;font-weight:700;color:var(--a-dim);text-transform:uppercase;letter-spacing:.5px;width:100px">Type</th>
                     <th style="padding:12px 20px;text-align:left;font-size:11px;font-weight:700;color:var(--a-dim);text-transform:uppercase;letter-spacing:.5px;width:100px">Deadline</th>
-                    <th style="padding:12px 20px;text-align:left;font-size:11px;font-weight:700;color:var(--a-dim);text-transform:uppercase;letter-spacing:.5px;width:100px">Status</th>
+                    <th style="padding:12px 20px;text-align:left;font-size:11px;font-weight:700;color:var(--a-dim);text-transform:uppercase;letter-spacing:.5px">Status</th>
                     <th style="padding:12px 20px;text-align:right;font-size:11px;font-weight:700;color:var(--a-dim);text-transform:uppercase;letter-spacing:.5px;width:120px">Actions</th>
                 </tr>
             </thead>
@@ -38,10 +38,10 @@
                         <div style="font-size:14px;font-weight:700;color:var(--a-text)">{{ $career->title }}</div>
                         <div style="display:flex;gap:8px;margin-top:4px;flex-wrap:wrap">
                             @if($career->location)
-                            <span style="font-size:12px;color:var(--a-muted)">📍 {{ $career->location }}</span>
+                            <span style="font-size:12px;color:var(--a-muted)"><x-icon name="pin" :size="16"/> {{ $career->location }}</span>
                             @endif
                             @if($career->experience)
-                            <span style="font-size:12px;color:var(--a-muted)">⏱ {{ $career->experience }}</span>
+                            <span style="font-size:12px;color:var(--a-muted)"><x-icon name="clock" :size="16"/> {{ $career->experience }}</span>
                             @endif
                         </div>
                     </td>
@@ -67,15 +67,11 @@
                         @endif
                     </td>
                     <td style="padding:14px 20px">
-                        @if($career->is_published)
-                        <span style="display:inline-flex;align-items:center;gap:5px;padding:3px 10px;background:var(--a-tint);color:var(--p);border-radius:20px;font-size:12px;font-weight:700">
-                            <span style="width:6px;height:6px;border-radius:50%;background:var(--p)"></span> Live
-                        </span>
-                        @else
-                        <span style="display:inline-flex;align-items:center;gap:5px;padding:3px 10px;background:var(--a-soft);color:var(--a-muted);border-radius:20px;font-size:12px;font-weight:700">
-                            <span style="width:6px;height:6px;border-radius:50%;background:var(--a-line)"></span> Draft
-                        </span>
-                        @endif
+                        <div class="job-toggles">
+                        @foreach(['status' => ['Open', $career->isOpen()], 'show_dot' => ['Green dot', $career->show_dot], 'is_published' => ['On site', $career->is_published]] as $field => [$label, $on])
+                        <form method="POST" action="{{ route('admin.careers.toggle', [$career, $field]) }}">@csrf<button class="toggle {{ $on ? 'on' : '' }}" role="switch" aria-checked="{{ $on ? 'true' : 'false' }}" aria-label="{{ $label }}: {{ $career->title }}"><i></i> {{ $label }}</button></form>
+                        @endforeach
+                        </div>
                     </td>
                     <td style="padding:14px 20px;text-align:right">
                         <div style="display:flex;gap:6px;justify-content:flex-end">

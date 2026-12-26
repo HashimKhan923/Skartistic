@@ -13,7 +13,7 @@
 </style>
 
 <div class="card" style="margin-bottom:20px">
-    <div class="card-head"><div class="card-title">🖼️ Upload to Gallery</div></div>
+    <div class="card-head"><div class="card-title"><x-icon name="image"/> Upload to Gallery</div></div>
     <div class="card-body">
         @if($errors->any())
         <div class="alert alert-error" style="color:#dc2626;font-weight:600;margin-bottom:12px">{{ $errors->first() }}</div>
@@ -56,7 +56,7 @@
     </div>
     @else
     <div class="empty-state">
-        <span class="empty-state-icon">🖼️</span>
+        <span class="empty-state-icon"><x-icon name="image" :size="42" :stroke="1.5"/></span>
         <p>No gallery images yet. Upload your first 4:5 images above.</p>
     </div>
     @endif

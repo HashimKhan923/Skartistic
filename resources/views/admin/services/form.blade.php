@@ -64,7 +64,7 @@
         <div style="display:flex;gap:10px">
             <a href="{{ route('admin.services.index') }}" class="btn btn-ghost btn-sm">← Back</a>
             @if(isset($service))
-            <a href="{{ route('service.detail', $service->slug) }}" target="_blank" class="btn btn-ghost btn-sm">👁 Preview</a>
+            <a href="{{ route('service.detail', $service->slug) }}" target="_blank" class="btn btn-ghost btn-sm"><x-icon name="eye" :size="16"/> Preview</a>
             @endif
         </div>
     </div>
@@ -74,7 +74,7 @@
         {{-- ═══ HERO ═══ --}}
         <div class="card full">
             <div class="card-head" onclick="repToggle(this)" style="cursor:pointer">
-                <div class="card-title">🚀 Hero Section</div>
+                <div class="card-title"><x-icon name="rocket"/> Hero Section</div>
                 <span class="acc-chev">▼</span>
             </div>
             <div class="card-body" id="sec-hero" style="display:block">
@@ -115,7 +115,7 @@
 
         {{-- ═══ BASICS / OPTIONS ═══ --}}
         <div class="card">
-            <div class="card-head"><div class="card-title">⚙️ Basic Info</div></div>
+            <div class="card-head"><div class="card-title"><x-icon name="settings"/> Basic Info</div></div>
             <div class="card-body">
                 <div class="form-group">
                     <label class="form-label">Service Title <span style="color:#ef4444">*</span></label>
@@ -154,7 +154,7 @@
 
         {{-- ═══ BANNER IMAGE ═══ --}}
         <div class="card">
-            <div class="card-head"><div class="card-title">🖼️ Banner Image</div></div>
+            <div class="card-head"><div class="card-title"><x-icon name="image"/> Banner Image</div></div>
             <div class="card-body">
                 <div class="upl-box" onclick="document.getElementById('banner_img').click()">
                     @if(isset($service) && $service->banner_image)
@@ -171,7 +171,7 @@
         {{-- ═══ WHAT WE OFFER ═══ --}}
         <div class="card full">
             <div class="card-head" onclick="repToggle(this)" style="cursor:pointer">
-                <div class="card-title">💡 What We Offer Section</div>
+                <div class="card-title"><x-icon name="lightbulb"/> What We Offer Section</div>
                 <span class="acc-chev">▼</span>
             </div>
             <div class="card-body" id="sec-offer">
@@ -201,7 +201,7 @@
                         <div class="rep-head" onclick="repToggle(this)">
                             <span class="rep-head-title">Card {{ $fi+1 }}: {{ $feat['title'] ?? 'Untitled' }}</span>
                             <div style="display:flex;gap:12px;align-items:center">
-                                <button type="button" class="btn btn-danger btn-sm" onclick="delRepItem(event,'offer-feat-{{ $fi }}')">✕</button>
+                                <button type="button" class="btn btn-danger btn-sm" onclick="delRepItem(event,'offer-feat-{{ $fi }}')"><x-icon name="x" :size="15" :stroke="2.4"/></button>
                                 <span class="acc-chev">▼</span>
                             </div>
                         </div>
@@ -213,9 +213,8 @@
                                            value="{{ $feat['title'] ?? '' }}">
                                 </div>
                                 <div class="form-group">
-                                    <label class="form-label">Emoji / Visual</label>
-                                    <input class="form-control" type="text" name="offer_features[{{ $fi }}][emoji]"
-                                           value="{{ $feat['emoji'] ?? '' }}" placeholder="📱">
+                                    <label class="form-label">Icon / Visual</label>
+                                    <select class="form-control" name="offer_features[{{ $fi }}][emoji]">@include('admin.partials.icon-options', ['cur' => $feat['emoji'] ?? null])</select>
                                 </div>
                             </div>
                             <div class="form-group">
@@ -239,7 +238,7 @@
         {{-- ═══ TECH STACK ═══ --}}
         <div class="card full">
             <div class="card-head" onclick="repToggle(this)" style="cursor:pointer">
-                <div class="card-title">🛠 Tech Stack Section</div>
+                <div class="card-title"><x-icon name="settings"/> Tech Stack Section</div>
                 <span class="acc-chev">▼</span>
             </div>
             <div class="card-body" id="sec-tech">
@@ -270,7 +269,7 @@
                             <input class="form-control" type="text" name="tech_categories[{{ $ci }}][name]"
                                    value="{{ $cat['name'] ?? '' }}" placeholder="Category name (e.g. Frontend)"
                                    style="flex:1">
-                            <button type="button" class="btn btn-danger btn-sm" onclick="delRepItem(event,'tc-cat-{{ $ci }}')">✕</button>
+                            <button type="button" class="btn btn-danger btn-sm" onclick="delRepItem(event,'tc-cat-{{ $ci }}')"><x-icon name="x" :size="15" :stroke="2.4"/></button>
                         </div>
                         <div class="sub-lbl">Tech Items</div>
                         <div class="tc-items" id="tc-items-{{ $ci }}">
@@ -285,7 +284,7 @@
                                 <input type="hidden" name="tech_categories[{{ $ci }}][items][{{ $ii }}][name]" value="{{ $item['name'] }}">
                                 <input type="hidden" name="tech_categories[{{ $ci }}][items][{{ $ii }}][icon_image]" value="{{ $item['icon_image'] ?? '' }}">
                                 <label class="tc-upload">{{ !empty($item['icon_image']) ? 'Change logo' : 'Upload logo' }}<input type="file" name="tech_icons[{{ $ci }}][{{ $ii }}]" accept="image/*" onchange="techLogoPreview(this)" hidden></label>
-                                <span class="tc-item-rm" onclick="this.parentElement.remove()">✕</span>
+                                <span class="tc-item-rm" onclick="this.parentElement.remove()"><x-icon name="x" :size="22"/></span>
                             </span>
                             @endforeach
                         </div>
@@ -303,7 +302,7 @@
         {{-- ═══ WORK PROCESS ═══ --}}
         <div class="card full">
             <div class="card-head" onclick="repToggle(this)" style="cursor:pointer">
-                <div class="card-title">⚡ Work Process Section</div>
+                <div class="card-title"><x-icon name="zap"/> Work Process Section</div>
                 <span class="acc-chev">▼</span>
             </div>
             <div class="card-body" id="sec-process">
@@ -333,7 +332,7 @@
                         <div class="rep-head" onclick="repToggle(this)">
                             <span class="rep-head-title">Step {{ $si+1 }}: {{ $step['title'] ?? 'Untitled' }}</span>
                             <div style="display:flex;gap:12px;align-items:center">
-                                <button type="button" class="btn btn-danger btn-sm" onclick="delRepItem(event,'proc-step-{{ $si }}')">✕</button>
+                                <button type="button" class="btn btn-danger btn-sm" onclick="delRepItem(event,'proc-step-{{ $si }}')"><x-icon name="x" :size="15" :stroke="2.4"/></button>
                                 <span class="acc-chev">▼</span>
                             </div>
                         </div>
@@ -351,12 +350,11 @@
                             <div id="proc-feats-{{ $si }}">
                                 @foreach(($step['features'] ?? []) as $pfi => $pf)
                                 <div class="g2col" style="margin-bottom:8px" id="proc-feat-{{ $si }}-{{ $pfi }}">
-                                    <input class="form-control" type="text" name="process_steps[{{ $si }}][features][{{ $pfi }}][icon]"
-                                           value="{{ $pf['icon'] ?? '' }}" placeholder="🔍 icon/emoji">
+                                    <select class="form-control" name="process_steps[{{ $si }}][features][{{ $pfi }}][icon]">@include('admin.partials.icon-options', ['cur' => $pf['icon'] ?? null])</select>
                                     <div style="display:flex;gap:8px">
                                         <input class="form-control" type="text" name="process_steps[{{ $si }}][features][{{ $pfi }}][label]"
                                                value="{{ $pf['label'] ?? '' }}" placeholder="Requirement Analysis" style="flex:1">
-                                        <button type="button" class="btn btn-danger btn-sm" onclick="delRepItem(event,'proc-feat-{{ $si }}-{{ $pfi }}')">✕</button>
+                                        <button type="button" class="btn btn-danger btn-sm" onclick="delRepItem(event,'proc-feat-{{ $si }}-{{ $pfi }}')"><x-icon name="x" :size="15" :stroke="2.4"/></button>
                                     </div>
                                 </div>
                                 @endforeach
@@ -373,7 +371,7 @@
         {{-- ═══ FEATURED WORK ═══ --}}
         <div class="card full">
             <div class="card-head" onclick="repToggle(this)" style="cursor:pointer">
-                <div class="card-title">🎨 Featured Work Section</div>
+                <div class="card-title"><x-icon name="palette"/> Featured Work Section</div>
                 <span class="acc-chev">▼</span>
             </div>
             <div class="card-body" id="sec-work">
@@ -403,7 +401,7 @@
                         <div class="rep-head" onclick="repToggle(this)">
                             <span class="rep-head-title">Project {{ $pi+1 }}: {{ $proj['title'] ?? 'Untitled' }}</span>
                             <div style="display:flex;gap:12px;align-items:center">
-                                <button type="button" class="btn btn-danger btn-sm" onclick="delRepItem(event,'proj-{{ $pi }}')">✕</button>
+                                <button type="button" class="btn btn-danger btn-sm" onclick="delRepItem(event,'proj-{{ $pi }}')"><x-icon name="x" :size="15" :stroke="2.4"/></button>
                                 <span class="acc-chev">▼</span>
                             </div>
                         </div>
@@ -490,7 +488,7 @@
         {{-- ═══ CTA BAND ═══ --}}
         <div class="card full">
             <div class="card-head" onclick="repToggle(this)" style="cursor:pointer">
-                <div class="card-title">📣 CTA Band</div>
+                <div class="card-title"><x-icon name="megaphone"/> CTA Band</div>
                 <span class="acc-chev">▼</span>
             </div>
             <div class="card-body" id="sec-cta">
@@ -516,7 +514,7 @@
     {{-- Save row --}}
     <div style="margin-top:24px;display:flex;gap:10px;align-items:center">
         <button type="submit" class="btn btn-primary">
-            💾 {{ isset($service) ? 'Update Service' : 'Create Service' }}
+            <x-icon name="save" :size="16"/> {{ isset($service) ? 'Update Service' : 'Create Service' }}
         </button>
         <a href="{{ route('admin.services.index') }}" class="btn btn-ghost">Cancel</a>
     </div>
@@ -564,7 +562,7 @@ function addOfferFeat(){
         <div class="rep-head" onclick="repToggle(this)">
             <span class="rep-head-title">Card ${idx+1}: New Feature</span>
             <div style="display:flex;gap:12px;align-items:center">
-                <button type="button" class="btn btn-danger btn-sm" onclick="delRepItem(event,'offer-feat-${idx}')">✕</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="delRepItem(event,'offer-feat-${idx}')"><x-icon name="x" :size="15" :stroke="2.4"/></button>
                 <span class="acc-chev" style="transform:rotate(180deg)">▼</span>
             </div>
         </div>
@@ -575,8 +573,8 @@ function addOfferFeat(){
                     <input class="form-control" type="text" name="offer_features[${idx}][title]" placeholder="Mobile friendly">
                 </div>
                 <div class="form-group">
-                    <label class="form-label">Emoji / Visual</label>
-                    <input class="form-control" type="text" name="offer_features[${idx}][emoji]" placeholder="📱">
+                    <label class="form-label">Icon / Visual</label>
+                    <select class="form-control" name="offer_features[${idx}][emoji]">@include('admin.partials.icon-options', ['cur' => null])</select>
                 </div>
             </div>
             <div class="form-group">
@@ -601,7 +599,7 @@ function addTechCat(){
     <div class="tc-wrap" id="tc-cat-${ci}">
         <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
             <input class="form-control" type="text" name="tech_categories[${ci}][name]" placeholder="Category name (e.g. Frontend)" style="flex:1">
-            <button type="button" class="btn btn-danger btn-sm" onclick="delRepItem(event,'tc-cat-${ci}')">✕</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="delRepItem(event,'tc-cat-${ci}')"><x-icon name="x" :size="15" :stroke="2.4"/></button>
         </div>
         <div class="sub-lbl">Tech Items</div>
         <div class="tc-items" id="tc-items-${ci}"></div>
@@ -625,7 +623,7 @@ function addTechItem(btn, ci){
         <input type="hidden" name="tech_categories[${ci}][items][${ii}][name]" value="${name}">
         <input type="hidden" name="tech_categories[${ci}][items][${ii}][icon_image]" value="">
         <label class="tc-upload">Upload logo<input type="file" name="tech_icons[${ci}][${ii}]" accept="image/*" onchange="techLogoPreview(this)" hidden></label>
-        <span class="tc-item-rm" onclick="this.parentElement.remove()">✕</span>
+        <span class="tc-item-rm" onclick="this.parentElement.remove()"><x-icon name="x" :size="22"/></span>
     </span>`;
     document.getElementById('tc-items-'+ci).insertAdjacentHTML('beforeend', html);
     row.querySelector('input').value = '';
@@ -649,7 +647,7 @@ function addProcStep(){
         <div class="rep-head" onclick="repToggle(this)">
             <span class="rep-head-title">Step ${si+1}: New Step</span>
             <div style="display:flex;gap:12px;align-items:center">
-                <button type="button" class="btn btn-danger btn-sm" onclick="delRepItem(event,'proc-step-${si}')">✕</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="delRepItem(event,'proc-step-${si}')"><x-icon name="x" :size="15" :stroke="2.4"/></button>
                 <span class="acc-chev" style="transform:rotate(180deg)">▼</span>
             </div>
         </div>
@@ -676,10 +674,10 @@ function addProcFeat(si){
     var id = 'proc-feat-'+si+'-'+pfi;
     var html = `
     <div class="g2col" style="margin-bottom:8px" id="${id}">
-        <input class="form-control" type="text" name="process_steps[${si}][features][${pfi}][icon]" placeholder="🔍 icon/emoji">
+        <select class="form-control" name="process_steps[${si}][features][${pfi}][icon]">@include('admin.partials.icon-options', ['cur' => null])</select>
         <div style="display:flex;gap:8px">
             <input class="form-control" type="text" name="process_steps[${si}][features][${pfi}][label]" placeholder="Feature label" style="flex:1">
-            <button type="button" class="btn btn-danger btn-sm" onclick="delRepItem(event,'${id}')">✕</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="delRepItem(event,'${id}')"><x-icon name="x" :size="15" :stroke="2.4"/></button>
         </div>
     </div>`;
     document.getElementById('proc-feats-'+si).insertAdjacentHTML('beforeend', html);
@@ -693,7 +691,7 @@ function addProject(){
         <div class="rep-head" onclick="repToggle(this)">
             <span class="rep-head-title">Project ${pi+1}: New Project</span>
             <div style="display:flex;gap:12px;align-items:center">
-                <button type="button" class="btn btn-danger btn-sm" onclick="delRepItem(event,'proj-${pi}')">✕</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="delRepItem(event,'proj-${pi}')"><x-icon name="x" :size="15" :stroke="2.4"/></button>
                 <span class="acc-chev" style="transform:rotate(180deg)">▼</span>
             </div>
         </div>

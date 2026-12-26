@@ -36,23 +36,23 @@
 {{-- Top stats --}}
 <div class="stats-row" style="margin-bottom:24px">
     <div class="stat-box">
-        <div class="stat-box-icon">👁️</div>
+        <div class="stat-box-icon"><x-icon name="eye" :size="26"/></div>
         <div class="metric-big" style="color:var(--p)">{{ number_format($totalViews) }}</div>
         <div class="stat-box-lbl">Total Page Views</div>
         <div style="font-size:12px;color:var(--p);font-weight:600;margin-top:8px">Last {{ $days??30 }} days</div>
     </div>
     <div class="stat-box">
-        <div class="stat-box-icon">📅</div>
+        <div class="stat-box-icon"><x-icon name="calendar" :size="26"/></div>
         <div class="metric-big" style="color:var(--s)">{{ number_format($avgPerDay) }}</div>
         <div class="stat-box-lbl">Avg. Views / Day</div>
     </div>
     <div class="stat-box">
-        <div class="stat-box-icon">📱</div>
+        <div class="stat-box-icon"><x-icon name="smartphone" :size="26"/></div>
         <div class="metric-big" style="color:var(--warn)">{{ $deviceStats['mobile']??0 }}%</div>
         <div class="stat-box-lbl">Mobile Traffic</div>
     </div>
     <div class="stat-box">
-        <div class="stat-box-icon">📬</div>
+        <div class="stat-box-icon"><x-icon name="mail" :size="26"/></div>
         <div class="metric-big" style="color:var(--success)">{{ $totalLeads }}</div>
         <div class="stat-box-lbl">Total Leads</div>
         <div style="font-size:12px;color:var(--a-muted);margin-top:8px">Contacts + Audits</div>
@@ -63,7 +63,7 @@
 
     {{-- Daily chart --}}
     <div class="card" style="grid-column:1/3">
-        <div class="card-head"><div class="card-title">📈 Daily Page Views</div></div>
+        <div class="card-head"><div class="card-title"><x-icon name="trending"/> Daily Page Views</div></div>
         <div class="card-body">
             @if($dailyViews->count())
             @php $max = $dailyViews->max('count') ?: 1; @endphp
@@ -81,7 +81,7 @@
             </div>
             @else
             <div style="text-align:center;padding:40px;color:var(--a-dim)">
-                <div style="font-size:2.5rem;margin-bottom:10px">📊</div>
+                <div style="color:var(--p);margin-bottom:10px"><x-icon name="bars" :size="34" :stroke="1.5"/></div>
                 <p>No analytics data yet. Views will appear here as visitors browse your site.</p>
             </div>
             @endif
@@ -90,7 +90,7 @@
 
     {{-- Device breakdown --}}
     <div class="card">
-        <div class="card-head"><div class="card-title">📱 Device Types</div></div>
+        <div class="card-head"><div class="card-title"><x-icon name="smartphone"/> Device Types</div></div>
         <div class="card-body">
             @php
                 $desktop = $deviceStats['desktop']??0;
@@ -103,11 +103,11 @@
                 <div class="device-seg" style="width:{{ $tablet }}%;background:var(--warn)"></div>
             </div>
             <div style="display:flex;flex-direction:column;gap:10px;margin-top:18px">
-                @foreach([['Desktop',$desktop,'var(--p)','🖥️'],['Mobile',$mobile,'var(--s)','📱'],['Tablet',$tablet,'var(--warn)','📟']] as $d)
+                @foreach([['Desktop',$desktop,'var(--p)','code'],['Mobile',$mobile,'var(--s)','smartphone'],['Tablet',$tablet,'var(--warn)','smartphone']] as $d)
                 <div style="display:flex;align-items:center;justify-content:space-between">
                     <span style="font-size:14px;color:var(--a-text);display:flex;align-items:center;gap:8px">
                         <span style="width:10px;height:10px;border-radius:50%;background:{{ $d[2] }};flex-shrink:0"></span>
-                        {{ $d[3] }} {{ $d[0] }}
+                        <x-icon :name="$d[3]" :size="16"/> {{ $d[0] }}
                     </span>
                     <span style="font-family:var(--font-ui);font-weight:700;color:var(--a-text)">{{ $d[1] }}%</span>
                 </div>
@@ -118,7 +118,7 @@
 
     {{-- Top pages --}}
     <div class="card">
-        <div class="card-head"><div class="card-title">🔥 Top Pages</div></div>
+        <div class="card-head"><div class="card-title"><x-icon name="trending"/> Top Pages</div></div>
         <div class="card-body">
             @if($topPages->count())
             @php $maxPage = $topPages->max('count') ?: 1; @endphp
@@ -140,7 +140,7 @@
     {{-- Recent leads --}}
     <div class="card" style="grid-column:1/-1">
         <div class="card-head">
-            <div class="card-title">🔥 Recent Audit Leads</div>
+            <div class="card-title"><x-icon name="trending"/> Recent Audit Leads</div>
             <a href="{{ route('admin.audit-leads.index') }}" class="btn btn-ghost btn-sm">View All</a>
         </div>
         @if($recentLeads->count())
@@ -165,7 +165,7 @@
             </table>
         </div>
         @else
-        <div class="empty-state"><span class="empty-state-icon">🔍</span><p>No audit leads yet. Share the <a href="{{ route('free-audit') }}" style="color:var(--p);font-weight:600">Free Audit page</a> to start collecting leads.</p></div>
+        <div class="empty-state"><span class="empty-state-icon"><x-icon name="search" :size="42" :stroke="1.5"/></span><p>No audit leads yet. Share the <a href="{{ route('free-audit') }}" style="color:var(--p);font-weight:600">Free Audit page</a> to start collecting leads.</p></div>
         @endif
     </div>
 </div>

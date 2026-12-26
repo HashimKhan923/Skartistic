@@ -102,7 +102,7 @@ it('ignores a malformed category filter', function () {
 it('prefills the contact form from a chosen plan', function () {
     seedSite();
     $this->get('/pricing')->assertSee('contact?plan=Starter', false);
-    $this->get('/contact?plan=Starter')->assertSee('interested in: Starter.', false);
+    $this->get('/contact?plan=Starter')->assertSee('interested in the Starter plan.', false);
 });
 
 it('serves branded error pages', function () {
@@ -140,7 +140,8 @@ it('offers a dark mode toggle on public and error pages', function () {
 });
 
 it('uses the one fixed purple theme and has no theme panel', function () {
-    $this->get('/')->assertSee('--brand:   #6655e7;', false)->assertSee('--magenta: #8578ee;', false);
+    expect(file_get_contents(public_path('css/base.css')))->toContain('--brand:   #6655e7;')->toContain('--magenta: #8578ee;');
+    $this->get('/')->assertSee('css/base.css', false);
     $this->actingAs(admin())->get('/admin/theme')->assertNotFound();
     $this->get('/admin/dashboard')->assertOk()->assertDontSee('Edit Theme');
 });
@@ -441,7 +442,10 @@ it('falls back to pasted post links when the Instagram API fails', function () {
     Setting::set('instagram_access_token', 'BAD');
     Setting::set('instagram_token_refreshed_at', (string) now()->timestamp);
     Setting::set('instagram_posts', "https://www.instagram.com/p/ABC123/\nhttps://evil.example.com/x\nhttps://www.instagram.com/sk_artistic/reel/XYZ_9/");
-    Http::fake(['*' => Http::response(['error' => ['message' => 'bad token']], 400)]);
+    Http::fake([
+        '*/embed/' => fn ($request) => str_contains($request->url(), 'sk_artistic/embed') ? Http::response('may be broken') : Http::response('<div class="Embed"></div>'),
+        '*'        => Http::response(['error' => ['message' => 'bad token']], 400),
+    ]);
 
     $this->get('/')->assertOk()
         ->assertSee('https://www.instagram.com/p/ABC123/embed/')

@@ -1,113 +1,69 @@
 @extends('frontend.layouts.app')
 @section('title','Careers — '.($settings['site_name']??'SK Artistic'))
+@php $openCount = isset($jobs) ? $jobs->filter->isOpen()->count() : 0; @endphp
 @section('content')
-<div class="page-hero">
-  <div class="page-hero-grid"></div><div class="page-hero-orb"></div>
-  <div class="container">
-    <div class="breadcrumb"><a href="{{ route('home') }}">Home</a><span class="sep">/</span><span>Careers</span></div>
-    <h1>Join the <span class="g">team.</span></h1>
-    <p>We're building something special. Come be part of it.</p>
-  </div>
-</div>
+<x-page-hero key="careers.hero" crumb="Careers" sub="We're building something special. Come be part of it.">
+  <a href="#openings" class="cr-hero-pill" data-no-curtain>@if($openCount)<span class="live-dot" aria-hidden="true"></span>{{ $openCount }} open {{ Str::plural('position', $openCount) }}@else No open positions right now @endif <x-icon name="chevron-down" size="16" stroke="2.2"/></a>
+</x-page-hero>
 <section class="section">
   <div class="container">
-    <div class="reveal" style="margin-bottom:36px"><div class="s-tag">Why SK Artistic</div><h2 class="s-h">Work on things <span class="g2">that matter.</span></h2></div>
-    <div class="split" style="margin-bottom:100px">
-      <div class="reveal-l">
-<p style="font-size:16px;color:var(--muted);line-height:1.85;font-weight:400;margin-bottom:28px">We're a tight-knit crew of designers and developers who genuinely care about the work. No bureaucracy, no filler — just talented people building excellent things.</p>
-        <p style="font-size:16px;color:var(--muted);line-height:1.85;font-weight:400">You'll ship real work from day one, grow fast, and have direct impact on every project you touch.</p>
-      </div>
-      <div class="reveal-r benefit-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1px;background:var(--rim);border:1px solid var(--rim);border-radius:12px;overflow:hidden">
-        <div class="benefit-box"><div class="benefit-icon">🌍</div><h4>Remote First</h4><p>Work from anywhere. We care about output, not office hours.</p></div>
-        <div class="benefit-box"><div class="benefit-icon">📈</div><h4>Real Growth</h4><p>Ship real projects, build real skills, get real responsibility fast.</p></div>
-        <div class="benefit-box"><div class="benefit-icon">💰</div><h4>Fair Pay</h4><p>Competitive compensation. We pay what you're actually worth.</p></div>
-        <div class="benefit-box"><div class="benefit-icon">🤝</div><h4>Great Team</h4><p>A crew that backs each other and celebrates wins together.</p></div>
+    <div class="cr-why">
+      <x-sec-head key="careers.why" sub="We're a tight-knit crew of designers and developers who genuinely care about the work. You'll ship real work from day one, grow fast, and have direct impact on every project you touch."/>
+      <div class="cr-perks">
+        @foreach([['globe', 'Remote first', 'Work from anywhere. We care about output, not office hours.'], ['trending', 'Real growth', 'Ship real projects, build real skills, get real responsibility fast.'], ['wallet', 'Fair pay', "Competitive compensation. We pay what you're actually worth."], ['handshake', 'Great team', 'A crew that backs each other and celebrates wins together.']] as [$icon, $title, $text])
+        <div class="cr-perk reveal"><span class="icb"><x-icon :name="$icon" size="22"/></span><h3>{{ $title }}</h3><p>{{ $text }}</p></div>
+        @endforeach
       </div>
     </div>
-    <div class="reveal" style="margin-bottom:32px">
-      <div class="s-tag">Open Roles</div>
-      <h2 class="s-h">Current <span class="g">openings.</span></h2>
-    </div>
+  </div>
+</section>
+<section class="section section-alt" id="openings">
+  <div class="container">
+    <x-sec-head key="careers.jobs"/>
     @if(isset($jobs) && $jobs->count())
     <div class="job-list">
       @foreach($jobs as $job)
-      @php
-        $applyHref = $job->apply_url ?: ($job->apply_email ? 'mailto:'.$job->apply_email.'?subject='.urlencode('Application: '.$job->title) : route('contact'));
-      @endphp
-      <div class="job-card">
-        <div class="job-head" data-cursor="Open">
-          <div>
-            <div class="job-title">{{ $job->title }}</div>
-            <div class="job-tags">
-              @if($job->type)<span class="job-tag">{{ $job->type }}</span>@endif
-              @if($job->location)<span class="job-tag {{ str_contains(strtolower($job->location),'remote') ? 'remote' : '' }}">{{ $job->location }}</span>@endif
-              @if($job->department)<span class="job-tag">{{ $job->department }}</span>@endif
-              @if($job->experience)<span class="job-tag">{{ $job->experience }}</span>@endif
-            </div>
+      @php $apply = $job->applyUrl(); $away = $apply && !Str::startsWith($apply, [url('/'), 'mailto:']); @endphp
+      <div class="job-card {{ $job->isOpen() ? '' : 'is-closed' }}" id="job-{{ $job->id }}">
+        <div class="job-head">
+          <div class="job-main">
+            <span class="job-status {{ $job->isOpen() ? 'is-open' : '' }}">@if($job->isOpen() && $job->show_dot)<span class="live-dot" aria-hidden="true"></span>@elseif(!$job->isOpen())<x-icon name="lock" size="12" stroke="2.2"/>@endif{{ $job->isOpen() ? 'Open' : 'Closed' }}</span>
+            <h3 class="job-title">{{ $job->title }}</h3>
+            <ul class="job-tags">
+              @if($job->department)<li><x-icon name="layers" size="15"/> {{ $job->department }}</li>@endif
+              @if($job->location)<li><x-icon name="pin" size="15"/> {{ $job->location }}</li>@endif
+              @if($job->type)<li><x-icon name="clock" size="15"/> {{ $job->type }}</li>@endif
+              @if($job->experience)<li><x-icon name="briefcase" size="15"/> {{ $job->experience }}</li>@endif
+            </ul>
+            @if($job->summary)<p class="job-sum">{{ $job->summary }}</p>@endif
           </div>
-          <a href="{{ $applyHref }}" target="{{ $job->apply_url ? '_blank' : '_self' }}" rel="noopener" class="btn-outline" style="flex-shrink:0" onclick="event.stopPropagation()">Apply Now →</a>
+          <span class="job-more"><span>Details</span><x-icon name="chevron-down" size="18" stroke="2.2"/></span>
         </div>
-        <div class="job-body">
-          <div><div class="job-body-inner">
-            @if($job->summary)<p>{{ $job->summary }}</p>@endif
-            @if($job->description)<p>{{ $job->description }}</p>@endif
-
-            @if(!empty($job->responsibilities))
-            <div style="margin-top:8px">
-              <div style="font-family:var(--font-ui);font-size:11px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--brand);opacity:.75;margin-bottom:12px">Responsibilities</div>
-              <ul style="list-style:none;display:flex;flex-direction:column;gap:8px;margin-bottom:20px">
-                @foreach($job->responsibilities as $item)
-                <li style="display:flex;gap:10px;font-size:14px;color:var(--muted);line-height:1.7;font-weight:400"><span style="color:var(--brand);flex-shrink:0">—</span>{{ $item }}</li>
-                @endforeach
-              </ul>
-            </div>
+        <div class="job-body"><div><div class="job-body-inner">
+          @if($job->description)<div class="job-desc">{!! nl2br(e($job->description)) !!}</div>@endif
+          <div class="job-cols">
+            @foreach([['Responsibilities', $job->responsibilities], ['Requirements', $job->requirements], ['Benefits', $job->benefits]] as [$label, $items])
+            @if(!empty($items))<div><h4>{{ $label }}</h4><ul>@foreach($items as $item)<li>{{ $item }}</li>@endforeach</ul></div>@endif
+            @endforeach
+          </div>
+          <div class="job-foot">
+            @if($apply)
+            <a href="{{ $apply }}" @if($away) target="_blank" rel="noopener" @endif class="btn-primary"><span>Apply for this role</span><x-icon name="arrow-right" size="15" stroke="2"/></a>
+            @if($job->deadline)<span class="job-dead"><x-icon name="calendar" size="16"/> Apply before {{ $job->deadline->format('F j, Y') }}</span>@endif
+            @else
+            <span class="job-shut"><x-icon name="lock" size="16"/> This position is closed and no longer accepts applications.</span>
             @endif
-
-            @if(!empty($job->requirements))
-            <div>
-              <div style="font-family:var(--font-ui);font-size:11px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--brand);opacity:.75;margin-bottom:12px">Requirements</div>
-              <ul style="list-style:none;display:flex;flex-direction:column;gap:8px;margin-bottom:20px">
-                @foreach($job->requirements as $item)
-                <li style="display:flex;gap:10px;font-size:14px;color:var(--muted);line-height:1.7;font-weight:400"><span style="color:var(--brand);flex-shrink:0">—</span>{{ $item }}</li>
-                @endforeach
-              </ul>
-            </div>
-            @endif
-
-            @if(!empty($job->benefits))
-            <div>
-              <div style="font-family:var(--font-ui);font-size:11px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--brand);opacity:.75;margin-bottom:12px">Benefits</div>
-              <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px">
-                @foreach($job->benefits as $item)
-                <span style="font-size:12px;padding:6px 14px;border:1.5px solid var(--rim2);color:var(--brand);border-radius:100px">{{ $item }}</span>
-                @endforeach
-              </div>
-            </div>
-            @endif
-
-            @if($job->deadline)
-            <div style="font-size:12px;color:var(--dim);letter-spacing:1px;margin-bottom:20px">Apply before <strong style="color:var(--text)">{{ $job->deadline->format('F d, Y') }}</strong></div>
-            @endif
-
-            <a href="{{ $applyHref }}" target="{{ $job->apply_url ? '_blank' : '_self' }}" class="btn-primary" style="display:inline-flex"><span>Apply for this Role</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
-          </div></div>
-        </div>
+          </div>
+        </div></div></div>
       </div>
       @endforeach
     </div>
     @else
-    <div class="empty-state reveal">
-      <div class="ico">👀</div>
-      <h3>No openings right now</h3>
-      <p>But we're always interested in talented people. Drop us a line and introduce yourself.</p>
-      <a href="{{ route('contact') }}" class="btn-primary" style="display:inline-flex"><span>Say Hello</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
-    </div>
+    <x-empty icon="briefcase" title="No openings right now" text="We're always interested in talented people. Drop us a line and introduce yourself." label="Say Hello"/>
     @endif
-    <div class="reveal" style="margin-top:48px">
-      <div class="split-band band-pad" style="background:var(--panel);border:1px solid var(--rim);border-left:3px solid var(--violet);padding:48px 60px;border-radius:12px">
-        <div><h3 style="font-family:var(--font-d);font-size:2rem;letter-spacing:1px;color:var(--text);margin-bottom:8px">Don't see the right role?</h3><p style="font-size:15px;color:var(--muted);font-weight:400">Send us your portfolio anyway. If you're exceptional, we'll find a way.</p></div>
-        <a href="mailto:{{ $settings['site_email']??'hello@skartistic.com' }}?subject=Open Application" class="btn-outline" style="flex-shrink:0">Send Portfolio →</a>
-      </div>
+    <div class="join-band reveal">
+      <div><h3>Don't see the right role?</h3><p>Send us your portfolio anyway. If you're exceptional, we'll find a way.</p></div>
+      <a href="mailto:{{ $settings['site_email']??'hello@skartistic.com' }}?subject=Open%20Application" class="btn-outline">Send Portfolio <x-icon name="arrow-right" size="15" stroke="2"/></a>
     </div>
   </div>
 </section>

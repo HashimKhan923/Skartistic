@@ -8,7 +8,7 @@
 
         {{-- Default Meta Tags --}}
         <div class="card">
-            <div class="card-head"><div class="card-title">🔍 Default Meta Tags</div></div>
+            <div class="card-head"><div class="card-title"><x-icon name="search"/> Default Meta Tags</div></div>
             <div class="card-body">
                 <div class="form-group">
                     <label class="form-label">Default SEO Title</label>
@@ -30,7 +30,7 @@
 
         {{-- Open Graph --}}
         <div class="card">
-            <div class="card-head"><div class="card-title">📱 Open Graph (Social Sharing)</div></div>
+            <div class="card-head"><div class="card-title"><x-icon name="smartphone"/> Open Graph (Social Sharing)</div></div>
             <div class="card-body">
                 <div class="form-group">
                     <label class="form-label">OG Title</label>
@@ -53,7 +53,7 @@
 
         {{-- Analytics --}}
         <div class="card">
-            <div class="card-head"><div class="card-title">📊 Analytics & Tracking</div></div>
+            <div class="card-head"><div class="card-title"><x-icon name="bars"/> Analytics & Tracking</div></div>
             <div class="card-body">
                 <div class="form-group">
                     <label class="form-label">Google Analytics 4 Measurement ID</label>
@@ -74,7 +74,7 @@
         {{-- Robots.txt --}}
         <div class="card">
             <div class="card-head">
-                <div class="card-title">🤖 robots.txt</div>
+                <div class="card-title"><x-icon name="cpu"/> robots.txt</div>
                 <a href="/robots.txt" target="_blank" class="btn btn-ghost btn-sm">View Live</a>
             </div>
             <div class="card-body">
@@ -89,7 +89,7 @@
 
         {{-- SEO Checklist --}}
         <div class="card" style="grid-column:1/-1">
-            <div class="card-head"><div class="card-title">✅ SEO Checklist</div></div>
+            <div class="card-head"><div class="card-title"><x-icon name="check"/> SEO Checklist</div></div>
             <div class="card-body">
                 <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px">
                     @php
@@ -106,9 +106,9 @@
                     @endphp
                     @foreach($checks as $check)
                     <div style="display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:10px;background:{{ $check['done'] ? 'rgba(var(--p-rgb),.06)' : 'rgba(var(--p-rgb),.06)' }};border:1px solid {{ $check['done'] ? 'rgba(var(--p-rgb),.2)' : 'rgba(var(--p-rgb),.2)' }}">
-                        <span style="font-size:1.2rem">{{ $check['done'] ? '✅' : '⚠️' }}</span>
+                        <x-icon :name="$check['done'] ? 'badge-check' : 'alert'" :size="20"/>
                         <div>
-                            <div style="font-size:13px;font-weight:600;color:{{ $check['done'] ? 'var(--p)' : 'var(--s)' }}">{{ $check['label'] }}</div>
+                            <div style="font-size:13px;font-weight:600;color:var(--a-text)">{{ $check['label'] }}</div>
                             @if(!$check['done'])<div style="font-size:11px;color:var(--a-dim);margin-top:2px">{{ $check['tip'] }}</div>@endif
                         </div>
                     </div>
@@ -119,8 +119,8 @@
     </div>
 
     <div style="margin-top:22px;display:flex;gap:12px">
-        <button type="submit" class="btn btn-primary" style="padding:13px 32px;font-size:15px">💾 Save SEO Settings</button>
-        <a href="{{ route('home') }}" target="_blank" class="btn btn-ghost">🌐 Preview Site</a>
+        <button type="submit" class="btn btn-primary" style="padding:13px 32px;font-size:15px"><x-icon name="save" :size="16"/> Save SEO Settings</button>
+        <a href="{{ route('home') }}" target="_blank" class="btn btn-ghost"><x-icon name="globe" :size="16"/> Preview Site</a>
     </div>
 </form>
 @endsection

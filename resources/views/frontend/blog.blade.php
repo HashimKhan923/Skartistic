@@ -1,14 +1,7 @@
 @extends('frontend.layouts.app')
 @section('title','Blog — '.($settings['site_name']??'SK Artistic'))
 @section('content')
-<div class="page-hero">
-  <div class="page-hero-grid"></div><div class="page-hero-orb"></div>
-  <div class="container">
-    <div class="breadcrumb"><a href="{{ route('home') }}">Home</a><span class="sep">/</span><span>Blog</span></div>
-    <h1>Latest <span class="g">insights.</span></h1>
-    <p>Design, development, and digital strategy — straight from the studio.</p>
-  </div>
-</div>
+<x-page-hero key="blog.hero" crumb="Blog" sub="Design, development, and digital strategy, straight from the studio."/>
 <section class="section">
   <div class="container">
     @if(isset($categories) && $categories->count())
@@ -18,43 +11,11 @@
     </div>
     @endif
     @if($posts->isEmpty())
-    <div class="empty-state reveal"><div class="ico">✍️</div><h3>Fresh insights soon</h3><p>Our first articles are on the way. In the meantime, ask us anything.</p><a href="{{ route('contact') }}" class="btn-primary" style="display:inline-flex"><span>Get In Touch</span></a></div>
+    <x-empty icon="pen" title="Fresh insights soon" text="Our next articles are on the way. In the meantime, ask us anything."/>
     @else
-    @php $featured=$posts->first(); @endphp
-    <a href="{{ route('blog.post',$featured->slug) }}" class="reveal feat-post" data-cursor="Read" style="display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--rim);border:1px solid var(--rim);margin-bottom:1px">
-      <div style="height:400px;overflow:hidden;background:var(--panel);position:relative">
-        @if($featured->featured_image)<img src="{{ asset('storage/'.$featured->featured_image) }}" alt="{{ $featured->title }}" style="width:100%;height:100%;object-fit:cover">@else<div style="width:100%;height:100%;background:linear-gradient(135deg,rgba(var(--accent-rgb),.05),rgba(var(--accent-rgb),.07));display:flex;align-items:center;justify-content:center;font-size:5rem">✍️</div>@endif
-        @if($featured->category)<span style="position:absolute;top:20px;left:20px;background:var(--cyan);color:var(--void);font-family:var(--font-ui);font-size:9.5px;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:5px 12px">{{ $featured->category }}</span>@endif
-      </div>
-      <div style="background:var(--panel);padding:52px 48px;display:flex;flex-direction:column;justify-content:center">
-        <div style="font-family:var(--font-ui);font-size:10px;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:var(--cyan);margin-bottom:10px;opacity:.8">Featured Post</div>
-        <h2 style="font-family:var(--font-ui);font-size:1.7rem;font-weight:700;color:var(--text);line-height:1.2;margin-bottom:16px;letter-spacing:.3px">{{ $featured->title }}</h2>
-        <p style="font-size:15px;color:var(--muted);line-height:1.78;font-weight:400;margin-bottom:28px">{{ Str::limit($featured->excerpt??strip_tags($featured->content),140) }}</p>
-        <div style="font-size:11px;color:var(--dim);letter-spacing:1.5px">{{ ($featured->published_at ?? $featured->created_at)->format('M d, Y') }} · {{ $featured->read_time }}</div>
-      </div>
-    </a>
-    @endif
-    @if($posts->count() > 1)
-    <div class="blog-grid">
-      @foreach($posts->skip(1) as $post)
-      <a href="{{ route('blog.post',$post->slug) }}" class="blog-card" data-cursor="Read">
-        <div class="blog-img">
-          @if($post->featured_image)
-            <img src="{{ asset('storage/'.$post->featured_image) }}" alt="{{ $post->title }}" loading="lazy">
-          @else
-            <div class="blog-img-ph">✍️</div>
-          @endif
-          @if($post->category)
-            <span class="blog-cat-tag">{{ $post->category }}</span>
-          @endif
-        </div>
-        <div class="blog-body">
-          <div class="blog-meta">{{ ($post->published_at ?? $post->created_at)->format('M d, Y') }} · {{ $post->read_time }}</div>
-          <div class="blog-title">{{ $post->title }}</div>
-          <p class="blog-excerpt">{{ Str::limit($post->excerpt??strip_tags($post->content),110) }}</p>
-          <span class="blog-more">Read More →</span>
-        </div>
-      </a>
+    <div class="bl-grid">
+      @foreach($posts as $post)
+      @include('frontend.partials.blog-card', ['post' => $post, 'lead' => $loop->first && $posts->onFirstPage()])
       @endforeach
     </div>
     @endif

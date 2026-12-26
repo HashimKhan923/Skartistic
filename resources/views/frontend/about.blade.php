@@ -102,8 +102,6 @@
 }
 .ab-photo-item.ab-visible { animation:ab-fadeup .6s ease forwards; }
 .ab-photo-item:first-child { grid-column:1 / -1; aspect-ratio:16/9; }
-.ab-photo-item img { width:100%; height:100%; object-fit:cover; display:block; transition:transform .55s ease; }
-.ab-photo-item:hover img { transform:scale(1.04); }
 .ab-photo-placeholder {
   width:100%; height:100%; min-height:160px;
   display:flex; align-items:center; justify-content:center;
@@ -141,31 +139,6 @@
 .ab-award-year   { font-size:13.5px; color:var(--ab-muted); }
 
 /* ======================================================
-   4. CORE VALUES
-   ====================================================== */
-.ab-values { padding:90px 0; }
-.ab-values-hd { text-align:center; margin-bottom:52px; }
-.ab-values-grid {
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  border-top:1px solid var(--ab-border);
-  border-left:1px solid var(--ab-border);
-}
-@media(max-width:640px){ .ab-values-grid{ grid-template-columns:1fr; } }
-.ab-val-item {
-  display:flex; gap:18px;
-  padding:30px 32px;
-  border-bottom:1px solid var(--ab-border);
-  border-right:1px solid var(--ab-border);
-  opacity:0; transform:translateY(18px);
-  transition:opacity .45s ease, transform .45s ease;
-}
-.ab-val-item.ab-visible { opacity:1; transform:translateY(0); }
-.ab-val-icon { font-size:20px; flex-shrink:0; margin-top:1px; }
-.ab-val-title { font-size:14px; font-weight:700; color:var(--ab-text); margin:0 0 7px; }
-.ab-val-desc  { font-size:13px; color:var(--ab-muted); line-height:1.75; margin:0; }
-
-/* ======================================================
    5. FOUNDERS
    ====================================================== */
 .ab-founders { padding:80px 0; }
@@ -189,7 +162,7 @@
   .ab-founder-row.ab-reverse .ab-founder-text { order:unset; }
 }
 .ab-founder-photo { border-radius:20px; overflow:hidden; background:var(--ab-fill); box-shadow:0 4px 28px rgba(0,0,0,.09); }
-.ab-founder-photo img  { width:100%; height:300px; object-fit:cover; display:block; }
+.ab-founder-photo img  { width:100%; height:auto; display:block; }
 .ab-founder-photo-ph   { width:100%; height:300px; display:flex; align-items:center; justify-content:center; font-size:72px; color:#ccc; }
 .ab-founder-name { font-size:clamp(1.5rem,3vw,2rem); font-weight:800; margin:0 0 14px; }
 .ab-founder-bio  { font-size:14px; color:var(--ab-muted); line-height:1.85; margin:0 0 24px; }
@@ -206,115 +179,6 @@
 .ab-founder-link:hover { border-color:var(--ab-purple); color:var(--ab-purple); }
 .ab-founder-link svg { width:15px; height:15px; }
 
-/* ======================================================
-   6. TEAM
-   ====================================================== */
-.ab-team-wrap { background:var(--ab-bg2); padding:80px 0; }
-.ab-team-hd {
-  display:flex; justify-content:space-between; align-items:flex-end;
-  margin-bottom:40px; flex-wrap:wrap; gap:14px;
-}
-.ab-team-hd h2 { font-size:2.2rem; font-weight:800; margin:0; }
-.ab-team-ghost {
-  font-size:14px; font-weight:600; color:var(--ab-text);
-  border:1px solid var(--ab-border); border-radius:8px;
-  padding:9px 18px; text-decoration:none; transition:all .2s;
-}
-.ab-team-ghost:hover { border-color:var(--ab-purple); color:var(--ab-purple); }
-.ab-team-grid {
-  display:grid;
-  grid-template-columns:repeat(4,1fr);
-  gap:18px;
-}
-@media(max-width:900px){ .ab-team-grid{ grid-template-columns:repeat(2,1fr); } }
-@media(max-width:480px){ .ab-team-grid{ grid-template-columns:1fr 1fr; } }
-.ab-team-card {
-  background:var(--panel); border-radius:14px; overflow:hidden;
-  box-shadow:0 1px 4px rgba(0,0,0,.06);
-  transition:transform .3s ease, box-shadow .3s ease;
-  opacity:0; transform:translateY(18px);
-}
-.ab-team-card.ab-visible { animation:ab-fadeup .5s ease forwards; }
-.ab-team-card:hover { transform:translateY(-4px); box-shadow:0 14px 36px rgba(0,0,0,.13); }
-.ab-team-thumb { aspect-ratio:1; background:var(--ab-fill); overflow:hidden; }
-.ab-team-thumb img { width:100%; height:100%; object-fit:cover; transition:transform .5s ease; }
-.ab-team-card:hover .ab-team-thumb img { transform:scale(1.06); }
-.ab-team-ph  { width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:3rem;color:#ccc; }
-.ab-team-body{ padding:14px 16px; }
-.ab-team-name{ font-weight:700; font-size:14px; color:var(--ab-text); }
-.ab-team-pos { font-size:12px; color:var(--ab-muted); margin-top:2px; }
-.ab-team-socs{ display:flex; gap:6px; margin-top:10px; }
-.ab-team-soc {
-  font-size:11px; font-weight:700; color:var(--ab-muted);
-  border:1px solid var(--ab-border); border-radius:5px;
-  padding:3px 8px; text-decoration:none; transition:all .2s;
-}
-.ab-team-soc:hover { color:var(--ab-purple); border-color:var(--ab-purple); }
-
-/* ======================================================
-   7. FAQ
-   ====================================================== */
-.ab-faq-wrap { padding:90px 0; text-align:center; }
-.ab-faq-inner { max-width:740px; margin:0 auto; }
-.ab-faq-list  { margin-top:44px; text-align:left; }
-.ab-faq-item  {
-  background:var(--ab-fill2); border-radius:11px; margin-bottom:7px; overflow:hidden;
-  opacity:0; transform:translateY(14px);
-  transition:opacity .4s ease, transform .4s ease;
-}
-.ab-faq-item.ab-visible { opacity:1; transform:translateY(0); }
-.ab-faq-btn {
-  width:100%; background:none; border:none; padding:20px 22px;
-  display:flex; justify-content:space-between; align-items:center;
-  font-size:14px; font-weight:600; color:var(--ab-text); cursor:pointer; text-align:left; gap:14px;
-}
-.ab-faq-btn:hover { color:var(--ab-purple); }
-.ab-faq-chevron { flex-shrink:0; width:18px; height:18px; transition:transform .3s ease; color:var(--ab-muted); }
-.ab-faq-item.ab-open .ab-faq-chevron { transform:rotate(180deg); }
-.ab-faq-body {
-  max-height:0; overflow:hidden; transition:max-height .38s ease, padding .3s ease;
-  padding:0 22px; font-size:14px; color:var(--ab-muted); line-height:1.8;
-}
-.ab-faq-item.ab-open .ab-faq-body { max-height:640px; padding:0 22px 20px; }
-
-/* ======================================================
-   8. CTA
-   ====================================================== */
-.ab-cta-wrap { padding:48px 0 90px; }
-.ab-cta-box {
-  background:#0f0f0f; border-radius:22px; padding:68px 48px;
-  text-align:center; position:relative; overflow:hidden;
-}
-.ab-cta-box::before {
-  content:''; position:absolute; top:-80px; left:-80px;
-  width:340px; height:340px;
-  background:radial-gradient(circle,rgba(var(--accent-rgb),.28) 0%,transparent 65%);
-  pointer-events:none;
-}
-.ab-cta-box::after {
-  content:''; position:absolute; bottom:-80px; right:-80px;
-  width:300px; height:300px;
-  background:radial-gradient(circle,rgba(133,120,238,.15) 0%,transparent 65%);
-  pointer-events:none;
-}
-.ab-cta-box h2 {
-  font-size:clamp(1.9rem,4vw,2.9rem); font-weight:800; color:#fff; margin:0 0 12px; position:relative;
-}
-.ab-cta-box h2 span {
-  background:linear-gradient(135deg,#b9b1f5,#6655e7);
-  
-}
-.ab-cta-box p { color:#9ca3af; font-size:15px; margin:0 0 30px; position:relative; }
-.ab-cta-btn {
-  display:inline-flex; align-items:center; gap:8px;
-  background:#fff; color:#0f0f0f;
-  padding:13px 26px; border-radius:9px;
-  font-weight:700; font-size:14px; text-decoration:none;
-  transition:transform .2s ease, box-shadow .2s ease;
-  position:relative;
-}
-.ab-cta-btn:hover { transform:translateY(-2px); box-shadow:0 14px 36px rgba(0,0,0,.28); }
-.ab-cta-btn svg { width:15px; height:15px; }
 </style>
 
 <div class="ab-page">
@@ -324,7 +188,7 @@
      ============================================================ --}}
 <section class="ab-hero">
   <div class="container">
-    <div class="breadcrumb"><a href="{{ route('home') }}">Home</a><span class="sep">/</span><span>About</span></div>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="{{ route('home') }}">Home</a><span class="sep">/</span><span aria-current="page">About</span></nav>
     <span class="ab-hero-tag">{{ $about->hero_tag ?? 'About us' }}</span>
     <h1>{{ $about->hero_title ?? "Building Tomorrow's Digital Frontier" }}</h1>
     <p class="ab-hero-sub">{{ $about->hero_subtitle ?? 'We are a team of developers who are passionate about building beautiful and functional websites and mobile apps.' }}</p>
@@ -370,25 +234,25 @@
         {{-- Photo 1 (wide, spans full width of right column) --}}
         <div class="ab-photo-item ab-anim">
           @if(!empty($about->photo_1))
-            <img src="{{ asset($about->photo_1) }}" alt="Team">
+            @include('frontend.partials.photo-frame', ['src' => asset($about->photo_1), 'letter' => 'The SK Artistic team'])
           @else
-            <div class="ab-photo-placeholder">📸</div>
+            <div class="ab-photo-placeholder"><x-icon name="users" size="40" stroke="1.3"/></div>
           @endif
         </div>
         {{-- Photo 2 --}}
         <div class="ab-photo-item ab-anim" style="animation-delay:.12s">
           @if(!empty($about->photo_2))
-            <img src="{{ asset($about->photo_2) }}" alt="Team">
+            @include('frontend.partials.photo-frame', ['src' => asset($about->photo_2), 'letter' => 'The SK Artistic team'])
           @else
-            <div class="ab-photo-placeholder">🤝</div>
+            <div class="ab-photo-placeholder"><x-icon name="handshake" size="40" stroke="1.3"/></div>
           @endif
         </div>
         {{-- Photo 3 --}}
         <div class="ab-photo-item ab-anim" style="animation-delay:.24s">
           @if(!empty($about->photo_3))
-            <img src="{{ asset($about->photo_3) }}" alt="Team">
+            @include('frontend.partials.photo-frame', ['src' => asset($about->photo_3), 'letter' => 'The SK Artistic team'])
           @else
-            <div class="ab-photo-placeholder">🚀</div>
+            <div class="ab-photo-placeholder"><x-icon name="rocket" size="40" stroke="1.3"/></div>
           @endif
         </div>
       </div>
@@ -402,9 +266,7 @@
      ============================================================ --}}
 <section class="ab-milestones" style="background:var(--ab-bg)">
   <div class="container">
-    <span class="ab-sec-tag ab-anim">{{ $about->milestones_tag ?? 'Milestones That Matter' }}</span>
-    <h2 class="ab-sec-h ab-anim">{{ $about->milestones_title ?? 'Our Journey of Impact' }}</h2>
-    <p class="ab-sec-sub ab-anim">{{ $about->milestones_subtitle ?? "From startups to enterprises, we've empowered businesses through innovative software solutions and transformative results." }}</p>
+    <x-sec-head key="about.awards" align="center" :tag="$about->milestones_tag ?? 'Milestones That Matter'" :fallback="$about->milestones_title ?? 'Our Journey of Impact'" :sub="$about->milestones_subtitle ?? 'From startups to enterprises, we\'ve empowered businesses through innovative software solutions and transformative results.'"/>
 
     <div class="ab-awards-card">
       @forelse($awards ?? [] as $award)
@@ -439,44 +301,29 @@
 {{-- ============================================================
      4. CORE VALUES
      ============================================================ --}}
-<section class="ab-values">
+@php
+  $valueCards = isset($values) && $values->count()
+    ? $values->map(fn ($v) => [\App\Support\Icons::name($v->icon, 'target'), $v->title, $v->description])->all()
+    : [
+      ['award', 'Be world-class', 'We hold ourselves to the highest standards in every project, delivering exceptional design, architecture, and performance to help our clients lead in their industries.'],
+      ['shield', 'Take responsibility', 'We own our work, honor our commitments, and proactively solve problems, ensuring reliability, trust, and excellence at every stage of development.'],
+      ['users', 'Be supportive', 'We thrive as a team. By uplifting each other and our clients, we create an environment where collaboration leads to innovation.'],
+      ['book', 'Always learning', 'Technology evolves fast, and so do we. Continuous learning and curiosity fuel our growth and keep us ahead of the curve.'],
+      ['lightbulb', 'Share everything you know', 'We believe in open knowledge. By sharing insights, we empower our team, uplift our partners, and strengthen the software community.'],
+      ['clock', 'Enjoy downtime', 'Great ideas need fresh minds. We respect balance and believe rest is essential for creativity, clarity, and sustainable excellence.'],
+    ];
+@endphp
+<section class="section section-alt" id="values">
   <div class="container">
-    <div class="ab-values-hd">
-      <span class="ab-sec-tag ab-anim">{{ $about->values_tag ?? 'What Drives Us' }}</span>
-      <h2 class="ab-sec-h ab-anim">{{ $about->values_title ?? 'Our Core Values' }}</h2>
-      <p class="ab-sec-sub ab-anim">{{ $about->values_subtitle ?? 'At the heart of SK Artistic lies a commitment to innovation, integrity, collaboration, and client success — principles that guide every line of code we write.' }}</p>
-    </div>
-
-    <div class="ab-values-grid">
-      @forelse($values ?? [] as $val)
-        <div class="ab-val-item ab-anim">
-          <div class="ab-val-icon">{!! $val->icon ?? '🎯' !!}</div>
-          <div>
-            <p class="ab-val-title"><strong>{{ $val->title }}.</strong></p>
-            <p class="ab-val-desc">{{ $val->description }}</p>
-          </div>
-        </div>
-      @empty
-        @foreach([
-          ['🚀','Be world-class','We hold ourselves to the highest standards in every project — delivering exceptional design, architecture, and performance to help our clients lead in their industries.'],
-          ['🤝','Take responsibility','We own our work, honor our commitments, and proactively solve problems — ensuring reliability, trust, and excellence at every stage of development.'],
-          ['👥','Be supportive','We thrive as a team. By uplifting each other and our clients, we create an environment where collaboration leads to innovation.'],
-          ['📖','Always learning','Technology evolves fast — and so do we. Continuous learning and curiosity fuel our growth and keep us ahead of the curve.'],
-          ['💡','Share everything you know','We believe in open knowledge. By sharing insights, we empower our team, uplift our partners, and strengthen the software community.'],
-          ['☀️','Enjoy downtime','Great ideas need fresh minds. We respect balance and believe rest is essential for creativity, clarity, and sustainable excellence.'],
-        ] as $i => $v)
-        <div class="ab-val-item ab-anim" style="transition-delay:{{ $i * .07 }}s">
-          <div class="ab-val-icon">{{ $v[0] }}</div>
-          <div>
-            <p class="ab-val-title"><strong>{{ $v[1] }}.</strong></p>
-            <p class="ab-val-desc">{{ $v[2] }}</p>
-          </div>
-        </div>
-        @endforeach
-      @endforelse
+    <x-sec-head key="about.values" align="center" :tag="$about->values_tag ?? 'What Drives Us'" :fallback="$about->values_title ?? 'Our Core Values'" :sub="$about->values_subtitle ?? 'The principles that guide every line of code we write.'"/>
+    <div class="vl-grid">
+      @foreach($valueCards as [$icon, $title, $text])
+      <div class="vl-card reveal"><span class="icb"><x-icon :name="$icon" size="24" stroke="1.7"/></span><h3>{{ $title }}</h3><p>{{ $text }}</p></div>
+      @endforeach
     </div>
   </div>
 </section>
+
 
 {{-- ============================================================
      5. FOUNDERS (alternating left / right)
@@ -490,7 +337,7 @@
         @if($founder->photo)
           <img src="{{ asset($founder->photo) }}" alt="{{ $founder->name }}">
         @else
-          <div class="ab-founder-photo-ph">👤</div>
+          <div class="ab-founder-photo-ph"><x-icon name="user" size="72" stroke="1.1"/></div>
         @endif
       </div>
       <div class="ab-founder-text">
@@ -530,84 +377,26 @@
      6. TEAM (only if data exists)
      ============================================================ --}}
 @if(isset($team) && $team->count())
-<section class="ab-team-wrap">
+<section class="section" id="team">
   <div class="container">
-    <div class="ab-team-hd">
-      <div>
-        <span class="ab-sec-tag" style="text-align:left">The Crew</span>
-        <h2>Meet the Team.</h2>
-      </div>
-      <a href="{{ route('team') }}" class="ab-team-ghost">Full Team →</a>
-    </div>
-    <div class="ab-team-grid">
-      @foreach($team->take(4) as $idx => $member)
-      <div class="ab-team-card ab-anim" style="animation-delay:{{ $idx * .1 }}s">
-        <div class="ab-team-thumb">
-          @if($member->photo)
-            <img src="{{ asset('storage/'.$member->photo) }}" alt="{{ $member->name }}">
-          @else
-            <div class="ab-team-ph">👤</div>
-          @endif
-        </div>
-        <div class="ab-team-body">
-          <a href="{{ route('team.member', $member->slug) }}" class="ab-team-name" style="display:block">{{ $member->name }}</a>
-          <div class="ab-team-pos">{{ $member->position }}</div>
-          @if($member->linkedin || ($member->instagram ?? false))
-          <div class="ab-team-socs">
-            @if($member->linkedin)<a href="{{ $member->linkedin }}" class="ab-team-soc" target="_blank" rel="noopener">in</a>@endif
-            @if(!empty($member->instagram))<a href="{{ $member->instagram }}" class="ab-team-soc" target="_blank" rel="noopener">ig</a>@endif
-          </div>
-          @endif
-        </div>
-      </div>
+    <x-sec-head key="about.team"><a href="{{ route('team') }}" class="btn-ghost">Full Team <span class="arr">→</span></a></x-sec-head>
+    <div class="tm-grid is-four hs" style="--ratio:{{ $photo_ratio }}">
+      @foreach($team->take(4) as $member)
+      @include('frontend.partials.team-card', ['member' => $member])
       @endforeach
     </div>
   </div>
 </section>
 @endif
 
-{{-- ============================================================
-     7. FAQ
-     ============================================================ --}}
-@if(isset($faqs) && $faqs->count())
-<section class="ab-faq-wrap">
-  <div class="container">
-    <div class="ab-faq-inner">
-      <span class="ab-sec-tag ab-anim">{{ $about->faq_tag ?? 'FAQ' }}</span>
-      <h2 class="ab-sec-h ab-anim">{{ $about->faq_title ?? 'Frequently Asked Questions About SK Artistic' }}</h2>
-      <p class="ab-sec-sub ab-anim">{{ $about->faq_subtitle ?? 'Learn more about our agency, our services, and how we can help bring your digital vision to life.' }}</p>
+@include('frontend.partials.faq', [
+  'key'      => 'about.faq',
+  'tag'      => $about->faq_tag ?? 'FAQ',
+  'fallback' => $about->faq_title ?? 'Frequently Asked Questions About SK Artistic',
+  'sub'      => $about->faq_subtitle ?? 'Learn more about our agency, our services, and how we can help bring your digital vision to life.',
+])
 
-      <div class="ab-faq-list">
-        @foreach($faqs as $faq)
-        <div class="ab-faq-item ab-anim">
-          <button class="ab-faq-btn" onclick="abFaqToggle(this)">
-            {{ $faq->question }}
-            <svg class="ab-faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
-          </button>
-          <div class="ab-faq-body">{{ $faq->answer }}</div>
-        </div>
-        @endforeach
-      </div>
-    </div>
-  </div>
-</section>
-@endif
-
-{{-- ============================================================
-     8. CTA
-     ============================================================ --}}
-<section class="ab-cta-wrap">
-  <div class="container">
-    <div class="ab-cta-box ab-anim">
-      <h2>Ready to start <span>your project?</span></h2>
-      <p>Let's build something extraordinary together.</p>
-      <a href="{{ route('contact') }}" class="ab-cta-btn">
-        Get In Touch
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-      </a>
-    </div>
-  </div>
-</section>
+<x-cta key="about.cta" text="Let's build something extraordinary together."/>
 
 </div>{{-- .ab-page --}}
 
@@ -649,14 +438,6 @@
 
   var numGrid = document.querySelector('.ab-nums-grid');
   if(numGrid) numObs.observe(numGrid);
-
-  /* ---- FAQ accordion ---- */
-  window.abFaqToggle = function(btn){
-    var item = btn.closest('.ab-faq-item');
-    var isOpen = item.classList.contains('ab-open');
-    document.querySelectorAll('.ab-faq-item.ab-open').forEach(function(i){ i.classList.remove('ab-open'); });
-    if(!isOpen) item.classList.add('ab-open');
-  };
 })();
 </script>
 @endsection

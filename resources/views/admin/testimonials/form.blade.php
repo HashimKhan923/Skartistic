@@ -8,7 +8,7 @@
 
         <div class="card">
             <div class="card-head">
-                <div class="card-title">{{ isset($testimonial) ? '✏️ Edit Testimonial' : '➕ Add Testimonial' }}</div>
+                <div class="card-title">{{ isset($testimonial) ? 'Edit Testimonial' : 'Add Testimonial' }}</div>
                 <a href="{{ route('admin.testimonials.index') }}" class="btn btn-ghost btn-sm">← Back</a>
             </div>
             <div class="card-body">
@@ -31,7 +31,7 @@
                         <label class="form-label">Rating <span class="req">*</span></label>
                         <select class="form-control" name="rating" required>
                             @for($i = 5; $i >= 1; $i--)
-                            <option value="{{ $i }}" {{ old('rating', $testimonial->rating ?? 5) == $i ? 'selected' : '' }}>{{ str_repeat('★', $i) }} ({{ $i }})</option>
+                            <option value="{{ $i }}" {{ old('rating', $testimonial->rating ?? 5) == $i ? 'selected' : '' }}>{{ $i }} {{ Str::plural('star', $i) }}</option>
                             @endfor
                         </select>
                     </div>
@@ -43,14 +43,14 @@
             </div>
         </div>
         <div style="margin-top:16px;display:flex;gap:10px">
-            <button type="submit" class="btn btn-primary">💾 {{ isset($testimonial) ? 'Update Testimonial' : 'Add Testimonial' }}</button>
+            <button type="submit" class="btn btn-primary"><x-icon name="save" :size="16"/> {{ isset($testimonial) ? 'Update Testimonial' : 'Add Testimonial' }}</button>
             <a href="{{ route('admin.testimonials.index') }}" class="btn btn-ghost">Cancel</a>
         </div>
     </form>
 
     <div style="position:sticky;top:92px;display:flex;flex-direction:column;gap:16px">
         <div class="card">
-            <div class="card-head"><div class="card-title">🖼️ Photo</div></div>
+            <div class="card-head"><div class="card-title"><x-icon name="image"/> Photo</div></div>
             <div class="card-body">
                 @if(isset($testimonial) && $testimonial->photo)
                 <img src="{{ asset('storage/'.$testimonial->photo) }}" style="width:100%;height:180px;object-fit:cover;border-radius:12px;margin-bottom:12px">
@@ -59,7 +59,7 @@
             </div>
         </div>
         <div class="card">
-            <div class="card-head"><div class="card-title">👁️ Visibility</div></div>
+            <div class="card-head"><div class="card-title"><x-icon name="eye"/> Visibility</div></div>
             <div class="card-body">
                 <label class="form-check">
                     <input type="checkbox" name="is_published" value="1" {{ old('is_published', $testimonial->is_published ?? true) ? 'checked' : '' }} form="testiForm">

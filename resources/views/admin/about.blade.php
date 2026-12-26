@@ -71,7 +71,7 @@
         <div style="font-family:var(--font-ui);font-size:1.2rem;font-weight:800;color:var(--a-text)">About Page</div>
         <div style="font-size:13px;color:var(--a-dim);margin-top:3px">All sections in one place. Click any card header to expand.</div>
     </div>
-    <a href="{{ route('about') }}" target="_blank" class="btn btn-ghost btn-sm">👁 Preview</a>
+    <a href="{{ route('about') }}" target="_blank" class="btn btn-ghost btn-sm"><x-icon name="eye" :size="16"/> Preview</a>
 </div>
 
 <form method="POST" action="{{ route('admin.about.update') }}" enctype="multipart/form-data">
@@ -84,7 +84,7 @@
 ══════════════════════════════════════ --}}
 <div class="card acc-open" id="s-hero">
     <div class="card-head acc-head" onclick="this.closest('.card').classList.toggle('acc-open')">
-        <div class="card-title">🏠 Hero Section</div>
+        <div class="card-title"><x-icon name="home"/> Hero Section</div>
         <svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
     </div>
     <div class="card-body acc-body">
@@ -110,7 +110,7 @@
 ══════════════════════════════════════ --}}
 <div class="card acc-open" id="s-mission">
     <div class="card-head acc-head" onclick="this.closest('.card').classList.toggle('acc-open')">
-        <div class="card-title">🎯 Mission</div>
+        <div class="card-title"><x-icon name="target"/> Mission</div>
         <svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
     </div>
     <div class="card-body acc-body">
@@ -134,7 +134,7 @@
 ══════════════════════════════════════ --}}
 <div class="card" id="s-stats">
     <div class="card-head acc-head" onclick="this.closest('.card').classList.toggle('acc-open')">
-        <div class="card-title">📊 Stats / Numbers</div>
+        <div class="card-title"><x-icon name="bars"/> Stats / Numbers</div>
         <svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
     </div>
     <div class="card-body acc-body">
@@ -162,7 +162,7 @@
 ══════════════════════════════════════ --}}
 <div class="card" id="s-photos">
     <div class="card-head acc-head" onclick="this.closest('.card').classList.toggle('acc-open')">
-        <div class="card-title">🖼️ Team Photos (Collage)</div>
+        <div class="card-title"><x-icon name="image"/> Team Photos (Collage)</div>
         <svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
     </div>
     <div class="card-body acc-body">
@@ -176,7 +176,7 @@
                     @if(!empty($about->{'photo_'.$n}))
                         <img id="pi{{$n}}" class="upl-prev" src="{{ asset($about->{'photo_'.$n}) }}" alt="">
                     @else
-                        <div id="pi{{$n}}" style="font-size:2rem;margin-bottom:8px">📷</div>
+                        <div id="pi{{$n}}" style="color:var(--p);margin-bottom:8px"><x-icon name="image" :size="34" :stroke="1.5"/></div>
                     @endif
                     <div class="upl-hint"><strong>Click to upload</strong><br>JPG · PNG · WEBP</div>
                 </div>
@@ -194,7 +194,7 @@
 ══════════════════════════════════════ --}}
 <div class="card full" id="s-awards">
     <div class="card-head acc-head" onclick="this.closest('.card').classList.toggle('acc-open')">
-        <div class="card-title">🏆 Awards &amp; Milestones</div>
+        <div class="card-title"><x-icon name="award"/> Awards &amp; Milestones</div>
         <svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
     </div>
     <div class="card-body acc-body">
@@ -210,7 +210,7 @@
             <div class="rep-item open">
                 <input type="hidden" name="awards[{{$i}}][id]" value="{{ $award->id }}">
                 <div class="rep-head" onclick="repToggle(this)">
-                    <span class="rep-head-label">🏆 {{ $award->platform }} — {{ $award->year }}</span>
+                    <span class="rep-head-label"><x-icon name="award" :size="16"/> {{ $award->platform }} — {{ $award->year }}</span>
                     <div style="display:flex;align-items:center;gap:8px">
                         <button type="button" class="btn btn-danger btn-sm" onclick="delItem(event,'frm-del-award',{{ $award->id }})">Remove</button>
                         <svg class="rep-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
@@ -227,7 +227,7 @@
                             <label class="form-label">Logo (optional)</label>
                             <div class="upl-box" onclick="document.getElementById('al{{$award->id}}').click()">
                                 <input type="file" id="al{{$award->id}}" name="awards[{{$i}}][logo]" accept="image/*" onchange="uplPrev(this,'ap{{$award->id}}')">
-                                @if($award->logo_path)<img id="ap{{$award->id}}" class="upl-prev" src="{{ asset($award->logo_path) }}" alt="">@else<div id="ap{{$award->id}}" style="font-size:1.5rem;margin-bottom:4px">🏅</div>@endif
+                                @if($award->logo_path)<img id="ap{{$award->id}}" class="upl-prev" src="{{ asset($award->logo_path) }}" alt="">@else<div id="ap{{$award->id}}" style="color:var(--p);margin-bottom:4px"><x-icon name="award" :size="34" :stroke="1.5"/></div>@endif
                                 <div class="upl-hint"><strong>Upload logo</strong></div>
                             </div>
                             @if($award->logo_path)<label class="rm-chk"><input type="checkbox" name="awards[{{$i}}][remove_logo]" value="1"> Remove logo</label>@endif
@@ -241,7 +241,7 @@
         <template id="tpl-award">
             <div class="rep-item open">
                 <div class="rep-head" onclick="repToggle(this)">
-                    <span class="rep-head-label">🏆 New Award</span>
+                    <span class="rep-head-label"><x-icon name="award" :size="16"/> New Award</span>
                     <div style="display:flex;align-items:center;gap:8px">
                         <button type="button" class="btn btn-danger btn-sm" onclick="this.closest('.rep-item').remove()">Remove</button>
                         <svg class="rep-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
@@ -265,7 +265,7 @@
 ══════════════════════════════════════ --}}
 <div class="card full" id="s-values">
     <div class="card-head acc-head" onclick="this.closest('.card').classList.toggle('acc-open')">
-        <div class="card-title">💎 Core Values</div>
+        <div class="card-title"><x-icon name="gem"/> Core Values</div>
         <svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
     </div>
     <div class="card-body acc-body">
@@ -281,7 +281,7 @@
             <div class="rep-item open">
                 <input type="hidden" name="values[{{$i}}][id]" value="{{ $val->id }}">
                 <div class="rep-head" onclick="repToggle(this)">
-                    <span class="rep-head-label">{{ $val->icon }} {{ $val->title }}</span>
+                    <span class="rep-head-label"><x-icon :name="\App\Support\Icons::name($val->icon)" :size="16"/> {{ $val->title }}</span>
                     <div style="display:flex;align-items:center;gap:8px">
                         <button type="button" class="btn btn-danger btn-sm" onclick="delItem(event,'frm-del-value',{{ $val->id }})">Remove</button>
                         <svg class="rep-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
@@ -289,7 +289,7 @@
                 </div>
                 <div class="rep-body">
                     <div class="g3col">
-                        <div class="form-group"><label class="form-label">Icon (emoji)</label><input type="text" name="values[{{$i}}][icon]" class="form-control" value="{{ $val->icon }}" style="max-width:80px"></div>
+                        <div class="form-group"><label class="form-label">Icon</label><select name="values[{{$i}}][icon]" class="form-control">@foreach(['rocket','handshake','lightbulb','shield','lock','zap','target','heart','gem','users','award','star','palette','book','clock','globe','trending','eye','sparkles','badge-check','compass','cpu'] as $ico)<option value="{{ $ico }}" @selected(\App\Support\Icons::name($val->icon) === $ico)>{{ ucfirst(str_replace('-', ' ', $ico)) }}</option>@endforeach</select></div>
                         <div class="form-group"><label class="form-label">Title</label><input type="text" name="values[{{$i}}][title]" class="form-control" value="{{ $val->title }}"></div>
                         <div class="form-group"><label class="form-label">Sort Order</label><input type="number" name="values[{{$i}}][sort_order]" class="form-control" value="{{ $val->sort_order }}" min="0" style="max-width:80px"></div>
                     </div>
@@ -301,7 +301,7 @@
         <template id="tpl-value">
             <div class="rep-item open">
                 <div class="rep-head" onclick="repToggle(this)">
-                    <span class="rep-head-label">✨ New Value</span>
+                    <span class="rep-head-label"><x-icon name="sparkles" :size="16"/> New Value</span>
                     <div style="display:flex;align-items:center;gap:8px">
                         <button type="button" class="btn btn-danger btn-sm" onclick="this.closest('.rep-item').remove()">Remove</button>
                         <svg class="rep-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
@@ -309,7 +309,7 @@
                 </div>
                 <div class="rep-body">
                     <div class="g3col">
-                        <div class="form-group"><label class="form-label">Icon (emoji)</label><input type="text" name="new_values[][icon]" class="form-control" placeholder="🚀" style="max-width:80px"></div>
+                        <div class="form-group"><label class="form-label">Icon</label><select name="new_values[][icon]" class="form-control">@foreach(['rocket','handshake','lightbulb','shield','lock','zap','target','heart','gem','users','award','star','palette','book','clock','globe','trending','eye','sparkles','badge-check','compass','cpu'] as $ico)<option value="{{ $ico }}" >{{ ucfirst(str_replace('-', ' ', $ico)) }}</option>@endforeach</select></div>
                         <div class="form-group"><label class="form-label">Title</label><input type="text" name="new_values[][title]" class="form-control" placeholder="Be world-class"></div>
                         <div class="form-group"></div>
                     </div>
@@ -326,7 +326,7 @@
 ══════════════════════════════════════ --}}
 <div class="card full" id="s-founders">
     <div class="card-head acc-head" onclick="this.closest('.card').classList.toggle('acc-open')">
-        <div class="card-title">👤 Founders</div>
+        <div class="card-title"><x-icon name="user"/> Founders</div>
         <svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
     </div>
     <div class="card-body acc-body">
@@ -336,7 +336,7 @@
             <div class="rep-item open">
                 <input type="hidden" name="founders[{{$i}}][id]" value="{{ $founder->id }}">
                 <div class="rep-head" onclick="repToggle(this)">
-                    <span class="rep-head-label">👤 {{ $founder->name }}</span>
+                    <span class="rep-head-label"><x-icon name="user" :size="16"/> {{ $founder->name }}</span>
                     <div style="display:flex;align-items:center;gap:8px">
                         <button type="button" class="btn btn-danger btn-sm" onclick="delItem(event,'frm-del-founder',{{ $founder->id }})">Remove</button>
                         <svg class="rep-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
@@ -356,7 +356,7 @@
                             <label class="form-label">Photo</label>
                             <div class="upl-box" onclick="document.getElementById('fp{{$founder->id}}').click()">
                                 <input type="file" id="fp{{$founder->id}}" name="founders[{{$i}}][photo]" accept="image/*" onchange="uplPrev(this,'fpi{{$founder->id}}')">
-                                @if($founder->photo)<img id="fpi{{$founder->id}}" class="upl-prev" src="{{ asset($founder->photo) }}" alt="">@else<div id="fpi{{$founder->id}}" style="font-size:2rem;margin-bottom:6px">👤</div>@endif
+                                @if($founder->photo)<img id="fpi{{$founder->id}}" class="upl-prev" src="{{ asset($founder->photo) }}" alt="">@else<div id="fpi{{$founder->id}}" style="color:var(--p);margin-bottom:6px"><x-icon name="user" :size="34" :stroke="1.5"/></div>@endif
                                 <div class="upl-hint"><strong>Upload photo</strong></div>
                             </div>
                             @if($founder->photo)<label class="rm-chk"><input type="checkbox" name="founders[{{$i}}][remove_photo]" value="1"> Remove</label>@endif
@@ -369,7 +369,7 @@
         <template id="tpl-founder">
             <div class="rep-item open">
                 <div class="rep-head" onclick="repToggle(this)">
-                    <span class="rep-head-label">👤 New Founder</span>
+                    <span class="rep-head-label"><x-icon name="user" :size="16"/> New Founder</span>
                     <div style="display:flex;align-items:center;gap:8px">
                         <button type="button" class="btn btn-danger btn-sm" onclick="this.closest('.rep-item').remove()">Remove</button>
                         <svg class="rep-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
@@ -398,7 +398,7 @@
 ══════════════════════════════════════ --}}
 <div class="card full" id="s-faq">
     <div class="card-head acc-head" onclick="this.closest('.card').classList.toggle('acc-open')">
-        <div class="card-title">❓ FAQ</div>
+        <div class="card-title"><x-icon name="help"/> FAQ</div>
         <svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
     </div>
     <div class="card-body acc-body">
@@ -452,9 +452,9 @@
 {{-- Save bar — matches General Settings bottom button style --}}
 <div style="margin-top:16px;display:flex;gap:12px;align-items:center">
     <button type="submit" class="btn btn-primary" style="padding:13px 36px;font-size:15px">
-        💾 Save All Changes
+        <x-icon name="save" :size="16"/> Save All Changes
     </button>
-    <a href="{{ route('about') }}" target="_blank" class="btn btn-ghost">👁 Preview Page</a>
+    <a href="{{ route('about') }}" target="_blank" class="btn btn-ghost"><x-icon name="eye" :size="16"/> Preview Page</a>
 </div>
 
 </form>
@@ -477,6 +477,9 @@ function repToggle(head) {
 /* Add new repeater item from template */
 function repAdd(listId, tplId) {
     var clone = document.getElementById(tplId).content.cloneNode(true);
+    // One index per added item, so its fields arrive together instead of as separate items
+    var key = 'n' + Date.now();
+    clone.querySelectorAll('[name*="[]["]').forEach(function (f) { f.name = f.name.replace('[][', '[' + key + ']['); });
     document.getElementById(listId).appendChild(clone);
 }
 

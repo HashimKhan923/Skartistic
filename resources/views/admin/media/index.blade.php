@@ -33,12 +33,12 @@
     <div>
         {{-- Upload zone --}}
         <div class="card" style="margin-bottom:20px">
-            <div class="card-head"><div class="card-title">📤 Upload Files</div></div>
+            <div class="card-head"><div class="card-title"><x-icon name="upload"/> Upload Files</div></div>
             <div class="card-body">
                 <form method="POST" action="{{ route('admin.media.upload') }}" enctype="multipart/form-data" id="uploadForm">
                     @csrf
                     <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
-                        <span class="upload-zone-icon">☁️</span>
+                        <span class="upload-zone-icon"><x-icon name="upload" :size="42" :stroke="1.5"/></span>
                         <div style="font-family:var(--font-ui);font-size:1.1rem;font-weight:700;color:var(--a-text);margin-bottom:6px">Drop files here or click to browse</div>
                         <div style="font-size:13px;color:var(--a-dim)">Supports: JPG, PNG, GIF, SVG, WebP, PDF (Max 10MB)</div>
                         <input type="file" id="fileInput" name="files[]" multiple accept="image/*,.pdf,.svg" style="display:none" onchange="previewFiles(this)">
@@ -46,15 +46,15 @@
                     <div id="preview-list" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px"></div>
                     <div style="display:flex;align-items:center;gap:12px;margin-top:16px">
                         <select name="folder" class="form-control" style="max-width:200px">
-                            <option value="general">📁 General</option>
-                            <option value="services">⚡ Services</option>
-                            <option value="blog">✏️ Blog</option>
-                            <option value="team">👥 Team</option>
-                            <option value="portfolio">🎨 Portfolio</option>
-                            <option value="logos">🏢 Client Logos</option>
+                            <option value="general"><x-icon name="folder" :size="16"/> General</option>
+                            <option value="services"><x-icon name="zap" :size="16"/> Services</option>
+                            <option value="blog"><x-icon name="pen" :size="16"/> Blog</option>
+                            <option value="team"><x-icon name="users" :size="16"/> Team</option>
+                            <option value="portfolio"><x-icon name="palette" :size="16"/> Portfolio</option>
+                            <option value="logos"><x-icon name="building" :size="16"/> Client Logos</option>
                         </select>
                         <button type="submit" class="btn btn-primary" id="uploadBtn" style="display:none">
-                            ⬆️ Upload Files
+                            <x-icon name="upload" :size="16"/> Upload Files
                         </button>
                     </div>
                 </form>
@@ -75,7 +75,7 @@
         @if($files->count())
         <div class="card">
             <div class="card-head">
-                <div class="card-title">🖼️ Files <span style="background:var(--a-tint);color:var(--p);padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;margin-left:8px">{{ $files->total() }}</span></div>
+                <div class="card-title"><x-icon name="image"/> Files <span style="background:var(--a-tint);color:var(--p);padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;margin-left:8px">{{ $files->total() }}</span></div>
                 <div style="display:flex;gap:8px">
                     <input type="text" placeholder="Search files..." style="padding:8px 14px;border:1.5px solid var(--a-line);border-radius:10px;font-size:13px;outline:none;font-family:var(--font-b);width:200px" oninput="filterMedia(this.value)">
                 </div>
@@ -84,14 +84,14 @@
                 <div class="media-grid" id="mediaGrid">
                     @foreach($files as $file)
                     <div class="media-card" data-name="{{ strtolower($file->name) }}" onclick="selectMedia(this, '{{ $file->url }}', '{{ $file->name }}')">
-                        <div class="media-check">✓</div>
+                        <div class="media-check"><x-icon name="check" :size="22"/></div>
                         <div class="media-thumb">
                             @if(str_starts_with($file->mime_type, 'image/'))
                                 <img src="{{ $file->url }}" alt="{{ $file->name }}" loading="lazy">
                             @elseif($file->mime_type === 'application/pdf')
-                                <div class="media-type-icon">📄</div>
+                                <div class="media-type-icon"><x-icon name="file-text" :size="22"/></div>
                             @else
-                                <div class="media-type-icon">📁</div>
+                                <div class="media-type-icon"><x-icon name="folder" :size="22"/></div>
                             @endif
                         </div>
                         <div class="media-info">
@@ -112,7 +112,7 @@
         @else
         <div class="card">
             <div class="empty-state">
-                <span class="empty-state-icon">🖼️</span>
+                <span class="empty-state-icon"><x-icon name="image" :size="42" :stroke="1.5"/></span>
                 <p>No files uploaded yet. Use the upload zone above to add your first files.</p>
             </div>
         </div>
@@ -122,19 +122,19 @@
     {{-- Selected file panel --}}
     <div style="position:sticky;top:92px">
         <div class="card" id="selectedPanel" style="display:none">
-            <div class="card-head"><div class="card-title">📋 File Details</div></div>
+            <div class="card-head"><div class="card-title"><x-icon name="file-text"/> File Details</div></div>
             <div class="card-body">
                 <div id="selectedPreview" style="width:100%;height:180px;border-radius:10px;overflow:hidden;background:var(--a-soft);margin-bottom:16px;display:flex;align-items:center;justify-content:center;font-size:4rem"></div>
                 <div id="selectedName" style="font-weight:600;font-size:15px;color:var(--a-text);margin-bottom:4px;word-break:break-all"></div>
                 <div id="selectedSize" style="font-size:12px;color:var(--a-dim);margin-bottom:16px"></div>
                 <div style="background:var(--a-soft);border-radius:10px;padding:12px;font-size:12px;color:var(--a-text);word-break:break-all;font-family:monospace;margin-bottom:14px" id="selectedUrl"></div>
                 <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="copySelectedUrl()">
-                    📋 Copy URL
+                    <x-icon name="file-text" :size="16"/> Copy URL
                 </button>
             </div>
         </div>
         <div class="card" style="margin-top:16px">
-            <div class="card-head"><div class="card-title">📊 Storage</div></div>
+            <div class="card-head"><div class="card-title"><x-icon name="bars"/> Storage</div></div>
             <div class="card-body">
                 <div style="font-family:var(--font-ui);font-size:2rem;font-weight:800;color:var(--p)">{{ $files->total() }}</div>
                 <div style="font-size:13px;color:var(--a-muted);margin-top:4px">Total files</div>
@@ -151,6 +151,7 @@
     </div>
 </div>
 
+<template id="icoFile"><x-icon name="file" :size="56" :stroke="1.4"/></template><template id="icoLink"><x-icon name="link" :size="15"/></template>
 <script>
 function selectMedia(card, url, name) {
     document.querySelectorAll('.media-card').forEach(c=>c.classList.remove('selected'));
@@ -160,7 +161,7 @@ function selectMedia(card, url, name) {
     if(url.match(/\.(jpg|jpeg|png|gif|webp|svg)$/i)){
         preview.innerHTML='<img src="'+url+'" style="width:100%;height:100%;object-fit:contain">';
     } else {
-        preview.innerHTML='<span style="font-size:4rem">📄</span>';
+        preview.innerHTML='<span style="color:var(--p)">'+document.getElementById('icoFile').innerHTML+'</span>';
     }
     document.getElementById('selectedName').textContent=name;
     document.getElementById('selectedUrl').textContent=url;
@@ -184,7 +185,7 @@ function previewFiles(input){
     Array.from(input.files).forEach(f=>{
         const div=document.createElement('div');
         div.style='border:1px solid var(--a-line);border-radius:8px;padding:8px 12px;font-size:12px;font-weight:600;color:var(--a-text);display:flex;align-items:center;gap:8px;background:var(--a-soft)';
-        div.innerHTML='<span>📎</span>'+f.name.substring(0,30)+(f.name.length>30?'...':'')+'<span style="color:var(--a-dim)">'+(f.size>1048576?(f.size/1048576).toFixed(1)+'MB':(f.size/1024).toFixed(0)+'KB')+'</span>';
+        div.innerHTML='<span>'+document.getElementById('icoLink').innerHTML+'</span>'+f.name.substring(0,30)+(f.name.length>30?'...':'')+'<span style="color:var(--a-dim)">'+(f.size>1048576?(f.size/1048576).toFixed(1)+'MB':(f.size/1024).toFixed(0)+'KB')+'</span>';
         list.appendChild(div);
     });
 }

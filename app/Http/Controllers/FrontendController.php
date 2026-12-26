@@ -2,7 +2,14 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Models\Announcement;
 use App\Models\Setting;
+use App\Models\Technology;
+use App\Models\TrustGroup;
+use App\Support\Article;
+use App\Support\PlanComparison;
+use App\Support\Quote;
+use App\Support\Uploads;
 use App\Models\Service;
 use App\Models\Testimonial;
 use App\Models\Faq;
@@ -21,9 +28,12 @@ use App\Mail\NewContactMail;
 use App\Mail\NewAuditMail;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 
 class FrontendController extends Controller
 {
+    private const TRUSTPILOT_URL = 'https://www.trustpilot.com/users/698dfd0b45115d5c74629b9c';
+
     protected function sharedData(): array
     {
         $settings = Setting::pluck('value', 'key')->toArray();
@@ -33,8 +43,13 @@ class FrontendController extends Controller
             $this->footerPartner($settings, 'associate_partner', 'Associate Partner', 'Kuvvet'),
             $this->footerPartner($settings, 'creative_partner', 'Creative Partner', 'Sindh Food Awards'),
         ];
+        $trustpilot = [
+            'url'  => trim((string) ($settings['trustpilot_url'] ?? self::TRUSTPILOT_URL)),
+            'logo' => empty($settings['trustpilot_logo']) ? null : asset($settings['trustpilot_logo']),
+        ];
+        $announcements = ($settings['announcement_enabled'] ?? '1') === '1' ? Announcement::live()->get() : collect();
         // Page view tracking is handled globally by the TrackPageView middleware.
-        return compact('settings', 'services_nav', 'menu_pages', 'footer_partners');
+        return compact('settings', 'services_nav', 'menu_pages', 'footer_partners', 'trustpilot', 'announcements');
     }
 
     /** Uses the logo from Settings if uploaded, otherwise the matching Client Logo. */
@@ -71,7 +86,11 @@ class FrontendController extends Controller
         $featured_portfolios = Portfolio::where('is_published', true)->where('is_featured', true)->orderBy('sort_order')->take(6)->get();
         $client_logos = ClientLogo::where('is_published', true)->orderBy('sort_order')->get();
         $instagram = app(InstagramFeed::class)->forHomepage($data['settings']);
-        return view('frontend.home', array_merge($data, compact('services','testimonials','faqs','pricing_plans','featured_portfolios','client_logos','instagram')));
+        // Only logos the admin has uploaded; the section stays hidden until there is one
+        $trust_groups = TrustGroup::with(['items' => fn ($q) => $q->where('is_published', true)->whereNotNull('logo')])
+            ->orderBy('sort_order')->orderBy('id')->get()->filter(fn ($group) => $group->items->isNotEmpty());
+        $quote = Quote::config();
+        return view('frontend.home', array_merge($data, compact('services','testimonials','faqs','pricing_plans','featured_portfolios','client_logos','instagram','trust_groups','quote')));
     }
 
     public function services()
@@ -85,7 +104,8 @@ class FrontendController extends Controller
     {
         $data = $this->sharedData();
         $service = $this->publishedOrPreview(Service::where('slug', $slug))->firstOrFail();
-        return view('frontend.service-detail', array_merge($data, compact('service')));
+        $tech_logos = Technology::logos();
+        return view('frontend.service-detail', array_merge($data, compact('service', 'tech_logos')));
     }
 
     public function about()
@@ -97,9 +117,10 @@ class FrontendController extends Controller
         $founders = \App\Models\Founder::where('is_active', true)->orderBy('sort_order')->get();
         $faqs     = \App\Models\Faq::where('is_published', true)->orderBy('sort_order')->get();
         $team     = \App\Models\TeamMember::where('is_published', true)->orderBy('sort_order')->take(8)->get();
+        $photo_ratio = Uploads::frameRatio($team->pluck('photo'));
 
         return view('frontend.about', array_merge($data, compact(
-            'about', 'awards', 'values', 'founders', 'faqs', 'team'
+            'about', 'awards', 'values', 'founders', 'faqs', 'team', 'photo_ratio'
         )));
     }
 
@@ -114,7 +135,8 @@ class FrontendController extends Controller
     {
         $data = $this->sharedData();
         $team = TeamMember::where('is_published', true)->orderBy('sort_order')->get();
-        return view('frontend.team', array_merge($data, compact('team')));
+        $photo_ratio = Uploads::frameRatio($team->pluck('photo'));
+        return view('frontend.team', array_merge($data, compact('team', 'photo_ratio')));
     }
 
 public function portfolio(Request $request)
@@ -178,7 +200,8 @@ public function portfolio(Request $request)
         $data = $this->sharedData();
         $post = $this->publishedOrPreview(BlogPost::where('slug', $slug))->firstOrFail();
         $related = BlogPost::where('is_published', true)->where('id', '!=', $post->id)->latest('published_at')->take(3)->get();
-        return view('frontend.blog-post', array_merge($data, compact('post','related')));
+        $article = Article::render($post->content, $post->title);
+        return view('frontend.blog-post', array_merge($data, compact('post','related','article')));
     }
 
 
@@ -187,19 +210,31 @@ public function portfolio(Request $request)
         $data = $this->sharedData();
         $pricing_plans = PricingPlan::where('is_published', true)->orderBy('sort_order')->get();
         $faqs = Faq::where('is_published', true)->orderBy('sort_order')->get();
-        return view('frontend.pricing', array_merge($data, compact('pricing_plans', 'faqs')));
+        $compare_rows = $pricing_plans->count() > 1 ? PlanComparison::rows($pricing_plans) : [];
+        return view('frontend.pricing', array_merge($data, compact('pricing_plans', 'faqs', 'compare_rows')));
     }
 
     public function careers()
     {
         $data = $this->sharedData();
-        $jobs = Career::where('is_published', true)->orderBy('sort_order')->latest()->get();
+        $jobs = Career::where('is_published', true)->orderByRaw("status = 'open' desc")->orderBy('sort_order')->latest()->get();
         return view('frontend.careers', array_merge($data, compact('jobs')));
     }
 
-    public function contact()
+    public function contact(Request $request)
     {
         $data = $this->sharedData();
+        $data['faqs'] = Faq::where('is_published', true)->orderBy('sort_order')->get();
+
+        // Visitors arrive here from a plan, the quote builder or a job; start the message for them
+        $text = fn (string $key) => is_string($request->query($key)) ? Str::limit(trim($request->query($key)), 2000, '') : '';
+        $role = ctype_digit($text('role')) ? Career::where('is_published', true)->where('status', 'open')->find((int) $text('role')) : null;
+        $data['prefill'] = match (true) {
+            (bool) $role         => ['subject' => 'Application: '.$role->title, 'message' => "I'm applying for the {$role->title} position.\n\nPortfolio / CV link: \nExperience: "],
+            $text('quote') !== '' => ['subject' => 'Quote request', 'message' => $text('quote')],
+            $text('plan') !== ''  => ['subject' => 'Plan: '.Str::limit($text('plan'), 100, ''), 'message' => "I'm interested in the ".Str::limit($text('plan'), 100, '').' plan.'],
+            default              => ['subject' => '', 'message' => ''],
+        };
 
         $data['services'] = Service::where('is_published', true)->orderBy('sort_order')->get();
 

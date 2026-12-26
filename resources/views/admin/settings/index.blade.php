@@ -44,6 +44,10 @@
 
 /* Image preview */
 .img-preview { margin-top:8px; max-height:90px; border-radius:6px; border:1px solid var(--a-line); object-fit:cover; display:block }
+.fav-demo { display:flex; align-items:center; gap:14px; margin-bottom:10px }
+.fav-demo span { display:flex; align-items:center; gap:8px; padding:9px 34px 9px 12px; border-radius:10px 10px 0 0; background:var(--a-soft); border:1px solid var(--a-line); font-size:12px }
+.fav-demo span img { width:16px; height:16px } .fav-demo > img { width:32px; height:32px }
+.fav-demo b { font-weight:500 }
 .rm-chk { font-size:12px; color:var(--a-muted); margin-top:6px; display:flex; align-items:center; gap:5px; cursor:pointer }
 </style>
 
@@ -56,7 +60,7 @@
      1. SITE INFORMATION
 ══════════════════════════════════════════ --}}
 <div class="card">
-  <div class="card-head"><div class="card-title">🏢 Site Information</div></div>
+  <div class="card-head"><div class="card-title"><x-icon name="building"/> Site Information</div></div>
   <div class="card-body">
 
     <div class="form-group">
@@ -82,6 +86,15 @@
         <label class="rm-chk"><input type="checkbox" name="remove_site_logo" value="1"> Remove current logo</label>
       @endif
       <small class="form-text">SVG or PNG transparent recommended. Displayed in the navbar.</small>
+    </div>
+
+    <div class="form-group" id="favicon">
+      <label class="form-label" for="site_favicon">Favicon (browser tab icon)</label>
+      @php $favs = \App\Support\Favicon::current(); $fav = $favs['192'] ?? $favs['any'] ?? null; @endphp
+      <div class="fav-demo"><span><img id="fav-16" @if($fav) src="{{ asset('storage/'.$fav) }}" @else hidden @endif alt=""><b>{{ $settings['site_name'] ?? 'SK Artistic' }}</b></span><img id="fav-32" @if($fav) src="{{ asset('storage/'.$fav) }}" @else hidden @endif alt=""></div>
+      <input class="form-control" type="file" id="site_favicon" name="site_favicon" accept=".png,.svg,.ico">
+      @if($fav)<label class="rm-chk"><input type="checkbox" name="remove_site_favicon" value="1"> Remove favicon</label>@endif
+      <small class="form-text">PNG, SVG or ICO. A square logo mark of 512 px or more works best: a wide logo with words becomes unreadable at tab size. It updates on every page as soon as you save.</small>
     </div>
 
     <div class="form-group">
@@ -115,7 +128,7 @@
      2. HERO SECTION
 ══════════════════════════════════════════ --}}
 <div class="card">
-  <div class="card-head"><div class="card-title">🚀 Hero Section</div></div>
+  <div class="card-head"><div class="card-title"><x-icon name="rocket"/> Hero Section</div></div>
   <div class="card-body">
 
     <div class="tip">
@@ -196,7 +209,7 @@
      3. PROMO VIDEO / DEVICE SECTION
 ══════════════════════════════════════════ --}}
 <div class="card full">
-  <div class="card-head"><div class="card-title">🎬 Promo Video / Device Section</div></div>
+  <div class="card-head"><div class="card-title"><x-icon name="video"/> Promo Video / Device Section</div></div>
   <div class="card-body">
 
     <div class="tip">
@@ -226,7 +239,7 @@
           accept="video/mp4,video/webm">
         @if(!empty($settings['promo_video_file']))
           <small class="form-text" style="color:var(--p);display:block;margin-top:6px">
-            ✓ {{ basename($settings['promo_video_file']) }}
+            <x-icon name="check" :size="16"/> {{ basename($settings['promo_video_file']) }}
           </small>
           <label class="rm-chk">
             <input type="checkbox" name="remove_promo_video_file" value="1"> Remove uploaded video
@@ -256,7 +269,7 @@
      4. MARQUEE BAND
 ══════════════════════════════════════════ --}}
 <div class="card">
-  <div class="card-head"><div class="card-title">📢 Scrolling Marquee Band</div></div>
+  <div class="card-head"><div class="card-title"><x-icon name="megaphone"/> Scrolling Marquee Band</div></div>
   <div class="card-body">
     <div class="tip">
       The scrolling dark banner between the device section and services grid. Press <strong>Enter</strong> or <strong>comma</strong> to add each item.
@@ -284,7 +297,7 @@
      5. STATISTICS
 ══════════════════════════════════════════ --}}
 <div class="card">
-  <div class="card-head"><div class="card-title">📊 Statistics</div></div>
+  <div class="card-head"><div class="card-title"><x-icon name="bars"/> Statistics</div></div>
   <div class="card-body">
     <div class="tip">
       Used in: hero trusted badge, stats counter band, and CTA section. Include <strong>+</strong> symbol if desired (e.g. <strong>70+</strong>).
@@ -318,7 +331,7 @@
      6. SOCIAL MEDIA
 ══════════════════════════════════════════ --}}
 <div class="card full">
-  <div class="card-head"><div class="card-title">🔗 Social Media Links</div></div>
+  <div class="card-head"><div class="card-title"><x-icon name="link"/> Social Media Links</div></div>
   <div class="card-body">
     <div class="g3col">
       <div class="form-group">
@@ -336,7 +349,6 @@
       <div class="form-group">
         <label class="form-label">
           LinkedIn <span class="kb">social_linkedin</span>
-          <span style="font-size:10px;color:#ef4444;margin-left:4px">★ Added</span>
         </label>
         <input class="form-control" type="url" name="social_linkedin"
           value="{{ $settings['social_linkedin'] ?? '' }}"
@@ -357,7 +369,6 @@
       <div class="form-group">
         <label class="form-label">
           Twitter / X <span class="kb">social_twitter</span>
-          <span style="font-size:10px;color:#ef4444;margin-left:4px">★ Added</span>
         </label>
         <input class="form-control" type="url" name="social_twitter"
           value="{{ $settings['social_twitter'] ?? '' }}"
@@ -374,12 +385,18 @@
       <label class="form-label">Access Token <span class="kb">instagram_access_token</span></label>
       <input class="form-control" type="password" name="instagram_access_token" autocomplete="off"
         value="{{ $settings['instagram_access_token'] ?? '' }}">
-      <small class="form-text">Shows your 6 latest posts automatically. Create it in your Meta developer account using Instagram API with Instagram Login.</small>
+      <small class="form-text">Shows your 6 latest posts in the site's own design. Create it in your Meta developer account using Instagram API with Instagram Login. It renews itself.</small>
+    </div>
+    <div class="tip">Without a token, the site shows your profile's latest posts through Instagram's own embed. That needs a public account that allows embedding.</div>
+    <div class="form-group">
+      <button type="button" class="btn btn-ghost" id="ig-check" data-url="{{ route('admin.settings.instagram') }}"><x-icon name="refresh" :size="16"/> Check connection</button>
+      <p id="ig-result" class="form-text" role="status" style="margin-top:10px;font-size:13.5px;line-height:1.6"></p>
+      <small class="form-text">Checks the saved link and token, so save your changes first.</small>
     </div>
     <div class="form-group">
       <label class="form-label">Or Paste Post Links <span class="kb">instagram_posts</span></label>
       <textarea class="form-control" name="instagram_posts" rows="4" placeholder="https://www.instagram.com/p/ABC123/">{{ $settings['instagram_posts'] ?? '' }}</textarea>
-      <small class="form-text">One link per line, up to 6. Used when no access token is set. The Follow button uses your Instagram link under Social Media.</small>
+      <small class="form-text">One link per line, up to 6. Used only when the options above are not available. The Follow button uses your Instagram link under Social Media.</small>
     </div>
   </div>
 </div>
@@ -437,6 +454,20 @@
       </div>
 
       <div class="form-group">
+        <label class="form-label">Trustpilot Link <span class="kb">trustpilot_url</span></label>
+        <input class="form-control" type="url" name="trustpilot_url" value="{{ $settings['trustpilot_url'] ?? 'https://www.trustpilot.com/users/698dfd0b45115d5c74629b9c' }}">
+        <small class="form-text">Used by the footer badge and the floating button. Clear it to hide both.</small>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Trustpilot Logo <span class="kb">trustpilot_logo</span></label>
+        <input class="form-control" type="file" name="trustpilot_logo" accept="image/*">
+        @if(!empty($settings['trustpilot_logo']))
+          <img src="{{ asset($settings['trustpilot_logo']) }}" class="img-preview" alt="">
+          <label class="rm-chk"><input type="checkbox" name="remove_trustpilot_logo" value="1"> Remove image</label>
+        @endif
+        <small class="form-text">Optional. If empty, the Trustpilot star and name are shown.</small>
+      </div>
+      <div class="form-group">
         <label class="form-label">Google Reviews Link <span class="kb">google_reviews_url</span></label>
         <input class="form-control" type="url" name="google_reviews_url" value="{{ $settings['google_reviews_url'] ?? '' }}" placeholder="https://g.page/r/...">
         <small class="form-text">Where the badge links to.</small>
@@ -449,7 +480,7 @@
      7. SEO & META
 ══════════════════════════════════════════ --}}
 <div class="card full">
-  <div class="card-head"><div class="card-title">🔍 SEO & Meta Tags</div></div>
+  <div class="card-head"><div class="card-title"><x-icon name="search"/> SEO & Meta Tags</div></div>
   <div class="card-body">
     <div class="g3col">
       <div class="form-group">
@@ -484,19 +515,11 @@
 
 </div>{{-- /.sg --}}
 
-{{-- KEY MISMATCH MIGRATION NOTICE --}}
-<div class="tip warn" style="margin-top:18px">
-  <strong>⚠ Key name fixes applied:</strong>
-  <code>hero_title_line1</code> → <code>hero_line1</code> &nbsp;|&nbsp;
-  <code>hero_btn_text</code> → <code>hero_btn1</code>.
-  If you had data saved under the old keys, just re-save this form once and everything will migrate automatically.
-</div>
-
 <div style="margin-top:16px;display:flex;gap:12px;align-items:center">
   <button type="submit" class="btn btn-primary" style="padding:13px 36px;font-size:15px">
-    💾 Save All Settings
+    <x-icon name="save" :size="16"/> Save All Settings
   </button>
-  <a href="{{ route('home') }}" target="_blank" class="btn btn-ghost">🌐 Preview Site</a>
+  <a href="{{ route('home') }}" target="_blank" class="btn btn-ghost"><x-icon name="globe" :size="16"/> Preview Site</a>
 </div>
 
 </form>
@@ -543,10 +566,26 @@ document.querySelectorAll('.tag-inp').forEach(function(inp) {
   inp.addEventListener('blur', function() { if (inp.value.trim()) addTag(wrap, inp.value); });
 });
 
+/* ── Favicon at real tab size ── */
+document.getElementById('site_favicon').addEventListener('change', function () {
+  if (!this.files[0]) return;
+  var url = URL.createObjectURL(this.files[0]);
+  ['fav-16', 'fav-32'].forEach(function (id) { var i = document.getElementById(id); i.src = url; i.hidden = false; });
+});
+document.getElementById('ig-check').addEventListener('click', function () {
+  var b = this, out = document.getElementById('ig-result');
+  b.disabled = true; out.textContent = 'Checking…';
+  fetch(b.dataset.url, { method: 'POST', headers: { Accept: 'application/json', 'X-CSRF-TOKEN': document.querySelector('input[name=_token]').value } })
+    .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+    .then(function (d) { out.textContent = d.message; out.style.color = d.ok ? 'var(--p)' : '#b45309'; })
+    .catch(function () { out.textContent = 'The check did not finish. Try again.'; })
+    .then(function () { b.disabled = false; });
+});
+
 /* ── Image file preview ── */
 document.querySelectorAll('input[type="file"][accept*="image"]').forEach(function(inp) {
   inp.addEventListener('change', function() {
-    if (!inp.files || !inp.files[0]) return;
+    if (inp.id === 'site_favicon' || !inp.files || !inp.files[0]) return;
     var preview = inp.parentElement.querySelector('.img-preview');
     var reader = new FileReader();
     reader.onload = function(e) {

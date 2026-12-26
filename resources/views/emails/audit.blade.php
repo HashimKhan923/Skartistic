@@ -4,10 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <style>
-  body { margin: 0; padding: 0; background: #f1f4f9; font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif; }
+  body { margin: 0; padding: 0; background: #f1f4f9; font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif; }
   .wrapper { max-width: 600px; margin: 40px auto; background: #fff; border-radius: 20px; overflow: hidden; box-shadow: 0 4px 40px rgba(0,0,0,0.08); }
-  .header { background: linear-gradient(135deg, #d97706, #f59e0b); padding: 40px 36px; text-align: center; }
-  .header-icon { font-size: 3rem; display: block; margin-bottom: 12px; }
+  .header { background: linear-gradient(135deg, #2c2464, #6655e7); padding: 40px 36px; text-align: center; }
   .header h1 { color: #fff; margin: 0; font-size: 1.5rem; font-weight: 700; letter-spacing: -0.5px; }
   .header p { color: rgba(255,255,255,0.75); margin: 6px 0 0; font-size: 14px; }
   .body { padding: 36px; }
@@ -15,17 +14,16 @@
   .field:last-child { border-bottom: none; margin-bottom: 0; }
   .field-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #94a3b8; margin-bottom: 5px; }
   .field-value { font-size: 15px; color: #1e293b; line-height: 1.6; }
-  .message-box { background: #f8fafc; border-radius: 12px; padding: 20px; border-left: 4px solid #d97706; }
-  .chip { display: inline-block; background: #fef3c7; color: #92400e; padding: 4px 12px; border-radius: 100px; font-size: 12px; font-weight: 600; margin: 0 6px 6px 0; }
+  .message-box { background: #f8fafc; border-radius: 12px; padding: 20px; border-left: 4px solid #6655e7; }
+  .chip { display: inline-block; background: #efedfd; color: #2c2464; padding: 4px 12px; border-radius: 100px; font-size: 12px; font-weight: 600; margin: 0 6px 6px 0; }
   .cta { text-align: center; padding: 28px 36px; background: #f8fafc; border-top: 1px solid #e8ecf0; }
-  .btn { display: inline-block; background: linear-gradient(135deg, #d97706, #f59e0b); color: #fff; padding: 14px 32px; border-radius: 10px; font-weight: 700; font-size: 14px; text-decoration: none; }
+  .btn { display: inline-block; background: linear-gradient(135deg, #2c2464, #6655e7); color: #fff; padding: 14px 32px; border-radius: 10px; font-weight: 700; font-size: 14px; text-decoration: none; }
   .footer { text-align: center; padding: 20px; font-size: 12px; color: #94a3b8; }
 </style>
 </head>
 <body>
 <div class="wrapper">
   <div class="header">
-    <span class="header-icon">🔍</span>
     <h1>New Free Audit Request</h1>
     <p>Someone wants a free website audit</p>
   </div>
@@ -36,18 +34,18 @@
     </div>
     <div class="field">
       <div class="field-label">Email</div>
-      <div class="field-value"><a href="mailto:{{ $lead->email }}" style="color:#d97706;font-weight:600">{{ $lead->email }}</a></div>
+      <div class="field-value"><a href="mailto:{{ $lead->email }}" style="color:#6655e7;font-weight:600">{{ $lead->email }}</a></div>
     </div>
     @if($lead->phone)
     <div class="field">
       <div class="field-label">Phone</div>
-      <div class="field-value"><a href="tel:{{ $lead->phone }}" style="color:#d97706">{{ $lead->phone }}</a></div>
+      <div class="field-value"><a href="tel:{{ $lead->phone }}" style="color:#6655e7">{{ $lead->phone }}</a></div>
     </div>
     @endif
     @if($lead->website_url)
     <div class="field">
       <div class="field-label">Website to Audit</div>
-      <div class="field-value"><a href="{{ $lead->website_url }}" target="_blank" style="color:#d97706;font-weight:600">{{ $lead->website_url }}</a></div>
+      <div class="field-value"><a href="{{ $lead->website_url }}" target="_blank" style="color:#6655e7;font-weight:600">{{ $lead->website_url }}</a></div>
     </div>
     @endif
     @if($lead->business_type)

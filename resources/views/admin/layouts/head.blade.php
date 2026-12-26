@@ -5,8 +5,9 @@
 @endphp
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#6655e7" id="meta-theme">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<x-favicon/>
+<link rel="preload" href="{{ asset('fonts/inter-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{ \App\Support\Asset::url('css/inter.css') }}">
 <script>
 (function(){
   var d=document.documentElement,t=null,rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -14,6 +15,7 @@
   try{t=localStorage.getItem('sk-theme')}catch(e){}
   if(t!=='dark'&&t!=='light')t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
   d.setAttribute('data-theme',t);
+  try{if(localStorage.getItem('sk-a-mini')==='1')d.classList.add('side-mini')}catch(e){}
   @if(view()->shared('adminMotion'))
   if(!rm)d.classList.add('m-on');
   @endif

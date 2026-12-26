@@ -3,7 +3,7 @@
 @section('content')
 <div class="card">
     <div class="card-head">
-        <div class="card-title">⭐ Testimonials</div>
+        <div class="card-title"><x-icon name="star"/> Testimonials</div>
         <a href="{{ route('admin.testimonials.create') }}" class="btn btn-primary">+ Add Review</a>
     </div>
     @if($testimonials->count())
@@ -25,7 +25,7 @@
         </table>
     </div>
     @else
-    <div class="empty-state"><span class="empty-state-icon">⭐</span><p>No testimonials yet.</p><a href="{{ route('admin.testimonials.create') }}" class="btn btn-primary">Add First Review</a></div>
+    <div class="empty-state"><span class="empty-state-icon"><x-icon name="star" :size="42" :stroke="1.5"/></span><p>No testimonials yet.</p><a href="{{ route('admin.testimonials.create') }}" class="btn btn-primary">Add First Review</a></div>
     @endif
 </div>
 @endsection

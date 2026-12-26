@@ -8,7 +8,7 @@
 
         <div class="card">
             <div class="card-head">
-                <div class="card-title">{{ isset($post) ? '✏️ Edit Post' : '📝 New Post' }}</div>
+                <div class="card-title">{{ isset($post) ? 'Edit Post' : 'New Post' }}</div>
                 <a href="{{ route('admin.blog.index') }}" class="btn btn-ghost btn-sm">← Back</a>
             </div>
             <div class="card-body">
@@ -27,14 +27,14 @@
             </div>
         </div>
         <div style="margin-top:16px;display:flex;gap:10px">
-            <button type="submit" class="btn btn-primary">💾 {{ isset($post) ? 'Update Post' : 'Publish Post' }}</button>
+            <button type="submit" class="btn btn-primary"><x-icon name="save" :size="16"/> {{ isset($post) ? 'Update Post' : 'Publish Post' }}</button>
             <a href="{{ route('admin.blog.index') }}" class="btn btn-ghost">Cancel</a>
         </div>
     </form>
 
     <div style="position:sticky;top:92px;display:flex;flex-direction:column;gap:16px">
         <div class="card">
-            <div class="card-head"><div class="card-title">⚙️ Post Settings</div></div>
+            <div class="card-head"><div class="card-title"><x-icon name="settings"/> Post Settings</div></div>
             <div class="card-body">
                 <div class="form-group">
                     <label class="form-label">Author</label>
@@ -53,7 +53,7 @@
             </div>
         </div>
         <div class="card">
-            <div class="card-head"><div class="card-title">🖼️ Featured Image</div></div>
+            <div class="card-head"><div class="card-title"><x-icon name="image"/> Featured Image</div></div>
             <div class="card-body">
                 <input type="file" name="featured_image" accept="image/*" class="form-control" form="postForm">
                 @if(isset($post) && $post->featured_image)

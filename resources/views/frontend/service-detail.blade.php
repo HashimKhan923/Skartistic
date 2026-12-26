@@ -181,7 +181,7 @@
 .sv-offer-card:hover .sv-offer-visual { transform:scale(1.01); }
 
 /* ── uploaded image ── */
-.sv-offer-visual img { width:100%; height:100%; object-fit:cover; display:block; }
+.sv-offer-visual img { width:100%; height:auto; display:block; }
 
 /* ── Phone mockup visual ── */
 .sv-vis-phone {
@@ -533,7 +533,7 @@
         <div style="margin-top:56px;border-radius:20px;overflow:hidden;border:1px solid var(--sv-border);box-shadow:0 24px 80px rgba(0,0,0,.10);animation:sv-fadeUp .8s .4s ease both;">
             <img src="{{ asset($service->banner_image) }}"
                  alt="{{ $service->title }}"
-                 style="width:100%;max-height:500px;object-fit:cover;display:block;">
+                 style="width:100%;height:auto;display:block;">
         </div>
         @endif
     </div>
@@ -572,8 +572,8 @@
                         <div class="sv-vis-phone">
                             <div class="sv-vis-phone-device">
                                 <div class="sv-vis-phone-topbar">
-                                    <span>✓ Mark Completed</span>
-                                    <span>✕</span>
+                                    <span>Mark Completed</span>
+                                    <span><x-icon name="x" size="9"/></span>
                                 </div>
                                 <div class="sv-vis-phone-check">
                                     <div class="sv-vis-phone-check-dot"></div>
@@ -623,11 +623,11 @@
                         {{-- Security icons --}}
                         <div class="sv-vis-security">
                             <div class="sv-vis-sec-icons">
-                                <div class="sv-vis-sec-icon">🌐</div>
+                                <div class="sv-vis-sec-icon"><x-icon name="globe" size="20"/></div>
                                 <div class="sv-vis-sec-line"></div>
-                                <div class="sv-vis-sec-icon mid">🛡️</div>
+                                <div class="sv-vis-sec-icon mid"><x-icon name="shield" size="20"/></div>
                                 <div class="sv-vis-sec-line"></div>
-                                <div class="sv-vis-sec-icon">🔐</div>
+                                <div class="sv-vis-sec-icon"><x-icon name="lock" size="20"/></div>
                             </div>
                         </div>
                     @endif
@@ -664,12 +664,11 @@
             <div class="sv-tech-cat-line"></div>
             <div class="sv-tech-pills">
                 @foreach(($cat['items'] ?? []) as $item)
+                @php $logo = $item['icon_image'] ?? '' ? asset($item['icon_image']) : (($item['icon_url'] ?? '') ?: (isset($tech_logos[$k = \App\Models\Technology::key($item['name'] ?? '')]) ? asset('storage/'.$tech_logos[$k]) : null)); @endphp
                 <div class="sv-tech-pill">
                     <span class="sv-tech-logo">
-                        @if(!empty($item['icon_image']))
-                        <img src="{{ asset($item['icon_image']) }}" alt="" loading="lazy">
-                        @elseif(!empty($item['icon_url']))
-                        <img src="{{ $item['icon_url'] }}" alt="" loading="lazy">
+                        @if($logo)
+                        <img src="{{ $logo }}" alt="" loading="lazy">
                         @else
                         <b aria-hidden="true">{{ strtoupper(substr($item['name'], 0, 1)) }}</b>
                         @endif
@@ -719,7 +718,7 @@
                 <div class="sv-process-features">
                     @foreach($step['features'] as $feat)
                     <div class="sv-process-feat">
-                        <span class="sv-process-feat-icon">{{ $feat['icon'] ?? '◆' }}</span>
+                        <span class="sv-process-feat-icon"><x-icon :name="\App\Support\Icons::name($feat['icon'] ?? null, 'check')" size="16" stroke="2"/></span>
                         <span>{{ $feat['label'] ?? '' }}</span>
                     </div>
                     @endforeach
@@ -815,7 +814,7 @@
                     @endif
                     @if(!empty($proj['case_study_url']))
                     <a href="{{ $proj['case_study_url'] }}" class="sv-btn-case">
-                        Case Study →
+                        Case Study <x-icon name="arrow-right" size="14" stroke="2.2"/>
                     </a>
                     @endif
                 </div>
