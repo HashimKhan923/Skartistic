@@ -3,11 +3,16 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\AccessGrant;
 use App\Models\Activity;
 use App\Models\Approval;
 use App\Models\AuditLead;
+use App\Models\AuditLog;
+use App\Models\Backup;
+use App\Models\BackupRestore;
 use App\Models\BlogPost;
 use App\Models\Budget;
+use App\Models\Bug;
 use App\Models\Career;
 use App\Models\Client;
 use App\Models\ComplianceItem;
@@ -22,12 +27,16 @@ use App\Models\PageView;
 use App\Models\Payment;
 use App\Models\PaymentAllocation;
 use App\Models\Portfolio;
+use App\Models\Presence;
 use App\Models\Project;
+use App\Models\Release;
 use App\Models\Renewal;
 use App\Models\Service;
 use App\Models\Task;
 use App\Models\TeamMember;
+use App\Models\User;
 use App\Models\Vendor;
+use App\Support\Vault;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -69,6 +78,7 @@ class DashboardController extends Controller
                 'subject' => $a->subject, 'action' => $a->action, 'title' => $a->title, 'url' => $a->url, 'at' => $a->created_at?->toIso8601String(),
             ]),
             'system'    => $user->allowed('settings.settings') ? $this->system() : null,
+            'ops'       => $this->operations(),
             'content'   => ! $user->allowed('pages.view') ? null : [
                 ['label' => 'Services', 'n' => Service::where('is_published', true)->count(), 'url' => route('admin.services.index', [], false)],
                 ['label' => 'Blog posts', 'n' => BlogPost::where('is_published', true)->count(), 'url' => route('admin.blog.index', [], false)],
@@ -196,7 +206,36 @@ class DashboardController extends Controller
         $outside = Engagement::visibleTo($user)->with('vendor:id,name')->whereIn('status', Engagement::RUNNING)->whereNotNull('deadline')->orderBy('deadline')->take(6)->get()
             ->map(fn ($e) => ['id' => null, 'kind' => 'Outsourced', 'icon' => 'handshake', 'title' => $e->title, 'sub' => 'Outsourced to '.$e->vendor->name, 'date' => $e->deadline->toDateString(), 'url' => $e->activityUrl()]);
 
-        return $tasks->concat($projects)->concat($renewals)->concat($outside)->sortBy('date')->take(8)->values();
+        $bugs = Bug::visibleTo($user)->with('project:id,name')->whereIn('status', Bug::UNRESOLVED)->whereNotNull('target_date')->orderBy('target_date')->take(6)->get()
+            ->map(fn ($b) => ['id' => null, 'kind' => 'Bug', 'icon' => 'bug', 'title' => $b->title, 'sub' => $b->number.', '.($b->project?->name ?? 'our own software'), 'date' => $b->target_date->toDateString(), 'url' => $b->activityUrl()]);
+        $releases = Release::visibleTo($user)->with('project:id,name')->whereIn('status', Release::PENDING)->whereNotNull('target_date')->orderBy('target_date')->take(6)->get()
+            ->map(fn ($r) => ['id' => null, 'kind' => 'Release', 'icon' => 'rocket', 'title' => $r->project->name.' '.$r->version, 'sub' => 'Release, '.strtolower($r->badge[0]), 'date' => $r->target_date->toDateString(), 'url' => $r->activityUrl()]);
+
+        return $tasks->concat($projects)->concat($renewals)->concat($outside)->concat($bugs)->concat($releases)->sortBy('date')->take(8)->values();
+    }
+
+    /** Team, bugs, releases and backups in a few lines. Null when this person sees none of them. */
+    private function operations(): ?array
+    {
+        $user = auth()->user();
+        $rows = [];
+        if ($user->allowed('monitoring.view')) {
+            $rows[] = ['label' => 'Team members online', 'n' => Presence::live()->distinct()->count('user_id'), 'url' => route('admin.monitoring.index', [], false)];
+        }
+        if ($user->allowed('bugs.view')) {
+            $open = fn () => Bug::visibleTo($user)->whereIn('status', Bug::UNRESOLVED);
+            $rows[] = ['label' => 'Critical bugs', 'n' => $n = $open()->where('priority', 'critical')->count(), 'bad' => $n > 0, 'url' => route('admin.bugs.index', ['priority' => 'critical'], false)];
+            $rows[] = ['label' => 'Unresolved bugs', 'n' => $open()->count(), 'url' => route('admin.bugs.index', [], false)];
+        }
+        if ($user->allowed('releases.view')) {
+            $rows[] = ['label' => 'Releases on the way', 'n' => Release::visibleTo($user)->whereIn('status', Release::PENDING)->count(), 'url' => route('admin.releases.index', [], false)];
+        }
+        if ($user->allowed('backups.view')) {
+            $last = Backup::where('kind', 'database')->where('status', 'success')->latest('started_at')->value('started_at');
+            $rows[] = ['label' => 'Last database backup', 'n' => $last ? $last->format('j M, H:i') : 'None yet', 'bad' => (bool) Vault::problems(), 'url' => route('admin.backups.index', [], false)];
+        }
+
+        return $rows ?: null;
     }
 
     private function system(): array
@@ -217,6 +256,8 @@ class DashboardController extends Controller
         $checks[] = ['label' => 'Email', 'ok' => $ok = ! in_array(config('mail.default'), ['log', 'array']), 'note' => $ok ? 'Configured' : 'Not set up: enquiries are saved here only'];
         $seen = Cache::get('scheduler-seen');
         $checks[] = ['label' => 'Scheduled jobs', 'ok' => $ok = $seen && $seen > now()->subHour()->timestamp, 'note' => $ok ? 'Last ran '.Carbon::createFromTimestamp($seen, config('app.timezone'))->format('H:i') : ($seen ? 'Stopped: check the cron job' : 'Not running: add the cron job')];
+        $problems = Vault::problems();
+        $checks[] = ['label' => 'Backups', 'ok' => ! $problems, 'note' => $problems ? $problems[0]['title'] : 'Up to date'];
         $checks[] = ['label' => 'Server', 'ok' => true, 'note' => 'PHP '.PHP_MAJOR_VERSION.'.'.PHP_MINOR_VERSION];
 
         return $checks;
@@ -272,6 +313,7 @@ class DashboardController extends Controller
         foreach (Engagement::visibleTo($user)->with('vendor:id,name')->whereIn('status', Engagement::RUNNING)->where(fn ($q) => $q->where('status', 'review')->orWhereDate('deadline', '<=', today()->addDays(3)))->orderBy('deadline')->take(10)->get() as $e) {
             $items->push(['key' => "engagement-$e->id-$e->status-".$e->deadline?->format('Ymd').($e->is_late ? 'l' : ''), 'icon' => 'handshake', 'tone' => $e->is_late ? 'bad' : 'warn', 'title' => $e->title, 'sub' => ($e->status === 'review' ? 'Ready for review, ' : ($e->is_late ? 'Outsourced work is late, ' : 'Outsourced work due '.$e->deadline->format('j M').', ')).$e->vendor->name, 'at' => $e->status === 'review' ? $e->updated_at->toIso8601String() : $e->deadline->copy()->min(now())->toIso8601String(), 'url' => $e->activityUrl()]);
         }
+        $this->operationNotes($user, $items);
         foreach (Task::visibleTo($user)->where('status', '!=', 'done')->whereDate('due_date', '<=', today())->orderBy('due_date')->take(10)->get() as $t) {
             $late = $t->due_date->lt(today());
             $items->push(['key' => "task-$t->id-".$t->due_date->format('Ymd').($late ? 'l' : ''), 'icon' => 'check-square', 'tone' => $late ? 'bad' : 'warn', 'title' => $t->title, 'sub' => $late ? 'Task overdue' : 'Task due today', 'at' => $t->due_date->toIso8601String(), 'url' => $t->activityUrl()]);
@@ -281,6 +323,54 @@ class DashboardController extends Controller
         }
 
         return response()->json(['items' => $items->sortByDesc('at')->values()]);
+    }
+
+    private function operationNotes(User $user, $items): void
+    {
+        $add = fn (string $key, string $icon, string $tone, string $title, string $sub, $at, string $url) => $items->push(['key' => $key, 'icon' => $icon, 'tone' => $tone, 'title' => $title, 'sub' => $sub, 'at' => $at->toIso8601String(), 'url' => $url]);
+        $bugs = fn () => Bug::visibleTo($user)->latest('updated_at')->take(10);
+        $told = [];
+        foreach ($bugs()->where('assigned_to', $user->id)->whereIn('status', ['assigned', 'reopened'])->where(fn ($q) => $q->where('assigned_by', '!=', $user->id)->orWhere('status', 'reopened'))->get() as $b) {
+            $told[] = $b->id;
+            $add("bug-mine-$b->id-".($b->reopened.'-'.$b->assigned_at?->timestamp), 'bug', $b->priority === 'critical' ? 'bad' : 'info', $b->title, $b->number.($b->status === 'reopened' ? ' was reopened' : ' is assigned to you'), $b->status === 'reopened' ? $b->updated_at : $b->assigned_at, $b->activityUrl());
+        }
+        if ($user->allowed('bugs.assign')) {
+            foreach ($bugs()->whereNotIn('id', $told)->where('priority', 'critical')->whereIn('status', Bug::UNRESOLVED)->get() as $b) {
+                $told[] = $b->id;
+                $add("bug-critical-$b->id-$b->reopened", 'bug', 'bad', $b->title, 'Critical bug, '.strtolower($b->badge[0]), $b->created_at, $b->activityUrl());
+            }
+        }
+        foreach ($bugs()->where('reporter_id', $user->id)->where('status', 'resolved')->where('resolved_by', '!=', $user->id)->where('resolved_at', '>', now()->subDays(7))->get() as $b) {
+            $add("bug-done-$b->id-$b->reopened", 'bug', 'info', $b->title, 'The bug you reported is resolved. Check it and close it', $b->resolved_at, $b->activityUrl());
+        }
+        foreach ($bugs()->whereNotIn('id', $told)->whereIn('status', Bug::UNRESOLVED)->whereDate('target_date', '<', today())->when(! $user->allowed('bugs.assign'), fn ($q) => $q->where('assigned_to', $user->id))->get() as $b) {
+            $add("bug-late-$b->id-".$b->target_date->format('Ymd'), 'bug', 'bad', $b->title, 'Bug past its target date', $b->target_date, $b->activityUrl());
+        }
+        foreach (Release::visibleTo($user)->with('project:id,name')->where(fn ($q) => $q->where('status', 'ready_testing')->orWhere(fn ($w) => $w->whereIn('status', ['failed', 'rolled_back'])->where('updated_at', '>', now()->subDays(14)))->orWhere(fn ($w) => $w->whereIn('status', Release::PENDING)->whereDate('target_date', '<=', today()->addDays(3))))->latest('updated_at')->take(10)->get() as $r) {
+            $bad = in_array($r->status, ['failed', 'rolled_back']);
+            $soon = ! $bad && $r->target_date?->lte(today()->addDays(3));
+            $add("release-$r->id-$r->status-".($soon ? $r->target_date->format('Ymd').($r->is_late ? 'l' : '') : ''), 'rocket', $bad || $r->is_late ? 'bad' : 'warn', $r->project->name.' '.$r->version, $r->is_late ? 'Release past its target date' : ($soon ? 'Release due '.$r->target_date->format('j M').', ' : 'Release: ').strtolower($r->badge[0]), $r->updated_at, $r->activityUrl());
+        }
+        if ($user->allowed('backups.view')) {
+            foreach (Vault::problems() as $p) {
+                $add($p['key'], 'database', 'bad', $p['title'], $p['sub'], $p['at'], $p['url']);
+            }
+            foreach (BackupRestore::with('backup')->where('status', 'approved')->where('approved_at', '>', now()->subDay())->get() as $r) {
+                $add("restore-$r->id", 'database', 'warn', 'Restoration of '.$r->backup->number.' is authorised', 'It can be run until '.$r->approved_at->addDay()->format('j M, H:i'), $r->approved_at, route('admin.backups.show', $r->backup_id, false));
+            }
+        }
+        if ($user->allowed('access.view')) {
+            foreach (User::where('status', 'active')->whereBetween('access_expires_at', [now(), now()->addDays(3)])->take(10)->get() as $u) {
+                $add("access-$u->id-".$u->access_expires_at->timestamp, 'shield', 'warn', 'Access of '.$u->name.' is ending', 'Ends '.$u->access_expires_at->format('j M Y, H:i'), now()->startOfDay(), route('admin.access.users.show', $u, false));
+            }
+            foreach (AccessGrant::active()->with(['user:id,name', 'subject'])->whereBetween('expires_at', [now(), now()->addDays(3)])->take(10)->get() as $g) {
+                $add("grant-$g->id-".$g->expires_at->timestamp, 'shield', 'warn', 'Extra access of '.($g->user?->name ?? 'a person').' is ending', $g->label.', '.$g->expires_at->format('j M, H:i'), now()->startOfDay(), route('admin.access.users.show', $g->user_id, false));
+            }
+            // The same address refused again and again within a day
+            foreach (AuditLog::where('action', 'login_failed')->where('created_at', '>', now()->subDay())->selectRaw('subject_label, count(*) as n, max(created_at) as last')->groupBy('subject_label')->havingRaw('count(*) >= 5')->limit(5)->get() as $l) {
+                $add('login-'.md5($l->subject_label).'-'.today()->format('Ymd'), 'alert', 'bad', 'Many failed sign-ins', $l->n.' wrong passwords for '.$l->subject_label, Carbon::parse($l->last), $user->allowed('audit.view') ? route('admin.audit.index', ['action' => 'login_failed'], false) : route('admin.access.users.index', [], false));
+            }
+        }
     }
 
     public function search(Request $request)
@@ -304,6 +394,11 @@ class DashboardController extends Controller
         $add('Document', 'receipt', Document::visibleInAnyType($user), ['number', 'client_name', 'title'], fn ($r) => ['label' => trim($r->number.' '.$r->client_name), 'url' => $r->activityUrl()]);
         $add('Project', 'folder', Project::visibleTo($user), ['name'], fn ($r) => ['label' => $r->name, 'url' => $r->activityUrl()]);
         $add('Task', 'check-square', Task::visibleTo($user), ['title'], fn ($r) => ['label' => $r->title, 'url' => $r->activityUrl()]);
+        if (preg_match('/^(bug|rel)-0*(\d+)$/i', $q, $m) && $hit = (strtolower($m[1]) === 'bug' ? Bug::class : Release::class)::visibleTo($user)->find((int) $m[2])) {
+            $results->push(['type' => $hit instanceof Bug ? 'Bug' : 'Release', 'icon' => $hit instanceof Bug ? 'bug' : 'rocket', 'label' => $hit->number.' '.($hit->title ?? $hit->version), 'url' => $hit->activityUrl()]);
+        }
+        $add('Bug', 'bug', Bug::visibleTo($user), ['title'], fn ($r) => ['label' => $r->number.' '.$r->title, 'url' => $r->activityUrl()]);
+        $add('Release', 'rocket', Release::visibleTo($user)->with('project:id,name'), ['version', 'name'], fn ($r) => ['label' => $r->project->name.' '.$r->version, 'url' => $r->activityUrl()]);
         $add('Expense', 'wallet', Expense::readableBy($user), ['title', 'reference'], fn ($r) => ['label' => $r->number.' '.$r->title, 'url' => $r->activityUrl()]);
         $add('Vendor', 'handshake', $user->allowed('vendors.edit') ? Vendor::query() : null, ['name', 'business_name', 'email'], fn ($r) => ['label' => $r->name, 'url' => $r->activityUrl()]);
         $add('Maintenance', 'server', Contract::visibleTo($user), ['title', 'website'], fn ($r) => ['label' => $r->title, 'url' => $r->activityUrl()]);

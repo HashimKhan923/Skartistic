@@ -31,6 +31,8 @@ return [
         'renewals'   => ['label' => 'Domain and hosting renewals', 'group' => 'Services', 'actions' => ['view', 'create', 'edit', 'delete', 'upload', 'download', 'settings', 'sensitive'], 'scoped' => true, 'hint' => 'Edit covers confirming a renewal, which adds its cost to Expenses. Sensitive: costs.'],
         'engagements' => ['label' => 'Outsourced work', 'group' => 'Services', 'actions' => ['view', 'create', 'edit', 'delete', 'approve', 'upload', 'download', 'sensitive'], 'scoped' => true, 'hint' => 'Approve is the final approval of the work. Sensitive: agreed costs and payments.'],
         'vendors'    => ['label' => 'Third parties and vendors', 'group' => 'Services', 'actions' => ['view', 'create', 'edit', 'delete', 'upload', 'download']],
+        'bugs'       => ['label' => 'Bugs and issues', 'group' => 'Development', 'actions' => ['view', 'create', 'edit', 'delete', 'assign', 'upload', 'download'], 'scoped' => true, 'hint' => 'Everyone who sees a bug can comment on it'],
+        'releases'   => ['label' => 'Software releases', 'group' => 'Development', 'actions' => ['view', 'create', 'edit', 'delete', 'approve'], 'scoped' => true, 'hint' => 'Approve covers production: allowing a deployment, confirming that it worked and rolling back. Edit alone does not.'],
         'designs'    => ['label' => 'A4 design', 'group' => 'Documents', 'actions' => ['view', 'upload']],
         'messages'   => ['label' => 'Messages and audit leads', 'group' => 'Inbox', 'actions' => ['view', 'delete']],
         'homepage'   => ['label' => 'Homepage and About', 'group' => 'Website', 'actions' => $content],
@@ -44,6 +46,8 @@ return [
         'seo'        => ['label' => 'SEO manager', 'group' => 'Website', 'actions' => ['settings']],
         'settings'   => ['label' => 'General settings', 'group' => 'System', 'actions' => ['settings']],
         'access'     => ['label' => 'Team access and roles', 'group' => 'System', 'actions' => ['view', 'create', 'edit', 'settings'], 'hint' => 'Edit covers status, passwords, sessions and grants. Manage settings covers roles.'],
+        'monitoring' => ['label' => 'Live team activity', 'group' => 'System', 'actions' => ['view'], 'hint' => 'Who has the dashboard open, on which device, and what they recently did'],
+        'backups'    => ['label' => 'Backups', 'group' => 'System', 'actions' => ['view', 'create', 'edit', 'download', 'settings', 'approve'], 'hint' => 'A database backup holds everything, so give Download with care. Edit covers asking for a restoration, Approve covers allowing and running it.'],
         'approvals'  => ['label' => 'Approvals', 'group' => 'System', 'actions' => ['approve', 'settings']],
         'audit'      => ['label' => 'Audit log', 'group' => 'System', 'actions' => ['view', 'export', 'sensitive'], 'hint' => 'Sensitive: the old and new values of each change'],
     ],
@@ -60,6 +64,10 @@ return [
         'finance.team.pay' => 'teampay.edit', 'finance.team.void' => 'teampay.edit', 'finance.team.*' => 'teampay',
         'finance.budgets.copy' => 'budgets.create', 'finance.budgets.*' => 'budgets', 'finance.assets.*' => 'assets', 'finance.compliance.*' => 'compliance',
         'contracts.bill' => 'contracts.edit', 'contracts.*' => 'contracts', 'renewals.reminders' => 'renewals.settings', 'renewals.*' => 'renewals', 'engagements.approve' => 'engagements.approve', 'engagements.*' => 'engagements',
+        'bugs.comment' => 'bugs.view', 'bugs.assign' => 'bugs.assign', 'bugs.*' => 'bugs',
+        'releases.start' => 'releases.edit', 'releases.finish' => 'releases.edit', 'releases.back' => 'releases.approve', 'releases.*' => 'releases',
+        'monitoring.*' => 'monitoring.view',
+        'backups.download' => 'backups.download', 'backups.plans.*' => 'backups.settings', 'backups.restore' => 'backups.edit', 'backups.execute' => 'backups.approve', 'backups.run' => 'backups.create', 'backups.record' => 'backups.create', 'backups.check' => 'backups.create', 'backups.*' => 'backups.view',
         'contacts.*' => 'messages', 'audit-leads.*' => 'messages',
         'announcements.*' => 'homepage', 'headings.*' => 'homepage', 'trust.*' => 'homepage', 'client-logos.*' => 'homepage', 'about' => 'homepage', 'about.*' => 'homepage',
         'pages.*' => 'pages', 'services.*' => 'pages', 'technologies.*' => 'pages',
@@ -74,24 +82,25 @@ return [
     ],
 
     // Open to every signed-in team member; each page shows only what that person may see
-    'open' => ['documents.first', 'dashboard', 'dashboard.data', 'notifications', 'search', 'profile', 'profile.*', 'logout', 'password.*', 'approvals.index', 'approvals.show', 'approvals.comment', 'approvals.decide', 'approvals.cancel', 'files.*'],
+    'open' => ['documents.first', 'dashboard', 'dashboard.data', 'pulse', 'notifications', 'search', 'profile', 'profile.*', 'logout', 'password.*', 'approvals.index', 'approvals.show', 'approvals.comment', 'approvals.decide', 'approvals.cancel', 'files.*'],
 
     'starter_roles' => [
         'Super Admin' => ['super' => true, 'description' => 'Full control of everything'],
         'Project Manager' => [
             'description' => 'Runs client work and assigns the team',
             'permissions' => ['clients.view', 'clients.create', 'clients.edit', 'clients.upload', 'clients.download', 'clients.sensitive', 'projects.view', 'projects.create', 'projects.edit', 'projects.upload', 'projects.download', 'projects.assign', 'tasks.view', 'tasks.create', 'tasks.edit', 'tasks.delete', 'tasks.assign', 'proposal.view', 'quotation.view', 'messages.view',
-                'contracts.view', 'contracts.download', 'renewals.view', 'renewals.create', 'renewals.edit', 'engagements.view', 'engagements.create', 'engagements.edit', 'engagements.approve', 'engagements.upload', 'engagements.download', 'vendors.view', 'vendors.create', 'vendors.edit'],
+                'contracts.view', 'contracts.download', 'renewals.view', 'renewals.create', 'renewals.edit', 'engagements.view', 'engagements.create', 'engagements.edit', 'engagements.approve', 'engagements.upload', 'engagements.download', 'vendors.view', 'vendors.create', 'vendors.edit',
+                'bugs.view', 'bugs.create', 'bugs.edit', 'bugs.delete', 'bugs.assign', 'bugs.upload', 'bugs.download', 'releases.view', 'releases.create', 'releases.edit', 'monitoring.view'],
         ],
         'Developer' => [
             'description' => 'Works on assigned projects and tasks',
-            'permissions' => ['projects.view', 'projects.download', 'tasks.view', 'tasks.create', 'tasks.edit'],
-            'scopes' => ['projects' => 'assigned', 'tasks' => 'assigned'],
+            'permissions' => ['projects.view', 'projects.download', 'tasks.view', 'tasks.create', 'tasks.edit', 'bugs.view', 'bugs.create', 'bugs.edit', 'bugs.upload', 'bugs.download', 'releases.view', 'releases.create', 'releases.edit'],
+            'scopes' => ['projects' => 'assigned', 'tasks' => 'assigned', 'bugs' => 'assigned', 'releases' => 'assigned'],
         ],
         'UI/UX Designer' => [
             'description' => 'Works on assigned projects and the portfolio',
-            'permissions' => ['projects.view', 'projects.upload', 'projects.download', 'tasks.view', 'tasks.create', 'tasks.edit', 'portfolio.view', 'portfolio.create', 'portfolio.edit', 'portfolio.upload', 'media.view', 'media.upload'],
-            'scopes' => ['projects' => 'assigned', 'tasks' => 'assigned'],
+            'permissions' => ['projects.view', 'projects.upload', 'projects.download', 'tasks.view', 'tasks.create', 'tasks.edit', 'portfolio.view', 'portfolio.create', 'portfolio.edit', 'portfolio.upload', 'media.view', 'media.upload', 'bugs.view', 'bugs.create', 'bugs.upload', 'bugs.download'],
+            'scopes' => ['projects' => 'assigned', 'tasks' => 'assigned', 'bugs' => 'assigned'],
         ],
         'Video Editor' => [
             'description' => 'Works on assigned projects and media',
@@ -100,8 +109,8 @@ return [
         ],
         'Marketing' => [
             'description' => 'Runs the website, blog and enquiries',
-            'permissions' => ['messages.view', 'homepage.view', 'homepage.edit', 'homepage.create', 'homepage.upload', 'pages.view', 'pages.edit', 'blog.view', 'blog.create', 'blog.edit', 'blog.upload', 'portfolio.view', 'portfolio.create', 'portfolio.edit', 'portfolio.upload', 'media.view', 'media.upload', 'media.edit', 'analytics.view', 'seo.settings', 'tasks.view', 'tasks.edit'],
-            'scopes' => ['tasks' => 'assigned'],
+            'permissions' => ['messages.view', 'homepage.view', 'homepage.edit', 'homepage.create', 'homepage.upload', 'pages.view', 'pages.edit', 'blog.view', 'blog.create', 'blog.edit', 'blog.upload', 'portfolio.view', 'portfolio.create', 'portfolio.edit', 'portfolio.upload', 'media.view', 'media.upload', 'media.edit', 'analytics.view', 'seo.settings', 'tasks.view', 'tasks.edit', 'bugs.view', 'bugs.create', 'bugs.upload'],
+            'scopes' => ['tasks' => 'assigned', 'bugs' => 'assigned'],
         ],
         'Finance' => [
             'description' => 'Handles invoices, quotations and client billing',
@@ -123,6 +132,8 @@ return [
         'refund' => 'Refunding clients',
         'note'   => 'Credit notes, debit notes and write-offs',
         'journal' => 'Manual ledger entries',
+        'deploy' => 'Deploying to production',
+        'restore' => 'Restoring a backup',
         'void'   => 'Cancelling payments, expenses and ledger entries',
     ],
 

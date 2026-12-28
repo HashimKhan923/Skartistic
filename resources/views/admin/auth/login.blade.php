@@ -60,6 +60,7 @@
             <label class="login-check"><input type="checkbox" name="remember" value="1"> Keep me signed in</label>
             <button type="submit" class="login-btn"><span>Sign In</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
         </form>
+        <p style="margin-top:18px;font-size:13px;line-height:1.55;color:var(--a-muted);text-align:center">Team members: sign-ins and activity inside this dashboard are recorded.</p>
     </div>
     <a href="{{ route('home') }}" class="login-back" data-rise>← Back to website</a>
 </main>

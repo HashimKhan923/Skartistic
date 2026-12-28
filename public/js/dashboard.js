@@ -74,7 +74,7 @@
     [['Received on invoices',m.revenue],['Received in this period',m.paid],['Outstanding',m.outstanding],['Overdue',m.overdue]].forEach(function(r){row.append(el('div',{},[el('span',{text:r[0]}),el('b',{text:money(r[1],m.currency)})]))});
     var c=el('div',{class:'chart'});host.append(row,c);chart(c,m.months,'bar','Received per month in '+m.currency,function(v){return money(v,m.currency)});
   }
-  var ICONS={contact:'mail',auditlead:'search',client:'users',project:'folder',task:'check-square',invoice:'receipt',quotation:'calculator',proposal:'file-text',letterhead:'mail',internship:'graduation-cap','maintenance contract':'server',renewal:'refresh','outsourced work':'handshake',vendor:'handshake',expense:'wallet',payment:'dollar'};
+  var ICONS={contact:'mail',auditlead:'search',client:'users',project:'folder',task:'check-square',invoice:'receipt',quotation:'calculator',proposal:'file-text',letterhead:'mail',internship:'graduation-cap','maintenance contract':'server',renewal:'refresh','outsourced work':'handshake',vendor:'handshake',expense:'wallet',payment:'dollar',bug:'bug',release:'rocket'};
   var NAMES={contact:'Message',auditlead:'Audit request',internship:'Internship letter',letterhead:'Letter'};
   function draw(){
     $$('[data-stat]').forEach(function(n){var v=num(data.stats[n.dataset.stat]);if(n.textContent!==v)n.textContent=v});
@@ -104,8 +104,9 @@
       else row.append(el('i',{class:'kind'},[A.icon(d.icon||'folder')]));
       row.append(el('span',{},[el('a',{href:d.url},[el('b',{text:d.title})]),el('small',{text:d.sub||d.kind})]),el('em',{class:'when '+w[0],style:'font-style:normal',text:w[1]}));
       return row;
-    }),'Nothing due. Tasks, projects, renewals and outsourced work with a date appear here.');
+    }),'Nothing due. Tasks, projects, renewals, outsourced work, bugs and releases with a date appear here.');
     fill('checks',(data.system||[]).map(function(c){return el('li',{class:c.ok?'':'no'},[A.icon(c.ok?'check':'alert'),c.label,el('span',{text:c.note})])}),'');
+    fill('ops',(data.ops||[]).map(function(o){return el('a',{href:o.url},[o.label,el('b',{class:o.bad?'bad':'',text:typeof o.n==='number'?num(o.n):o.n})])}),'');
     fill('content-list',(data.content||[]).map(function(c){return el('a',{href:c.url},[c.label,el('b',{text:num(c.n)})])}),'');
   }
   function done(d,b){

@@ -20,5 +20,6 @@
     </div>
     <div class="card-footer"><button class="btn btn-primary"><x-icon name="save" :size="16"/> Save profile</button></div>
 </form>
+<p class="form-hint" style="max-width:760px;margin-top:16px;line-height:1.6">Activity inside this dashboard is recorded: when you sign in, which section is open, your browser and device, and the changes you make. Authorised managers can see it. Nothing outside this dashboard is monitored.</p>
 @endsection
 @section('scripts')<script>document.getElementById('avatar').onchange=function(){if(this.files[0]){var i=new Image();i.src=URL.createObjectURL(this.files[0]);document.getElementById('av').replaceChildren(i)}}</script>@endsection

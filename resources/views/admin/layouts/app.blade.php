@@ -51,6 +51,10 @@
             ['Outsourcing', 'handshake', 'route' => 'admin.engagements.index', 'is' => 'admin.engagements.*'],
             ['Third Parties', 'building', 'route' => 'admin.finance.vendors.index', 'is' => 'admin.finance.vendors.*'],
         ],
+        'Development' => [
+            ['Bugs', 'bug', 'route' => 'admin.bugs.index', 'is' => 'admin.bugs.*'],
+            ['Releases', 'rocket', 'route' => 'admin.releases.index', 'is' => 'admin.releases.*'],
+        ],
         'Finance' => [
             ['Finance Overview', 'trending', 'route' => 'admin.finance.home', 'is' => 'admin.finance.home'],
             ['Accounts', 'wallet', 'route' => 'admin.finance.accounts.index', 'is' => ['admin.finance.accounts.*', 'admin.finance.transfer.*']],
@@ -95,7 +99,9 @@
         'Team & Security' => [
             ['Team Access', 'users', 'route' => 'admin.access.users.index', 'is' => 'admin.access.*'],
             ['Approvals', 'shield', 'route' => 'admin.approvals.index', 'is' => 'admin.approvals.*', 'badge' => $waiting],
+            ['Live Activity', 'activity', 'route' => 'admin.monitoring.index', 'is' => 'admin.monitoring.*'],
             ['Audit Log', 'eye', 'route' => 'admin.audit.index', 'is' => 'admin.audit.*'],
+            ['Backups', 'database', 'route' => 'admin.backups.index', 'is' => 'admin.backups.*'],
         ],
         'Customize' => [
             ['General Settings', 'settings', 'route' => 'admin.settings', 'is' => 'admin.settings'],
@@ -179,7 +185,7 @@
 </header>
 
 {{-- MAIN --}}
-<main class="main" data-cannot="{{ implode(' ', $cannot) }}">
+<main class="main" data-pulse="{{ route('admin.pulse') }}" data-cannot="{{ implode(' ', $cannot) }}">
     <div class="content">
         <meta name="csrf-token" content="{{ csrf_token() }}">
         @hasSection('banner')
@@ -205,7 +211,7 @@
     </div>
 </main>
 
-@foreach(['mail', 'search', 'receipt', 'check-square', 'folder', 'users', 'layers', 'pen', 'palette', 'file', 'file-text', 'user', 'calculator', 'graduation-cap', 'plus', 'check', 'x', 'copy', 'trash', 'clock', 'alert', 'activity', 'badge-check', 'shield', 'wallet', 'handshake', 'dollar', 'target', 'lock', 'server', 'refresh'] as $sprite)
+@foreach(['mail', 'search', 'receipt', 'check-square', 'folder', 'users', 'layers', 'pen', 'palette', 'file', 'file-text', 'user', 'calculator', 'graduation-cap', 'plus', 'check', 'x', 'copy', 'trash', 'clock', 'alert', 'activity', 'badge-check', 'shield', 'wallet', 'handshake', 'dollar', 'target', 'lock', 'server', 'refresh', 'bug', 'rocket', 'database'] as $sprite)
 <template id="ic-{{ $sprite }}"><x-icon :name="$sprite" :size="17"/></template>
 @endforeach
 <script src="{{ \App\Support\Asset::url('js/admin.js') }}"></script>

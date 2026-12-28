@@ -38,6 +38,19 @@ class Access
         return $needed !== null && ! array_filter($needed, fn ($ability) => ! $user->allowed($ability));
     }
 
+    /** What the live activity page calls a page. It names the section, not the record. */
+    public static function sectionName(string $route, array $params = []): string
+    {
+        $needed = self::forRoute($route, $params, 'GET');
+        $section = $needed ? Str::before($needed[0], '.') : null;
+
+        return config("access.sections.$section.label") ?? match (true) {
+            str_contains($route, 'profile') || str_contains($route, 'password') => 'My profile',
+            str_contains($route, 'approvals')                                   => 'Approvals',
+            default                                                             => 'Dashboard',
+        };
+    }
+
     private static function forRoute(string $name, array $params, string $method): ?array
     {
         $name = Str::after($name, 'admin.');
@@ -96,7 +109,19 @@ class Access
             return 0;
         }
 
+        \App\Models\Presence::where('user_id', $user->id)->whereNull('ended_at')->when($except, fn ($q) => $q->where('session', '!=', Presences::key($except)))->update(['ended_at' => now()]);
+
         return DB::table(config('session.table', 'sessions'))->where('user_id', $user->id)->when($except, fn ($q) => $q->where('id', '!=', $except))->delete();
+    }
+
+    /** Signs one browser out. "Keep me signed in" ends everywhere, or that browser would come straight back. */
+    public static function endSession(User $user, string $key): bool
+    {
+        $id = DB::table(config('session.table', 'sessions'))->where('user_id', $user->id)->pluck('id')->first(fn ($id) => Presences::key($id) === $key);
+        Presences::end($key);
+        $user->forceFill(['remember_token' => Str::random(60)])->saveQuietly();
+
+        return $id !== null && DB::table(config('session.table', 'sessions'))->where('id', $id)->delete() > 0;
     }
 
     /** People who can be given work. */

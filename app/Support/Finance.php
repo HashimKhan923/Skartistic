@@ -622,7 +622,7 @@ class Finance
         if (JournalEntry::where($column, $record->id)->exists() || ($column === 'project_id' && Expense::where($column, $record->id)->exists())) {
             throw new \DomainException($record->name.' has financial records, so it cannot be deleted.');
         }
-        $linked = ['a maintenance contract' => \App\Models\Contract::class, 'a renewal' => \App\Models\Renewal::class] + ($column === 'project_id' ? ['outsourced work' => Engagement::class] : []);
+        $linked = ['a maintenance contract' => \App\Models\Contract::class, 'a renewal' => \App\Models\Renewal::class] + ($column === 'project_id' ? ['outsourced work' => Engagement::class, 'a bug report' => \App\Models\Bug::class, 'a release' => \App\Models\Release::class] : []);
         foreach ($linked as $what => $model) {
             if ($model::where($column, $record->id)->exists()) {
                 throw new \DomainException($record->name.' has '.$what.', so it cannot be deleted.');

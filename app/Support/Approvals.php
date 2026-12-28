@@ -24,11 +24,11 @@ class Approvals
         return array_map(fn ($key) => (bool) ($saved[$key] ?? true), array_combine($keys = array_keys(config('access.approvals')), $keys));
     }
 
-    /** Returns the message for the person who asked. */
-    public static function run(string $action, Model $subject, string $label, array $payload = [], ?string $reason = null): string
+    /** Returns the message for the person who asked. $must: this person may not act alone, whatever the rules say. */
+    public static function run(string $action, Model $subject, string $label, array $payload = [], ?string $reason = null, bool $must = false): string
     {
         $user = auth()->user();
-        if ($user->isSuper() || ! self::rules()[$action]) {
+        if ($user->isSuper() || (! $must && ! self::rules()[$action])) {
             DB::transaction(fn () => self::execute($action, $subject, $payload, $user));
 
             return $label.': done.';
@@ -56,6 +56,10 @@ class Approvals
 
         if (in_array($approval->action, self::FINANCE)) {
             return $approval->subject && $user->allowed('finance.approve');
+        }
+
+        if (in_array($approval->action, ['deploy', 'restore'])) {
+            return $approval->subject && ($approval->action === 'deploy' ? $user->allowed('releases.approve') && $approval->subject->release->isVisibleTo($user) : $user->allowed('backups.approve'));
         }
 
         return $user->allowed($approval->action === 'role' ? 'access.settings' : 'access.edit')
@@ -135,6 +139,15 @@ class Approvals
                     throw new \DomainException('The end date has already passed.');
                 }
                 AccessGrant::create($payload + ['user_id' => $subject->getKey(), 'granted_by' => $by->id]);
+                break;
+            case 'deploy':
+                Shipping::approve($subject, $by);
+                break;
+            case 'restore':
+                if ($subject->status !== 'waiting') {
+                    throw new \DomainException('This restoration is no longer waiting for approval.');
+                }
+                $subject->forceFill(['status' => 'approved', 'approved_by' => $by->id, 'approved_at' => now()])->save();
                 break;
             default:
                 Finance::perform($action, $subject, $payload);

@@ -6,14 +6,18 @@ use App\Http\Controllers\Controller;
 use App\Models\AccessGrant;
 use App\Models\AuditLog;
 use App\Models\Client;
+use App\Models\Contract;
 use App\Models\Document;
+use App\Models\Presence;
 use App\Models\Project;
 use App\Models\Role;
+use App\Models\Task;
 use App\Models\TeamMember;
 use App\Models\User;
 use App\Support\Access;
 use App\Support\Approvals;
 use App\Support\Audit;
+use App\Support\Presences;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password;
@@ -24,6 +28,9 @@ use Illuminate\Validation\ValidationException;
 /** Accounts, roles and extra access. Nobody can hand out more than they hold themselves. */
 class AccessController extends Controller
 {
+    /** Records that can be shared one by one: section and the column with its name */
+    private const SHARED = ['client' => [Client::class, 'clients', 'name'], 'project' => [Project::class, 'projects', 'name'], 'contract' => [Contract::class, 'contracts', 'title'], 'task' => [Task::class, 'tasks', 'title'], 'document' => [Document::class, null, 'number']];
+
     public function index()
     {
         return view('admin.access.index', [
@@ -61,8 +68,8 @@ class AccessController extends Controller
     public function show(User $user)
     {
         $actor = auth()->user();
-        $records = collect(['client' => [Client::class, 'clients'], 'project' => [Project::class, 'projects']])
-            ->flatMap(fn ($m, $type) => $m[0]::visibleTo($actor, $m[1])->orderBy('name')->get(['id', 'name'])->map(fn ($r) => ['value' => "$type:$r->id", 'label' => ucfirst($type).': '.$r->name]))
+        $records = collect(self::SHARED)->except('document')
+            ->flatMap(fn ($m, $type) => $m[0]::visibleTo($actor, $m[1])->when($type === 'task', fn ($q) => $q->where('status', '!=', 'done'))->orderBy($m[2])->limit(500)->get(['id', $m[2]])->map(fn ($r) => ['value' => "$type:$r->id", 'label' => ucfirst($type).': '.$r->{$m[2]}]))
             ->concat(Document::visibleInAnyType($actor)->latest('id')->limit(300)->get(['id', 'type', 'number', 'client_name'])->map(fn ($d) => ['value' => "document:$d->id", 'label' => trim("$d->number $d->client_name")]));
 
         return view('admin.access.show', [
@@ -73,7 +80,12 @@ class AccessController extends Controller
             'grants'    => $user->grants()->with(['granter', 'subject'])->latest('id')->get(),
             'abilities' => $actor->isSuper() ? Access::all() : $actor->abilities(),
             'records'   => $records,
-            'sessions'  => $this->sessions()->where('user_id', $user->id)->values(),
+            'sessions'  => $this->sessions()->where('user_id', $user->id)->map(function ($s) {
+                $s->key = Presences::key($s->id);
+                $s->since = Presence::where('session', $s->key)->value('signed_in_at');
+
+                return $s;
+            })->values(),
             'history'   => AuditLog::where(fn ($q) => $q->where('user_id', $user->id)->orWhere(fn ($s) => $s->where('subject_type', 'user')->where('subject_id', $user->id)))
                 ->whereIn('action', ['login', 'logout', 'login_failed', 'login_blocked', 'password_changed', 'access_ended', 'sessions_ended', 'setup_link', 'denied'])->latest('id')->limit(15)->get(),
         ]);
@@ -140,6 +152,15 @@ class AccessController extends Controller
         return back()->with('success', $user->name.' was signed out on every device.');
     }
 
+    public function endSession(User $user, string $session)
+    {
+        $this->guard($user);
+        Access::endSession($user, $session);
+        Audit::record('sessions_ended', $user, $user->name.', one device');
+
+        return back()->with('success', $user->name.' was signed out on that device.');
+    }
+
     public function grant(Request $request, User $user)
     {
         $this->guard($user);
@@ -147,7 +168,7 @@ class AccessController extends Controller
         $data = $request->validate([
             'kind'       => 'required|in:ability,record',
             'ability'    => ['nullable', 'required_if:kind,ability', Rule::in($actor->isSuper() ? Access::all() : $actor->abilities())],
-            'record'     => ['nullable', 'required_if:kind,record', 'regex:/^(client|project|document):\d+$/'],
+            'record'     => ['nullable', 'required_if:kind,record', 'regex:/^('.implode('|', array_keys(self::SHARED)).'):\d+$/'],
             'expires_at' => 'nullable|date|after:now',
             'reason'     => 'nullable|string|max:255',
         ], ['ability.in' => 'You can only give access that you have yourself.', 'ability.required_if' => 'Choose what they may do.', 'record.required_if' => 'Choose a record.']);
@@ -157,7 +178,7 @@ class AccessController extends Controller
             $payload['ability'] = $data['ability'];
         } else {
             [$type, $id] = explode(':', $data['record']);
-            $record = ['client' => Client::class, 'project' => Project::class, 'document' => Document::class][$type]::find($id);
+            $record = self::SHARED[$type][0]::find($id);
             if (! $record?->isVisibleTo($actor)) {
                 throw ValidationException::withMessages(['record' => 'Choose a record from the list.']);
             }

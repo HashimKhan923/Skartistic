@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Support\Access;
 use App\Support\Audit;
+use App\Support\Presences;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Password;
@@ -47,6 +48,7 @@ class AuthController extends Controller
         $request->session()->regenerate();
         $user->forceFill(['last_login_at' => now()] + (in_array(strtolower($credentials['password']), self::WEAK) ? ['must_change_password' => true] : []))->saveQuietly();
         Audit::record('login', $user);
+        Presences::touch($request, true);
 
         return redirect()->intended(route('admin.dashboard'));
     }
@@ -54,6 +56,7 @@ class AuthController extends Controller
     public function logout(Request $request)
     {
         Audit::record('logout', Auth::user());
+        Presences::end(Presences::key($request->session()->getId()));
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();

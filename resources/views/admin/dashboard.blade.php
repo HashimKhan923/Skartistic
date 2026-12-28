@@ -121,6 +121,13 @@
         </section>
         @endif
 
+        @if($initial['ops'])
+        <section class="panel">
+            <header><h2><x-icon name="code" :size="19"/> Team and development</h2></header>
+            <div id="ops" class="rows"></div>
+        </section>
+        @endif
+
         @if($initial['analytics'])
         <section class="panel span2">
             <header><h2><x-icon name="trending" :size="19"/> Most visited pages</h2></header>

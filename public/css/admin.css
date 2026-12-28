@@ -52,7 +52,7 @@ html:not(.m-on) .content{animation:content-in .45s var(--ease-out) both}
 .page-banner h1{position:relative;z-index:2;font-family:var(--font-d);font-weight:800;font-size:clamp(1.6rem,3vw,2.4rem);letter-spacing:-.02em;letter-spacing:1.5px;line-height:1;color:var(--a-text)}
 
 /* ── ALERTS ── */
-.alert{padding:14px 18px;border-radius:14px;margin-bottom:22px;font-size:14px;display:flex;align-items:center;gap:10px;font-weight:500;flex-wrap:wrap}
+.alert{padding:14px 18px;border-radius:14px;margin-bottom:22px;font-size:14px;display:flex;align-items:center;gap:10px;font-weight:500;flex-wrap:wrap;background:var(--a-soft);border:1px solid var(--a-line)}
 .alert-success{background:var(--a-tint);border:1px solid var(--a-line);color:var(--a-text)}
 .alert-danger{background:rgba(239,68,68,.09);border:1px solid rgba(239,68,68,.28);color:#dc2626}
 html[data-theme="dark"] .alert-danger{color:#fca5a5}

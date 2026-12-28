@@ -108,6 +108,23 @@
   document.addEventListener('keydown',function(e){if(e.key==='Escape')openBell(false)});
   loadBell();setInterval(loadBell,60000);document.addEventListener('visibilitychange',loadBell);
 
+  /* Tells the live activity page that this dashboard is open, and in which section. Nothing else is sent. */
+  var pulse=$('main').dataset.pulse,used=Date.now(),last=0;
+  if(pulse){
+    ['pointerdown','keydown','scroll','pointermove'].forEach(function(e){addEventListener(e,function(){var idle=Date.now()-used;used=Date.now();if(idle>120000)beat()},{passive:true})});
+    var beat=function(){
+      var idle=Date.now()-used;
+      // An open but forgotten page stops reporting, so it does not keep the sign-in alive for ever
+      if(idle>36e5||Date.now()-last<4000)return;
+      last=Date.now();
+      fetch(pulse,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',Accept:'application/json','X-CSRF-TOKEN':token()},body:JSON.stringify({path:location.pathname.slice(0,200),active:!document.hidden&&idle<60000})})
+        .then(function(r){if(r.status===401||r.status===419)location.reload()}).catch(function(){});
+    };
+    beat();setInterval(beat,25000);
+    document.addEventListener('visibilitychange',function(){if(!document.hidden)used=Date.now();beat()});
+    addEventListener('online',beat);addEventListener('pageshow',function(e){if(e.persisted)beat()});
+  }
+
   /* Forms with data-confirm ask first */
   document.addEventListener('submit',function(e){var m=e.target.dataset.confirm;if(m&&!confirm(m)){e.preventDefault();e.stopImmediatePropagation()}},true);
 
@@ -128,7 +145,7 @@
     var may=function(a){return no.indexOf(a)<0};
     $$('.content a[href]').forEach(function(a){var p=a.pathname||'';if(!a.dataset.allowed&&/\/admin\//.test(p)&&((/\/create$/.test(p)&&!may('create'))||(/\/edit$/.test(p)&&!may('edit')&&!a.closest('.list-row,.doc-dark'))))a.hidden=true});
     $$('.content form').forEach(function(f){
-      if(f.method!=='post'||/\/(files|approvals|profile|documents|work)\//.test(f.action))return;
+      if(f.method!=='post'||f.dataset.allowed||/\/(files|approvals|profile|documents|work)\//.test(f.action))return;
       var m=(f.elements._method||{}).value||'POST',ok=m==='DELETE'?may('delete'):m==='POST'?may('create')||may('edit'):may('edit');
       if(ok)return;
       if(m==='DELETE')f.hidden=true;else{$$('button,input[type=submit]',f).forEach(function(b){b.hidden=true});$$('input,select,textarea',f).forEach(function(x){x.disabled=true})}

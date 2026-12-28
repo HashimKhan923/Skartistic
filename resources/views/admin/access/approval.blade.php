@@ -17,12 +17,14 @@
         <div><dt>Adds</dt><dd>{{ $add ? implode(', ', array_map($name, $add)) : 'Nothing' }}</dd></div><div><dt>Removes</dt><dd>{{ $drop ? implode(', ', array_map($name, $drop)) : 'Nothing' }}</dd></div>
         @if($wider->isNotEmpty())<div><dt>Records</dt><dd>{{ $wider->map(fn ($v, $k) => config("access.sections.$k.label").': '.($v === 'all' ? 'all records' : 'assigned only'))->implode(', ') }}</dd></div>@endif
         @endif
+        @if($a->action === 'deploy' && $a->subject)<div><dt>Release</dt><dd>@if($a->subject->release->isVisibleTo(auth()->user()))<a href="{{ $a->subject->release->activityUrl() }}" style="color:var(--p);font-weight:600">{{ $a->subject->release->number }}</a>, @endif{{ $a->subject->release->bugs()->count() }} bugs and {{ $a->subject->release->tasks()->count() }} tasks. Carried out by {{ $a->subject->person?->name ?? 'a removed account' }}</dd></div>@endif
+        @if($a->action === 'restore' && $a->subject)<div><dt>Backup</dt><dd>@can('backups.view')<a href="{{ route('admin.backups.show', $a->subject->backup_id) }}" style="color:var(--p);font-weight:600">{{ $a->subject->backup->number }}</a>. @endcan Data changed after {{ $a->subject->backup->started_at->format('j M Y, H:i') }} would be replaced. Approving allows it for one day; it is run from the backup page.</dd></div>@endif
         @if($a->decided_at)<div><dt>Decided</dt><dd>{{ $a->decider?->name ?? $a->requester?->name }}, {{ $a->decided_at->format('j M Y, H:i') }}@if($a->outcome). {{ $a->outcome }}@endif</dd></div>@endif
     </dl></div>
     @if($canDecide)
     <form method="POST" action="{{ route('admin.approvals.decide', $a->id) }}" class="card-footer">@csrf
         <label class="form-label" for="c">Comment (needed to reject)</label><textarea class="form-control" id="c" name="comment" rows="2" style="min-height:74px">{{ old('comment') }}</textarea>
-        <div class="row" style="margin-top:14px"><button class="btn btn-primary" name="decision" value="approve">Approve and do it now</button><button class="btn btn-ghost" name="decision" value="reject">Reject</button></div></form>
+        <div class="row" style="margin-top:14px"><button class="btn btn-primary" name="decision" value="approve">{{ in_array($a->action, ['deploy', 'restore']) ? 'Approve' : 'Approve and do it now' }}</button><button class="btn btn-ghost" name="decision" value="reject">Reject</button></div></form>
     @elseif($a->status === 'pending')
     <div class="card-footer row">{{ $a->requested_by === auth()->id() ? 'Waiting for someone else to approve this.' : 'You do not have the access needed to approve this one.' }}
         @if($a->requested_by === auth()->id())<form method="POST" action="{{ route('admin.approvals.cancel', $a->id) }}">@csrf @method('DELETE')<button class="btn btn-ghost btn-sm">Cancel request</button></form>@endif</div>

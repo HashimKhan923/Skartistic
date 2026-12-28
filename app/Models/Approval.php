@@ -12,6 +12,16 @@ class Approval extends Model
 
     protected $casts = ['payload' => 'array', 'decided_at' => 'datetime'];
 
+    protected static function booted(): void
+    {
+        // Deployments and restorations hold their own state while they wait
+        static::updated(function (Approval $approval): void {
+            if (in_array($approval->action, ['deploy', 'restore']) && in_array($approval->status, ['rejected', 'cancelled', 'failed'])) {
+                $approval->subject?->dropRequest();
+            }
+        });
+    }
+
     public function subject()
     {
         return $this->morphTo();

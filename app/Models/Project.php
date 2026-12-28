@@ -56,6 +56,16 @@ class Project extends Model
         return $this->hasMany(Engagement::class);
     }
 
+    public function bugs()
+    {
+        return $this->hasMany(Bug::class);
+    }
+
+    public function releases()
+    {
+        return $this->hasMany(Release::class);
+    }
+
     public function members()
     {
         return $this->belongsToMany(User::class);

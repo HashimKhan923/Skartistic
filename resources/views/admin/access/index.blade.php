@@ -3,7 +3,7 @@
 @section('content')
 @php $me = auth()->user(); $tone = ['active' => 'badge-ok', 'inactive' => 'badge-yellow', 'suspended' => 'badge-red']; @endphp
 <div class="page-actions"><p>Each person gets their own login and a role. What they do in this dashboard is recorded in the audit log.</p>
-    @can('access.create')<a class="btn btn-primary" href="{{ route('admin.access.users.create') }}"><x-icon name="user-plus" :size="16"/> Add person</a>@endcan</div>
+    @can('monitoring.view')<a class="btn btn-ghost" href="{{ route('admin.monitoring.index') }}"><x-icon name="activity" :size="16"/> Live activity</a>@endcan @can('access.create')<a class="btn btn-primary" href="{{ route('admin.access.users.create') }}"><x-icon name="user-plus" :size="16"/> Add person</a>@endcan</div>
 <div class="card" style="margin-bottom:24px">
     <div class="card-head"><div class="card-title"><x-icon name="users"/> People</div></div>
     @foreach($users as $u)

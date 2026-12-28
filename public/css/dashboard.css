@@ -132,3 +132,5 @@ html[data-theme="dark"] .when.late{color:#fca5a5}html[data-theme="dark"] .when.s
   .chart{height:200px}
   .hbar{grid-template-columns:minmax(80px,38%) 1fr 40px;gap:10px}
 }
+
+.rows b.bad{color:#dc2626}html[data-theme="dark"] .rows b.bad{color:#fca5a5}

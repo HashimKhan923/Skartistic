@@ -1,0 +1,42 @@
+/* Live activity, bugs, releases and backups */
+.wide{grid-column:1/-1}
+.ops-text h2{font-size:1.25rem;font-weight:700;letter-spacing:-.02em;line-height:1.35;overflow-wrap:anywhere}
+.ops-text h3{font-size:14px;font-weight:700;margin:20px 0 6px}
+.ops-text p{white-space:pre-line;line-height:1.65;font-size:15px;overflow-wrap:anywhere;margin-top:10px}.ops-text h3+p{margin-top:0}
+.ops-text ul{margin:0;padding-left:20px;line-height:1.7;font-size:15px;list-style:disc}
+.step-go{border-bottom:1px solid var(--a-line);margin:0}.step-go:last-child{border:0}
+.step-go button{display:flex;justify-content:space-between;align-items:center;width:100%;padding:15px 24px;border:0;background:none;color:var(--a-text);font:600 14.5px var(--font-ui);text-align:left;cursor:pointer}
+.step-go button:hover{background:var(--a-soft);color:var(--p)}
+.is-comment{background:var(--a-soft)}
+.list-row a.grow{color:inherit}.list-row a.grow:hover b{color:var(--p)}
+.ops-add{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}.ops-add>div{flex:1 1 240px;min-width:0}
+.ops-dep,.ops-plan{padding:16px 24px;border-bottom:1px solid var(--a-line)}.ops-dep:last-child,.ops-plan:last-child{border:0}
+.ops-dep .grow b,.ops-plan .grow b{display:block;font-size:14.5px;font-weight:600;overflow-wrap:anywhere}
+.ops-dep small,.ops-plan small{color:var(--a-muted);font-size:13px;line-height:1.5}
+.ops-dep p{font-size:14px;line-height:1.6;margin-top:9px;white-space:pre-line;overflow-wrap:anywhere}
+.ops-dep form{margin-top:12px}.ops-dep .row form,.ops-plan .row form{margin:0}
+.ops-more{margin-top:10px}.ops-more>summary{display:inline-flex;align-items:center;min-height:32px;cursor:pointer;font-size:13.5px;font-weight:600;color:var(--p)}html[data-theme="dark"] .ops-more>summary{color:#b9b1f5}
+.ops-more form{margin-top:10px}.ops-more .form-grid{gap:12px;align-items:end}.ops-more form.row{align-items:end;gap:12px}
+.card-footer>.ops-more:first-child{margin-top:0}
+.ops-f{display:block;font-size:13px;font-weight:600;color:var(--a-muted)}.ops-f .form-control{margin-top:6px}
+.ops-danger{border-color:rgba(220,38,38,.45)}.ops-danger .card-title .ic{color:#dc2626}.ops-danger p{line-height:1.6;font-size:14.5px}
+/* Where a release stands */
+.ops-steps{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;list-style:none;padding:0;margin:0 0 20px}
+.ops-steps li{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;font-size:13px;line-height:1.35;color:var(--a-muted)}
+.ops-steps li+li::before{content:'';position:absolute;top:13px;right:calc(50% + 18px);width:calc(100% - 30px);height:2px;background:var(--a-line)}
+.ops-steps li.past+li::before{background:#6756e8}
+.ops-steps i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--a-panel);border:2px solid var(--a-line);font:700 12px var(--font-ui);font-style:normal}
+.ops-steps .past i{background:#6756e8;border-color:#6756e8;color:#fff}.ops-steps .now i{border-color:#6756e8;color:var(--p)}.ops-steps .now{color:var(--a-text);font-weight:700}
+/* Presence */
+.live-row{display:flex;gap:14px;align-items:flex-start;padding:15px 24px;border-bottom:1px solid var(--a-line)}.live-row:last-child{border:0}
+.live-row .user-avatar{position:relative;overflow:visible;flex-shrink:0}.live-row .user-avatar img{border-radius:inherit}
+.live-row .user-avatar::after{content:'';position:absolute;right:-3px;bottom:-3px;width:13px;height:13px;border-radius:50%;border:2.5px solid var(--a-panel);background:#94a3b8}
+.live-row.online .user-avatar::after{background:#16a34a}.live-row.away .user-avatar::after{background:#d97706}
+.live-row .grow{min-width:0}.live-row b{font-size:14.5px;font-weight:600}.live-row small{display:block;color:var(--a-muted);font-size:13px;line-height:1.55}
+.live-row.offline .user-avatar{opacity:.7}.live-at{font-size:13px}
+@media(max-width:760px){
+  .ops-dep,.ops-plan,.live-row{padding:14px 16px}.step-go button{padding:15px 16px}
+  .ops-steps{display:flex;flex-wrap:wrap;gap:8px 6px}.ops-steps li{flex-direction:row}.ops-steps li::before{display:none}.ops-steps li:not(.now) span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .ops-plan>.row{flex-wrap:wrap}.ops-plan>.row .grow{flex:1 1 100%}
+}
+.card-body.stack .picker,.card-body.stack .picker input{width:100%;max-width:none}

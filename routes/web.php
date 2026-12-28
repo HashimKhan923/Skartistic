@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\FrontendController;
 use App\Http\Controllers\Admin\Finance;
 use App\Http\Controllers\Admin\Services;
+use App\Http\Controllers\Admin\Team;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\SettingsController;
@@ -124,6 +125,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
                 Route::patch('/status', 'status')->name('users.status');
                 Route::post('/setup-link', 'link')->middleware('throttle:10,1')->name('users.link');
                 Route::delete('/sessions', 'endSessions')->name('users.sessions');
+                Route::delete('/sessions/{session}', 'endSession')->where('session', '[a-f0-9]{16}')->name('users.session');
                 Route::post('/grants', 'grant')->name('users.grant');
                 Route::delete('/grants/{grant}', 'revoke')->name('users.revoke');
             });
@@ -141,8 +143,57 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/audit-log', [AuditController::class, 'index'])->name('audit.index');
         Route::get('/audit-log/export', [AuditController::class, 'export'])->name('audit.export');
 
+        // Live activity: every open page reports here
+        Route::post('/pulse', [Team\MonitorController::class, 'pulse'])->middleware('throttle:60,1,pulse')->name('pulse');
+        Route::get('/live-activity', [Team\MonitorController::class, 'index'])->name('monitoring.index');
+        Route::get('/live-activity/data', [Team\MonitorController::class, 'data'])->name('monitoring.data');
+
+        // Bugs, releases and backups
+        Route::prefix('bugs')->name('bugs.')->controller(Team\BugController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/create', 'create')->name('create');
+            Route::post('/', 'store')->name('store');
+            Route::get('/{bug}', 'show')->whereNumber('bug')->name('show');
+            Route::get('/{bug}/edit', 'edit')->whereNumber('bug')->name('edit');
+            Route::put('/{bug}', 'update')->whereNumber('bug')->name('update');
+            Route::delete('/{bug}', 'destroy')->whereNumber('bug')->name('destroy');
+            Route::post('/{bug}/move', 'move')->whereNumber('bug')->name('move');
+            Route::post('/{bug}/assign', 'assign')->whereNumber('bug')->name('assign');
+            Route::post('/{bug}/comment', 'comment')->whereNumber('bug')->name('comment');
+            Route::post('/{bug}/repeat', 'repeat')->whereNumber('bug')->name('repeat');
+        });
+        Route::prefix('releases')->name('releases.')->controller(Team\ReleaseController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/create', 'create')->name('create');
+            Route::post('/', 'store')->name('store');
+            Route::get('/{release}', 'show')->whereNumber('release')->name('show');
+            Route::get('/{release}/edit', 'edit')->whereNumber('release')->name('edit');
+            Route::put('/{release}', 'update')->whereNumber('release')->name('update');
+            Route::delete('/{release}', 'destroy')->whereNumber('release')->name('destroy');
+            Route::post('/{release}/move', 'move')->whereNumber('release')->name('move');
+            Route::post('/{release}/link', 'attach')->whereNumber('release')->name('link');
+            Route::post('/{release}/deploy', 'deploy')->whereNumber('release')->name('deploy');
+            Route::post('/{release}/deployments/{deployment}/start', 'start')->whereNumber(['release', 'deployment'])->name('start');
+            Route::post('/{release}/deployments/{deployment}/finish', 'finish')->whereNumber(['release', 'deployment'])->name('finish');
+            Route::post('/{release}/deployments/{deployment}/cancel', 'cancel')->whereNumber(['release', 'deployment'])->name('cancel');
+            Route::post('/{release}/deployments/{deployment}/roll-back', 'back')->whereNumber(['release', 'deployment'])->name('back');
+        });
+        Route::prefix('backups')->name('backups.')->controller(Team\BackupController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/plans', 'plan')->name('plans.store');
+            Route::put('/plans/{plan}', 'plan')->whereNumber('plan')->name('plans.update');
+            Route::put('/limit', 'limit')->name('plans.limit');
+            Route::post('/plans/{plan}/run', 'run')->whereNumber('plan')->name('run');
+            Route::post('/plans/{plan}/record', 'record')->whereNumber('plan')->name('record');
+            Route::get('/{backup}', 'show')->whereNumber('backup')->name('show');
+            Route::get('/{backup}/download', 'download')->whereNumber('backup')->name('download');
+            Route::post('/{backup}/check', 'check')->whereNumber('backup')->name('check');
+            Route::post('/{backup}/restore', 'restore')->whereNumber('backup')->name('restore');
+            Route::post('/restores/{restore}/run', 'execute')->whereNumber('restore')->middleware('throttle:10,1,restore')->name('execute');
+        });
+
         // Private files
-        Route::post('/files/{type}/{id}', [FileController::class, 'store'])->whereIn('type', ['client', 'project', 'expense', 'compliance', 'vendor', 'contract', 'renewal', 'engagement'])->whereNumber('id')->name('files.store');
+        Route::post('/files/{type}/{id}', [FileController::class, 'store'])->whereIn('type', ['client', 'project', 'expense', 'compliance', 'vendor', 'contract', 'renewal', 'engagement', 'bug'])->whereNumber('id')->name('files.store');
         Route::get('/files/{file:uuid}', [FileController::class, 'download'])->name('files.download');
         Route::delete('/files/{file:uuid}', [FileController::class, 'destroy'])->name('files.destroy');
 
