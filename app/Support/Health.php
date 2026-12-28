@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\BackupPlan;
 use App\Models\EmailAccount;
 use App\Models\EmailMessage;
 use App\Models\NoticeSend;
@@ -47,7 +48,8 @@ class Health
         $seen = Jobs::seen();
         $add('Scheduled jobs', Jobs::alive(), Jobs::alive() ? 'Last ran '.Carbon::createFromTimestamp($seen, config('app.timezone'))->format('H:i') : ($seen ? 'Stopped: check the cron job' : 'Not running: add the cron job'));
         $problems = Vault::problems();
-        $add('Backups', ! $problems, $problems ? $problems[0]['title'] : 'Up to date');
+        $none = BackupPlan::where('active', true)->with('lastGood')->get()->filter(fn ($p) => ! $p->lastGood);
+        $add('Backups', $problems ? false : ($none->isEmpty() ? true : null), $problems ? $problems[0]['title'] : ($none->isEmpty() ? 'Up to date' : 'No backup yet: '.$none->pluck('name')->implode(', ')));
         $add('Server', true, 'PHP '.PHP_MAJOR_VERSION.'.'.PHP_MINOR_VERSION);
 
         return $checks;

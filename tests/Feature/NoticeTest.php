@@ -356,6 +356,8 @@ it('separates looking at the system from changing it', function () {
     $this->get('/admin/automation/rules')->assertForbidden();
     $this->post('/admin/automation/jobs/clean-up')->assertForbidden();
     $this->actingAs($this->boss)->get('/admin/automation/health')->assertOk()->assertSee('Run now');
+    DB::table('backup_plans')->update(['created_at' => now()]);
+    $this->get('/admin/automation/health')->assertSee('No backup yet: Database')->assertDontSee('Up to date');
     $this->post('/admin/automation/jobs/clean-up')->assertSessionHas('success');
     $this->post('/admin/automation/jobs/rm-rf')->assertNotFound();
 });
