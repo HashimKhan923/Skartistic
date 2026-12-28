@@ -78,10 +78,10 @@ class Notices
             $add('approval.decided', "decided-$a->id", $a->status === 'approved' ? 'info' : 'bad', $a->label, Approval::STATUSES[$a->status], $a->decided_at, route('admin.approvals.show', $a, false));
         }
         if ($user->allowed('messages.view')) {
-            foreach (Contact::where('is_read', false)->latest()->take(50)->get() as $c) {
+            foreach (Contact::genuine()->where('is_read', false)->latest()->take(50)->get() as $c) {
                 $add('message.new', "contact-$c->id", 'info', 'New message from '.$c->name, Str::limit($c->subject ?: $c->message, 70), $c->created_at, route('admin.contacts.show', $c, false));
             }
-            foreach (AuditLead::where('is_read', false)->latest()->take(50)->get() as $l) {
+            foreach (AuditLead::genuine()->where('is_read', false)->latest()->take(50)->get() as $l) {
                 $add('lead.new', "lead-$l->id", 'info', 'Audit request from '.$l->name, $l->website_url, $l->created_at, route('admin.audit-leads.show', $l, false));
             }
         }

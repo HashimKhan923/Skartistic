@@ -3,7 +3,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 
 class AuditLead extends Model {
-    use Concerns\LogsActivity;
+    use Concerns\LogsActivity, Concerns\Screened;
 
     protected $fillable = [
         'name','email','phone','website_url','business_type',

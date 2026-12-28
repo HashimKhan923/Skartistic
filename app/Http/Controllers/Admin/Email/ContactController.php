@@ -306,8 +306,8 @@ class ContactController extends Controller
         abort_unless($user->allowed($from === 'clients' ? 'clients.sensitive' : 'messages.view'), 403);
         [$rows, $category, $source] = match ($from) {
             'clients' => [Client::visibleTo($user)->whereNotNull('email')->get(['id', 'name', 'company', 'email', 'phone']), 'client', 'Client list'],
-            'messages' => [Contact::whereNotNull('email')->latest('id')->get(['name', 'email', 'phone']), 'potential', 'Website message'],
-            'leads' => [AuditLead::whereNotNull('email')->latest('id')->get(), 'lead', 'Audit request'],
+            'messages' => [Contact::genuine()->whereNotNull('email')->latest('id')->get(['name', 'email', 'phone']), 'potential', 'Website message'],
+            'leads' => [AuditLead::genuine()->whereNotNull('email')->latest('id')->get(), 'lead', 'Audit request'],
         };
         $out = EmailBlock::where('reason', 'unsubscribed')->pluck('email')->flip();
         $people = $rows->filter(fn ($r) => filter_var($r->email, FILTER_VALIDATE_EMAIL))->unique(fn ($r) => mb_strtolower($r->email))->map(fn ($r) => ['name' => Str::limit($r->name, 185, '') ?: null, 'email' => $e = mb_strtolower($r->email), 'company' => $r->company ?? null, 'phone' => Str::limit((string) $r->phone, 55, '') ?: null, 'category' => $category, 'source' => $source,

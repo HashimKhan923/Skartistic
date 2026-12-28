@@ -2,6 +2,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Support\Inbox;
 use App\Models\Announcement;
 use App\Models\Setting;
 use App\Models\Technology;
@@ -24,10 +25,7 @@ use App\Models\Contact;
 use App\Models\Portfolio;
 use App\Models\ClientLogo;
 use App\Models\AuditLead;
-use App\Mail\NewContactMail;
-use App\Mail\NewAuditMail;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 
 class FrontendController extends Controller
@@ -243,9 +241,6 @@ public function portfolio(Request $request)
 
     public function submitContact(Request $request)
     {
-        if ($request->filled('company_site')) { // honeypot: bots only
-            return back()->with('success', 'Message sent! We\'ll get back to you within 24 hours.');
-        }
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|max:255',
@@ -255,14 +250,8 @@ public function portfolio(Request $request)
             'budget' => 'nullable|string|max:100',
             'message' => 'required|string|max:5000',
         ]);
-        $contact = Contact::create($validated);
-        \App\Support\ClientMail::enquiry($contact, 'New website message', [['Name', $contact->name], ['Email', $contact->email], ['Phone', $contact->phone], ['Subject', $contact->subject], ['Service', $contact->service], ['Budget', $contact->budget], ['Message', $contact->message]]);
-        try {
-            $adminEmail = Setting::get('site_email');
-            if ($adminEmail) Mail::to($adminEmail)->send(new NewContactMail($contact));
-        } catch (\Exception $e) {
-            \Log::error('Contact mail failed: ' . $e->getMessage());
-        }
+        Inbox::take(new Contact($validated), $request);
+
         return back()->with('success', 'Message sent! We\'ll get back to you within 24 hours.');
     }
 
@@ -274,9 +263,6 @@ public function portfolio(Request $request)
 
     public function submitAudit(Request $request)
     {
-        if ($request->filled('company_site')) { // honeypot: bots only
-            return back()->with('success', 'Audit request submitted! We\'ll analyze your website and get back to you within 48 hours.');
-        }
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|max:255',
@@ -288,14 +274,8 @@ public function portfolio(Request $request)
             'services_needed' => 'nullable|array',
             'services_needed.*' => 'string|max:255',
         ]);
-        $lead = AuditLead::create($validated);
-        \App\Support\ClientMail::enquiry($lead, 'New audit request', [['Name', $lead->name], ['Email', $lead->email], ['Phone', $lead->phone], ['Website', $lead->website_url]]);
-        try {
-            $adminEmail = Setting::get('site_email');
-            if ($adminEmail) Mail::to($adminEmail)->send(new NewAuditMail($lead));
-        } catch (\Exception $e) {
-            \Log::error('Audit mail failed: ' . $e->getMessage());
-        }
+        Inbox::take(new AuditLead($validated), $request);
+
         return back()->with('success', 'Audit request submitted! We\'ll analyze your website and get back to you within 48 hours.');
     }
 

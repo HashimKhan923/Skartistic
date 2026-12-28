@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
-use App\Services\InstagramFeed;
 use App\Support\Favicon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -97,8 +96,4 @@ class SettingsController extends Controller
         return back()->with('success', 'Settings saved successfully!');
     }
 
-    public function checkInstagram(InstagramFeed $feed)
-    {
-        return response()->json($feed->diagnose(Setting::pluck('value', 'key')->toArray()));
-    }
 }

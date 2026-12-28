@@ -11,7 +11,7 @@ class Backup extends Model
 
     protected $attributes = ['status' => 'running'];
 
-    protected $casts = ['started_at' => 'datetime', 'finished_at' => 'datetime', 'verified_at' => 'datetime', 'tested_at' => 'datetime', 'downloaded_at' => 'datetime', 'removed_at' => 'datetime', 'verified' => 'boolean', 'test_ok' => 'boolean'];
+    protected $casts = ['started_at' => 'datetime', 'finished_at' => 'datetime', 'verified_at' => 'datetime', 'tested_at' => 'datetime', 'downloaded_at' => 'datetime', 'removed_at' => 'datetime', 'offsite_at' => 'datetime', 'verified' => 'boolean', 'test_ok' => 'boolean'];
 
     public function plan()
     {

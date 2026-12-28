@@ -1,0 +1,19 @@
+@extends('admin.notices.layout')
+@section('title', $title)
+@section('content')
+@php $me = auth()->user(); $del = $me->allowed('messages.delete'); $tabs = ['inbox' => 'Inbox', 'unread' => 'Unread', 'spam' => 'Spam']; $empty = ['inbox' => "No $many yet", 'unread' => 'Nothing unread', 'spam' => 'No spam'][$show]; @endphp
+<div class="page-actions"><p>{{ $show === 'spam' ? 'The filter puts advertising and robot messages here. Nothing is deleted by itself, and nobody is alerted. Look through it now and then.' : ucfirst($many).' that visitors sent through the website.' }}</p>
+    <div class="row">@if($show === 'spam')@if($counts['spam'] && $del)<form method="POST" action="{{ route($route.'.move') }}" data-allowed="1" data-confirm="Delete all {{ number_format($counts['spam']) }} {{ $many }} in Spam? This cannot be undone.">@csrf @method('PUT')<button class="btn btn-ghost" name="do" value="empty"><x-icon name="trash" :size="16"/> Empty Spam</button></form>@endif
+        @elseif($unsorted)<form method="POST" action="{{ route($route.'.sift') }}" data-allowed="1" data-confirm="Let the filter check the {{ number_format($unsorted) }} {{ $many }} in the inbox? Spam moves to the Spam folder. Nothing is deleted.">@csrf<button class="btn btn-ghost"><x-icon name="shield" :size="16"/> Look for spam</button></form>@endif</div></div>
+<div class="fin-bar" style="margin-bottom:18px"><nav class="fin-tabs" aria-label="Folder">@foreach($tabs as $k => $l)<a class="chip-link {{ $show === $k ? 'on' : '' }}" @if($show === $k) aria-current="page" @endif href="{{ route($route.'.index', $k === 'inbox' ? [] : ['show' => $k]) }}">{{ $l }}@if(! empty($counts[$k])) ({{ number_format($counts[$k]) }})@endif</a>@endforeach</nav>
+    <form method="GET" class="row filters in-find">@if($show !== 'inbox')<input type="hidden" name="show" value="{{ $show }}">@endif<input class="form-control" type="search" name="q" value="{{ $q }}" placeholder="Search" aria-label="Search {{ $many }}"><button class="btn btn-ghost btn-sm">Search</button></form></div>
+<form method="POST" action="{{ route($route.'.move') }}" id="in-bulk" class="em-bulk" data-allowed="1" hidden>@csrf @method('PUT')<b data-n aria-live="polite"></b>
+    @if($show === 'spam')<button class="btn btn-primary btn-sm" name="do" value="ok">Not spam</button>@else<button class="btn btn-ghost btn-sm" name="do" value="read">Mark as read</button><button class="btn btn-ghost btn-sm" name="do" value="unread">Mark as unread</button><button class="btn btn-ghost btn-sm" name="do" value="spam">Spam</button>@endif
+    @if($del)<button class="btn btn-danger btn-sm" name="do" value="delete" data-sure="Delete the selected {{ $many }}? This cannot be undone.">Delete</button>@endif</form>
+<div class="card">@if($items->isNotEmpty())<label class="em-all form-check"><input type="checkbox" id="in-all"> <span>Select this page</span></label>@endif
+    @forelse($items as $m)<div class="list-row nt {{ $m->is_read || $show === 'spam' ? '' : 'new' }}"><input type="checkbox" class="em-tick" form="in-bulk" name="ids[]" value="{{ $m->id }}" aria-label="Select {{ $m->name }}">
+        <a class="grow" href="{{ route($route.'.show', $m) }}"><b>{{ $m->name }}</b><small>{{ Str::limit(preg_replace('/\s+/', ' ', trim((string) ($m->message ?? collect([$m->website_url, $m->goals])->filter()->implode(' · ')))), 150) }}</small>
+        <small>{{ collect([$m->email, $m->source ? 'via '.$m->source : null, $m->service, $m->budget ?? $m->budget_range, $m->created_at->format($m->created_at->isCurrentYear() ? 'j M, H:i' : 'j M Y')])->filter()->implode(' · ') }}</small>@if($show === 'spam' && $m->spam_why)<small class="in-why">{{ $m->spam_why }}</small>@endif</a></div>
+    @empty<div class="empty"><x-icon name="mail" :size="36"/><b>{{ $q !== '' ? 'Nothing found' : $empty }}</b></div>@endforelse</div>
+<div class="pagination-wrap">{{ $items->links() }}</div>
+@endsection

@@ -457,7 +457,7 @@ it('reminds of a renewal once per step, and stops when it was renewed', function
 it('tells the office about a website message and answers go to the writer', function () {
     Setting::set('site_email', 'office@studio.test');
     flow('enquiry');
-    $this->post('/contact', ['name' => 'Visitor', 'email' => 'v@x.test', 'phone' => '0300', 'subject' => 'Website', 'message' => 'I need <b>a shop</b> for my business, please.'])->assertSessionHasNoErrors();
+    $this->post('/contact', byHand() + ['name' => 'Visitor', 'email' => 'v@x.test', 'phone' => '0300', 'subject' => 'Website', 'message' => 'I need <b>a shop</b> for my business, please.'])->assertSessionHasNoErrors();
     Mailroom::work();
     expect($this->post->to())->toBe(['office@studio.test'])->and($this->post->got[0]->getReplyTo()[0]->getAddress())->toBe('v@x.test')->and($this->post->got[0]->getHtmlBody())->toContain('&lt;b&gt;a shop');
 });

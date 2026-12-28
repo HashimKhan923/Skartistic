@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Models\BackupPlan;
 use App\Models\EmailAccount;
 use App\Models\EmailMessage;
+use App\Models\Integration;
 use App\Models\NoticeSend;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
@@ -50,6 +51,9 @@ class Health
         $problems = Vault::problems();
         $none = BackupPlan::where('active', true)->with('lastGood')->get()->filter(fn ($p) => ! $p->lastGood);
         $add('Backups', $problems ? false : ($none->isEmpty() ? true : null), $problems ? $problems[0]['title'] : ($none->isEmpty() ? 'Up to date' : 'No backup yet: '.$none->pluck('name')->implode(', ')));
+        foreach (Integrations::checks() as $c) {
+            $add(...$c);
+        }
         $add('Server', true, 'PHP '.PHP_MAJOR_VERSION.'.'.PHP_MINOR_VERSION);
 
         return $checks;
@@ -116,6 +120,10 @@ class Health
         if (! Jobs::alive()) {
             $seen = Jobs::seen();
             $add('system.jobs', 'jobs-'.($seen ? 'stopped-'.date('Ymd', $seen) : 'missing'), 'bad', 'Background jobs are not running', $seen ? 'They stopped. Check the cron job in the hosting panel.' : 'Add the cron job in the hosting panel. Until then backups, reminders and emails wait.', now()->startOfDay());
+        }
+        foreach (Integration::where('active', true)->get()->filter->failing as $i) {
+            $add('integration.failed', 'integration-'.$i->key.'-'.($i->last_ok_at?->timestamp ?? 0), 'bad', (Integrations::all()[$i->key]['name'] ?? $i->key).' is not working', $i->last_error, $i->last_error_at);
+            $found[array_key_last($found)]['url'] = route('admin.integrations.show', $i->key, false);
         }
         foreach (Jobs::states() as $j) {
             if ($j['error']) {

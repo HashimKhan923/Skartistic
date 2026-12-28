@@ -17,6 +17,7 @@ class Jobs
             'email-queue'    => ['Sends waiting emails, campaigns and reminders to clients', 1, fn () => Mailroom::tick(), 5],
             'notifications'  => ['Finds what needs attention and tells the team', 5, fn () => Notices::tick(), 10],
             'backups'        => ['Makes and checks the planned backups', 10, fn () => Vault::runDue(), 120],
+            'cloud-copies'   => ['Copies the newest backups to the connected cloud storage', 30, fn () => Offsite::run(), 120],
             'website-check'  => ['Checks that the website answers', 10, fn () => Health::probe(), 10],
             'business-daily' => ['Creates maintenance invoices, repeating expenses and depreciation', 15, fn () => Finance::catchUp(true), 30],
             'clean-up'       => ['Removes old activity and finished notifications', 1440, function () {

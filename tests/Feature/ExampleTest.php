@@ -157,7 +157,7 @@ it('does not wipe the og image when SEO settings are saved', function () {
 it('stores a contact message and emails the site owner', function () {
     seedSite();
     Mail::fake();
-    $this->post('/contact', ['name' => 'Jo', 'email' => 'jo@example.com', 'message' => 'Hi', 'service' => 'Web Development', 'budget' => '$10k+'])
+    $this->post('/contact', byHand() + ['name' => 'Jo', 'email' => 'jo@example.com', 'message' => 'Hi', 'service' => 'Web Development', 'budget' => '$10k+'])
         ->assertRedirect()->assertSessionHas('success');
     expect(Contact::where('email', 'jo@example.com')->where('budget', '$10k+')->exists())->toBeTrue();
     Mail::assertSent(NewContactMail::class);
@@ -166,7 +166,7 @@ it('stores a contact message and emails the site owner', function () {
 it('stores an audit request and emails the site owner', function () {
     seedSite();
     Mail::fake();
-    $this->post('/free-audit', ['name' => 'Jo', 'email' => 'jo@example.com', 'website_url' => 'https://a.test', 'services_needed' => ['Web Development']])
+    $this->post('/free-audit', byHand() + ['name' => 'Jo', 'email' => 'jo@example.com', 'website_url' => 'https://a.test', 'services_needed' => ['Web Development']])
         ->assertRedirect()->assertSessionHas('success');
     expect(AuditLead::first()->services_needed)->toBe(['Web Development']);
     Mail::assertSent(NewAuditMail::class);
@@ -179,11 +179,11 @@ it('renders both notification emails', function () {
     expect((new NewAuditMail($lead))->render())->toContain('Jo');
 });
 
-it('validates the forms and silently drops honeypot hits', function () {
+it('validates the forms and puts honeypot hits aside', function () {
     $this->post('/contact', [])->assertSessionHasErrors(['name', 'email', 'message']);
     $this->post('/free-audit', [])->assertSessionHasErrors(['name', 'email']);
     $this->post('/contact', ['company_site' => 'spam', 'name' => 'Bot', 'email' => 'b@b.co', 'message' => 'x'])->assertRedirect();
-    expect(Contact::count())->toBe(0);
+    expect(Contact::genuine()->count())->toBe(0)->and(Contact::spam()->count())->toBe(1);
 });
 
 it('throttles contact and login abuse', function () {

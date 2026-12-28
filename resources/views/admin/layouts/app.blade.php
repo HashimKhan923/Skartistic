@@ -18,8 +18,8 @@
 @php
     $adminUser = auth()->user();
     $inbox = $adminUser->allowed('messages.view');
-    $unread = $inbox ? \App\Models\Contact::where('is_read', false)->count() : 0;
-    $newLeads = $inbox ? \App\Models\AuditLead::where('is_read', false)->count() : 0;
+    $unread = $inbox ? \App\Models\Contact::genuine()->where('is_read', false)->count() : 0;
+    $newLeads = $inbox ? \App\Models\AuditLead::genuine()->where('is_read', false)->count() : 0;
     $waiting = $adminUser->allowed('approvals.approve') ? \App\Models\Approval::where('status', 'pending')->count() : 0;
     $docs = fn ($type) => ['route' => 'admin.documents.index', 'params' => $type, 'is' => 'admin.documents.*', 'when' => request()->route('type') === $type];
     $work = fn ($module) => ['route' => 'admin.work.index', 'params' => $module, 'is' => 'admin.work.*', 'when' => request()->route('module') === $module];
@@ -109,6 +109,7 @@
         ],
         'Team & Security' => [
             ['Notification Rules', 'sliders', 'route' => 'admin.automation.rules.index', 'is' => 'admin.automation.rules.*'],
+            ['Integrations', 'link', 'route' => 'admin.integrations.index', 'is' => 'admin.integrations.*'],
             ['System Health', 'server', 'route' => 'admin.automation.health', 'is' => 'admin.automation.health'],
             ['Team Access', 'users', 'route' => 'admin.access.users.index', 'is' => 'admin.access.*'],
             ['Approvals', 'shield', 'route' => 'admin.approvals.index', 'is' => 'admin.approvals.*', 'badge' => $waiting],

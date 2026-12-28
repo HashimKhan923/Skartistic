@@ -58,8 +58,8 @@ class AnalyticsController extends Controller
         ];
 
         // Leads
-        $totalLeads  = Contact::count() + AuditLead::count();
-        $recentLeads = AuditLead::latest()->take(5)->get();
+        $totalLeads  = Contact::genuine()->count() + AuditLead::genuine()->count();
+        $recentLeads = AuditLead::genuine()->latest()->take(5)->get();
 
         return view('admin.analytics.index', compact(
             'days', 'totalViews', 'avgPerDay',

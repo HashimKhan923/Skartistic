@@ -10,7 +10,7 @@ class Audit
 {
     private const IGNORE = [\App\Models\AuditLog::class, \App\Models\Activity::class, \App\Models\PageView::class, \App\Models\ApprovalComment::class, \App\Models\JournalLine::class, \App\Models\PaymentAllocation::class, \App\Models\ContractPeriod::class, \App\Models\EngagementUpdate::class, \App\Models\Presence::class, \App\Models\BugUpdate::class, \App\Models\KnowledgeVersion::class, \App\Models\EmailMessage::class, \App\Models\EmailClick::class, \App\Models\Notice::class, \App\Models\NoticeSend::class, \App\Models\PushDevice::class];
 
-    private const HIDE = '~password|token|secret|api_key|private_key~i';
+    private const HIDE = '~password|token|secret|api_key|private_key|^config$~i';
 
     /** True while the daily job runs, so its changes are not put on whoever happened to open a page. */
     public static bool $system = false;

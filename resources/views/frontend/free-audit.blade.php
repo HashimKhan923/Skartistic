@@ -27,7 +27,7 @@
           <p style="font-size:13.5px;color:var(--dim);margin-bottom:32px;font-weight:400">Fill in your details — we'll respond within 48 hours.</p>
           <form action="{{ route('audit.submit') }}" method="POST" class="m-form" data-busy="Submitting…">
             @csrf
-            <div class="hp-field" aria-hidden="true"><label>Leave this empty<input type="text" name="company_site" tabindex="-1" autocomplete="off"></label></div>
+            <x-form-guard/>
             <div class="form-2">
               <div class="field-wrap"><label for="a-name">Your Name</label><input id="a-name" type="text" name="name" required autocomplete="name" class="field-input" placeholder="John Doe" value="{{ old('name') }}">@error('name')<span class="field-error">{{ $message }}</span>@enderror</div>
               <div class="field-wrap"><label for="a-email">Your Email</label><input id="a-email" type="email" name="email" required autocomplete="email" class="field-input" placeholder="you@email.com" value="{{ old('email') }}">@error('email')<span class="field-error">{{ $message }}</span>@enderror</div>

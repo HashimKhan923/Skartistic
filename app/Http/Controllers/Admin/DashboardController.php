@@ -121,7 +121,7 @@ class DashboardController extends Controller
             'unpaid'          => (int) $invoices->only(Document::OPEN)->sum(),
             'quotations'      => $this->docs('quotation')->count(),
             'open_quotations' => $this->docs('quotation')->whereIn('status', ['draft', 'sent'])->count(),
-            'unread'          => $user->allowed('messages.view') ? Contact::where('is_read', false)->count() : 0,
+            'unread'          => $user->allowed('messages.view') ? Contact::genuine()->where('is_read', false)->count() : 0,
         ];
     }
 
@@ -158,7 +158,7 @@ class DashboardController extends Controller
             $row = PageView::whereBetween('created_at', [$a, $b])->selectRaw('count(*) as views, count(distinct ip) as visitors')->first();
 
             return ['views' => (int) $row->views, 'visitors' => (int) $row->visitors,
-                'enquiries' => Contact::whereBetween('created_at', [$a, $b])->count() + AuditLead::whereBetween('created_at', [$a, $b])->count()];
+                'enquiries' => Contact::genuine()->whereBetween('created_at', [$a, $b])->count() + AuditLead::genuine()->whereBetween('created_at', [$a, $b])->count()];
         };
 
         // Long periods are grouped by month so the line stays readable
@@ -295,7 +295,7 @@ class DashboardController extends Controller
         $add('Outsourced work', 'handshake', Engagement::visibleTo($user), ['title'], fn ($r) => ['label' => $r->title, 'url' => $r->activityUrl()]);
         $add('Payment', 'dollar', $see('income', Payment::class)?->with('client:id,name')->where('kind', '!=', 'out'), ['reference', 'notes'], fn ($r) => ['label' => trim($r->number.' '.$r->client?->name), 'url' => route('admin.finance.income.show', $r, false)]);
         $add('Legal and tax', 'lock', $see('compliance', ComplianceItem::class), ['title', 'reference', 'authority'], fn ($r) => ['label' => $r->title, 'url' => $r->activityUrl()]);
-        $add('Message', 'mail', $see('messages', Contact::class), ['name', 'email', 'subject'], fn ($r) => ['label' => trim($r->name.' '.$r->subject), 'url' => route('admin.contacts.show', $r, false)]);
+        $add('Message', 'mail', $see('messages', Contact::class)?->where('is_spam', false), ['name', 'email', 'subject'], fn ($r) => ['label' => trim($r->name.' '.$r->subject), 'url' => route('admin.contacts.show', $r, false)]);
         $add('Service', 'layers', $see('pages', Service::class), ['title'], fn ($r) => ['label' => $r->title, 'url' => route('admin.services.edit', $r, false)]);
         $add('Blog post', 'pen', $see('blog', BlogPost::class), ['title'], fn ($r) => ['label' => $r->title, 'url' => route('admin.blog.edit', $r, false)]);
         $add('Portfolio', 'palette', $see('portfolio', Portfolio::class), ['title'], fn ($r) => ['label' => $r->title, 'url' => route('admin.portfolio.edit', $r, false)]);

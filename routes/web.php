@@ -60,6 +60,7 @@ Route::get('/blog/{slug}', [FrontendController::class, 'blogPost'])->name('blog.
 Route::get('/careers', [FrontendController::class, 'careers'])->name('careers');
 Route::get('/contact', [FrontendController::class, 'contact'])->name('contact');
 Route::post('/contact', [FrontendController::class, 'submitContact'])->middleware('throttle:10,1')->name('contact.submit');
+Route::post('/hooks/leads/{token}', \App\Http\Controllers\LeadHookController::class)->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class, \App\Http\Middleware\TrackPageView::class])->middleware('throttle:60,1,leads')->where('token', '[A-Za-z0-9]{48}')->name('hooks.leads');
 Route::get('/free-audit', [FrontendController::class, 'freeAudit'])->name('free-audit');
 Route::post('/free-audit', [FrontendController::class, 'submitAudit'])->middleware('throttle:10,1')->name('audit.submit');
 
@@ -493,8 +494,17 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::delete('/{id}', 'destroy')->name('destroy');
         });
 
+        // Outside services
+        Route::prefix('integrations')->name('integrations.')->controller(\App\Http\Controllers\Admin\IntegrationController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/offsite/copy', 'copy')->middleware('throttle:10,1,integration')->name('copy');
+            Route::get('/{service}', 'show')->name('show');
+            Route::put('/{service}', 'update')->middleware('throttle:10,1,integration')->name('update');
+            Route::post('/{service}/check', 'check')->middleware('throttle:10,1,integration')->name('check');
+            Route::delete('/{service}', 'destroy')->name('destroy');
+        });
+
         // Settings
-        Route::post('/settings/instagram-check', [SettingsController::class, 'checkInstagram'])->name('settings.instagram');
         Route::get('/settings',  [SettingsController::class, 'index'])->name('settings');
         Route::post('/settings', [SettingsController::class, 'update'])->name('settings.update');
 
@@ -512,6 +522,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/media/{media}/alt',        [MediaController::class, 'updateAlt'])->name('media.alt');
 
         // Audit Leads
+        Route::put('/audit-leads/move', [AuditLeadController::class, 'move'])->name('audit-leads.move');
+        Route::post('/audit-leads/sift', [AuditLeadController::class, 'sift'])->middleware('throttle:6,1,sift')->name('audit-leads.sift');
         Route::get('/audit-leads',               [AuditLeadController::class, 'index'])->name('audit-leads.index');
         Route::get('/audit-leads/{lead}',        [AuditLeadController::class, 'show'])->name('audit-leads.show');
         Route::delete('/audit-leads/{lead}',     [AuditLeadController::class, 'destroy'])->name('audit-leads.destroy');
@@ -552,6 +564,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::resource('careers',      CareerController::class)->except(['show']);
 
         // Contact Submissions
+        Route::put('/contacts/move', [ContactController::class, 'move'])->name('contacts.move');
+        Route::post('/contacts/sift', [ContactController::class, 'sift'])->middleware('throttle:6,1,sift')->name('contacts.sift');
         Route::get('/contacts',              [ContactController::class, 'index'])->name('contacts.index');
         Route::get('/contacts/{contact}',    [ContactController::class, 'show'])->name('contacts.show');
         Route::delete('/contacts/{contact}', [ContactController::class, 'destroy'])->name('contacts.destroy');

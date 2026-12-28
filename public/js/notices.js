@@ -5,6 +5,14 @@
   function send(url,data,method){var f=new FormData();Object.keys(data).forEach(function(k){f.append(k,data[k])});if(method)f.append('_method',method);return fetch(url,{method:'POST',keepalive:true,headers:{Accept:'application/json','X-CSRF-TOKEN':A.token()},body:f}).then(function(r){return r.json().catch(function(){return{}}).then(function(d){if(!r.ok)throw new Error(d.message||'That did not work. Please try again.');return d})})}
   $$('[data-seen]').forEach(function(a){a.addEventListener('click',function(){send(a.dataset.seen,{do:'read'},'PUT').catch(function(){})})});
 
+  /* Messages: several at once */
+  var bulk=$('#in-bulk');
+  if(bulk){
+    var ticks=$$('.em-tick'),all=$('#in-all'),count=function(){var n=ticks.filter(function(t){return t.checked}).length;bulk.hidden=!n;$('[data-n]',bulk).textContent=n+' selected';if(all){all.checked=n===ticks.length;all.indeterminate=n>0&&n<ticks.length}};
+    ticks.forEach(function(t){t.addEventListener('change',count)});if(all)all.addEventListener('change',function(){ticks.forEach(function(t){t.checked=all.checked});count()});
+    bulk.addEventListener('submit',function(e){var q=e.submitter&&e.submitter.dataset.sure;if(q&&!confirm(q)){e.preventDefault();e.stopImmediatePropagation()}});count();
+  }
+
   var box=$('#device');if(!box)return;
   var on=$('[data-on]',box),off=$('[data-off]',box),test=$('[data-test-it]',box),say=$('[data-say]',box),why=$('[data-why]',box),mine=box.dataset.mine.split(' ');
   var apple=/iPhone|iPad/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),home=matchMedia('(display-mode: standalone)').matches||navigator.standalone;

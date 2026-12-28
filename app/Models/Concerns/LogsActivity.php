@@ -21,6 +21,9 @@ trait LogsActivity
 
     private function logActivity(string $event): void
     {
+        if ($this->getAttribute('is_spam')) {
+            return;
+        }
         try {
             Activity::log($this->activitySubject(), $this->activityAction($event), $this->activityTitle(), $event === 'deleted' ? null : $this->activityUrl());
         } catch (\Throwable $e) {

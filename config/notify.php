@@ -49,6 +49,7 @@ return [
         'backup.restore'    => ['A restoration is authorised', 'system', 'database'],
         'system.website'    => ['The website is down or its certificate is ending', 'system', 'globe', 'up' => true],
         'system.jobs'       => ['Background jobs stopped or failed', 'system', 'server', 'up' => true],
+        'integration.failed' => ['A connected service stopped working', 'system', 'link', 'up' => true],
         'access.ending'     => ['Someone\'s access is ending', 'system', 'shield', 'up' => true],
         'login.suspicious'  => ['Many wrong passwords for one account', 'system', 'alert', 'up' => true],
     ],

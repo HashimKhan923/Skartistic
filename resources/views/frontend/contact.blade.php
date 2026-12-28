@@ -30,7 +30,7 @@
         <form action="{{ route('contact.submit') }}" method="POST" class="m-form" data-busy="Sending…">
           @csrf
           <input type="hidden" name="subject" value="{{ old('subject', $prefill['subject']) }}">
-          <div class="hp-field" aria-hidden="true"><label>Leave this empty<input type="text" name="company_site" tabindex="-1" autocomplete="off"></label></div>
+          <x-form-guard/>
           <div class="form-2">
             <div class="field-wrap"><label for="c-name">Your name</label><input id="c-name" type="text" name="name" required maxlength="255" autocomplete="name" class="field-input" placeholder="Full name" value="{{ old('name') }}">@error('name')<span class="field-error">{{ $message }}</span>@enderror</div>
             <div class="field-wrap"><label for="c-email">Your email</label><input id="c-email" type="email" name="email" required maxlength="255" autocomplete="email" class="field-input" placeholder="you@company.com" value="{{ old('email') }}">@error('email')<span class="field-error">{{ $message }}</span>@enderror</div>

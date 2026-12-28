@@ -2,7 +2,9 @@
 
 namespace App\Services;
 
+use App\Models\Integration;
 use App\Models\Setting;
+use App\Support\Integrations;
 use Illuminate\Http\Client\Pool;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
@@ -30,7 +32,12 @@ class InstagramFeed
 
         // Fresh for 15 minutes; after that visitors get the saved copy while a new one is fetched behind them
         $key = 'instagram_home_'.md5($token.'|'.$handle.'|'.implode(',', $links));
-        $feed = Cache::flexible($key, [900, 172800], fn () => $this->build($token, $handle, $links));
+        $feed = Cache::flexible($key, [900, 172800], function () use ($token, $handle, $links) {
+            $feed = $this->build($token, $handle, $links);
+            rescue(fn () => Integrations::note('instagram', ($feed['posts'] || $feed['profile'] || $feed['embeds']) && ! $feed['error'], $feed['error'] ? 'The token failed: '.$feed['error'] : ($feed['posts'] || $feed['profile'] || $feed['embeds'] ? 'The homepage shows your posts' : ($feed['blocked'] ? 'Instagram does not allow your profile to be shown on websites' : 'Instagram did not answer'))));
+
+            return $feed;
+        });
 
         return $base + $feed;
     }
@@ -79,7 +86,7 @@ class InstagramFeed
         $url = trim((string) ($settings['social_instagram'] ?? ''));
         $handle = preg_match('~instagram\.com/([\w.]+)~i', $url, $m) && ! in_array(strtolower($m[1]), ['p', 'reel', 'tv']) ? $m[1] : null;
 
-        return [trim((string) ($settings['instagram_access_token'] ?? '')), $url, $handle, $this->embeds((string) ($settings['instagram_posts'] ?? ''))];
+        return [trim((string) (Integration::for('instagram')->get('token') ?: ($settings['instagram_access_token'] ?? ''))), $url, $handle, $this->embeds((string) ($settings['instagram_posts'] ?? ''))];
     }
 
     private function build(string $token, ?string $handle, array $links): array
@@ -184,7 +191,8 @@ class InstagramFeed
 
         Setting::set('instagram_token_refreshed_at', (string) now()->timestamp);
         if (is_string($fresh) && $fresh !== '') {
-            Setting::set('instagram_access_token', $fresh);
+            $i = Integration::for('instagram');
+            $i->get('token') ? $i->forceFill(['config' => ['token' => $fresh]])->saveQuietly() : Setting::set('instagram_access_token', $fresh);
         }
     }
 }

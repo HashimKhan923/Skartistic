@@ -1,26 +1,27 @@
 <?php
+
 namespace App\Http\Controllers\Admin;
 
-use App\Http\Controllers\Controller;
 use App\Models\AuditLead;
 
-class AuditLeadController extends Controller
+class AuditLeadController extends InboxController
 {
-    public function index()
+    protected function about(): array
     {
-        $leads = AuditLead::latest()->paginate(25);
-        return view('admin.audit-leads.index', compact('leads'));
+        return [AuditLead::class, 'admin.audit-leads', 'Free Audit Requests', 'request', 'requests'];
     }
 
     public function show(AuditLead $lead)
     {
         $lead->update(['is_read' => true]);
+
         return view('admin.audit-leads.show', compact('lead'));
     }
 
     public function destroy(AuditLead $lead)
     {
         $lead->delete();
-        return back()->with('success', 'Lead deleted!');
+
+        return redirect()->route('admin.audit-leads.index', $lead->is_spam ? ['show' => 'spam'] : [])->with('success', 'Request deleted.');
     }
 }

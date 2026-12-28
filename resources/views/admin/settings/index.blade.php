@@ -381,18 +381,7 @@
 <div class="card full">
   <div class="card-head"><div class="card-title">Instagram on Homepage</div></div>
   <div class="card-body">
-    <div class="form-group">
-      <label class="form-label">Access Token <span class="kb">instagram_access_token</span></label>
-      <input class="form-control" type="password" name="instagram_access_token" autocomplete="off"
-        value="{{ $settings['instagram_access_token'] ?? '' }}">
-      <small class="form-text">Shows your 6 latest posts in the site's own design. Create it in your Meta developer account using Instagram API with Instagram Login. It renews itself.</small>
-    </div>
-    <div class="tip">Without a token, the site shows your profile's latest posts through Instagram's own embed. That needs a public account that allows embedding.</div>
-    <div class="form-group">
-      <button type="button" class="btn btn-ghost" id="ig-check" data-url="{{ route('admin.settings.instagram') }}"><x-icon name="refresh" :size="16"/> Check connection</button>
-      <p id="ig-result" class="form-text" role="status" style="margin-top:10px;font-size:13.5px;line-height:1.6"></p>
-      <small class="form-text">Checks the saved link and token, so save your changes first.</small>
-    </div>
+    <div class="tip">The website shows your profile's latest posts through Instagram's own embed. That needs a public account that allows embedding. To check the connection or use an access token, open <a href="{{ route('admin.integrations.show', 'instagram') }}" style="color:var(--p);font-weight:600">Integrations</a>.</div>
     <div class="form-group">
       <label class="form-label">Or Paste Post Links <span class="kb">instagram_posts</span></label>
       <textarea class="form-control" name="instagram_posts" rows="4" placeholder="https://www.instagram.com/p/ABC123/">{{ $settings['instagram_posts'] ?? '' }}</textarea>
@@ -571,15 +560,6 @@ document.getElementById('site_favicon').addEventListener('change', function () {
   if (!this.files[0]) return;
   var url = URL.createObjectURL(this.files[0]);
   ['fav-16', 'fav-32'].forEach(function (id) { var i = document.getElementById(id); i.src = url; i.hidden = false; });
-});
-document.getElementById('ig-check').addEventListener('click', function () {
-  var b = this, out = document.getElementById('ig-result');
-  b.disabled = true; out.textContent = 'Checking…';
-  fetch(b.dataset.url, { method: 'POST', headers: { Accept: 'application/json', 'X-CSRF-TOKEN': document.querySelector('input[name=_token]').value } })
-    .then(function (r) { if (!r.ok) throw 0; return r.json(); })
-    .then(function (d) { out.textContent = d.message; out.style.color = d.ok ? 'var(--p)' : '#b45309'; })
-    .catch(function () { out.textContent = 'The check did not finish. Try again.'; })
-    .then(function () { b.disabled = false; });
 });
 
 /* ── Image file preview ── */

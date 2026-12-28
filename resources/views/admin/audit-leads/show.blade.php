@@ -1,7 +1,9 @@
 @extends('admin.layouts.app')
 @section('title', 'Audit Lead — ' . $lead->name)
 
+@section('styles')<link rel="stylesheet" href="{{ \App\Support\Asset::url('css/notices.css') }}">@endsection
 @section('content')
+@include('admin.inbox.spam', ['m' => $lead, 'route' => 'admin.audit-leads'])
 <div style="display:grid;grid-template-columns:1fr 300px;gap:22px;align-items:start;max-width:1000px">
     <div>
         <div class="card">

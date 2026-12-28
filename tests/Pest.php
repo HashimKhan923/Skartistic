@@ -73,3 +73,9 @@ function invoiceFor(?App\Models\Project $project = null, array $over = []): App\
     return App\Models\Document::create($over + ['type' => 'invoice', 'number' => 'INV-T-'.++$n, 'client_name' => 'Acme', 'status' => 'pending', 'issue_date' => today(), 'currency' => 'PKR',
         'project_id' => $project?->id, 'data' => ['items' => [['name' => 'Site', 'qty' => 1, 'price' => 98765]], 'payment' => 'BANK-SECRET']]);
 }
+
+/** What a website form sends along when a person filled it in. */
+function byHand(int $seconds = 30): array
+{
+    return ['form_time' => Illuminate\Support\Facades\Crypt::encryptString((string) (now()->timestamp - $seconds)), 'form_hand' => '1'];
+}
