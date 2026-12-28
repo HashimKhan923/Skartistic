@@ -56,7 +56,7 @@ a.doc-card:hover{transform:translateY(-4px);box-shadow:var(--a-shadow-lg)}
 .det-main:hover{background:#ece9ff}
 .doc-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:12px;scroll-margin-top:90px}
 .doc-tabs a{padding:0 17px;min-height:40px;display:flex;align-items:center;border-radius:20px;font-size:13.5px;font-weight:600;color:var(--a-muted);white-space:nowrap;transition:background .2s,color .2s}
-.doc-tabs a:hover{color:var(--p)}.doc-tabs a.on{background:#2c2464;color:#fff}html[data-theme="dark"] .doc-tabs a.on{background:#6756e8}
+.doc-tabs a:hover{color:var(--p-text)}.doc-tabs a.on{background:#2c2464;color:#fff}html[data-theme="dark"] .doc-tabs a.on{background:#6756e8}
 .doc-filters{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}
 .doc-filters label,.doc-filters>input,.doc-filters select{display:flex;align-items:center;gap:9px;min-height:46px;border-radius:14px;border:1px solid var(--a-line);background:var(--a-panel);padding:0 14px;color:var(--a-text);font:500 14px var(--font-b)}
 .doc-filters label{min-width:200px}.doc-filters label input{border:0;background:none;outline:0;flex:1;min-width:0;color:inherit;font:inherit;height:44px}
@@ -88,7 +88,7 @@ a.doc-card:hover{transform:translateY(-4px);box-shadow:var(--a-shadow-lg)}
 .ed-total b{font-size:19px;letter-spacing:-.02em}
 .ed-preview{position:sticky;top:92px;max-height:calc(100vh - 112px);overflow-y:auto;border-radius:18px;background:var(--a-soft);border:1px solid var(--a-line);padding:22px}
 .ed-pages{max-width:794px;margin:0 auto}
-.ed-hint{text-align:center;font-size:12.5px;color:var(--a-muted);margin-top:14px}.ed-hint a{color:var(--p);font-weight:600}
+.ed-hint{text-align:center;font-size:12.5px;color:var(--a-muted);margin-top:14px}.ed-hint a{color:var(--p-text);font-weight:600}
 
 /* The A4 page: fixed colours, because it prints the same in light and dark mode */
 .a4-wrap{margin:0 auto 20px;box-shadow:0 12px 40px rgba(30,20,90,.16)}

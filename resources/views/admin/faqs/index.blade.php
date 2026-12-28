@@ -14,7 +14,7 @@
     <div class="card-body" style="padding:0">
         @if($faqs->isEmpty())
         <div style="text-align:center;padding:60px 20px;color:var(--a-dim)">
-            <div style="color:var(--p);margin-bottom:12px"><x-icon name="help" :size="34" :stroke="1.5"/></div>
+            <div style="color:var(--p-text);margin-bottom:12px"><x-icon name="help" :size="34" :stroke="1.5"/></div>
             <p style="font-weight:600;margin:0">No FAQs yet</p>
             <p style="font-size:13px;margin:6px 0 20px">Add your first FAQ to get started</p>
             <a href="{{ route('admin.faqs.create') }}" class="btn btn-primary">+ Add FAQ</a>
@@ -40,7 +40,7 @@
                     </td>
                     <td style="padding:14px 20px">
                         @if($faq->is_published)
-                        <span style="display:inline-flex;align-items:center;gap:5px;padding:3px 10px;background:var(--a-tint);color:var(--p);border-radius:20px;font-size:12px;font-weight:700">
+                        <span style="display:inline-flex;align-items:center;gap:5px;padding:3px 10px;background:var(--a-tint);color:var(--p-text);border-radius:20px;font-size:12px;font-weight:700">
                             <span style="width:6px;height:6px;border-radius:50%;background:var(--p)"></span> Published
                         </span>
                         @else

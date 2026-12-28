@@ -51,7 +51,7 @@
       $('[data-sum]',r).textContent=show(s);var g=$('[data-gap]',r);g.textContent=filled?(gap?show(gap):'None'):'Enter the statement balance';g.className=filled&&gap?'bad':'';
       $('[data-save]',r).disabled=!filled||gap!==0;
     };
-    $('[data-all]',r).addEventListener('click',function(){var b=$$('input[type=checkbox]',r),on=b.some(function(i){return!i.checked});b.forEach(function(i){i.checked=on});calc()});
+    var every=$('[data-all]',r);if(every)every.addEventListener('click',function(){var b=$$('input[type=checkbox]',r),on=b.some(function(i){return!i.checked});b.forEach(function(i){i.checked=on});calc()});
     r.addEventListener('input',calc);calc();
   }
 

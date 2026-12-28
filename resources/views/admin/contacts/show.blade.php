@@ -17,7 +17,7 @@
                     @if($row['value'])
                     <div style="display:flex;align-items:baseline;gap:16px;padding:10px 0;border-bottom:1px solid var(--a-soft)">
                         <span style="width:120px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--a-dim);flex-shrink:0">{{ $row['label'] }}</span>
-                        @if(isset($row['link']))<a href="{{ $row['link'] }}" style="color:var(--p);font-weight:600">{{ $row['value'] }}</a>@elseif(isset($row['bold']))<span style="font-weight:700;color:var(--a-text);font-size:16px">{{ $row['value'] }}</span>@else<span style="color:var(--a-text)">{{ $row['value'] }}</span>@endif
+                        @if(isset($row['link']))<a href="{{ $row['link'] }}" style="color:var(--p-text);font-weight:600">{{ $row['value'] }}</a>@elseif(isset($row['bold']))<span style="font-weight:700;color:var(--a-text);font-size:16px">{{ $row['value'] }}</span>@else<span style="color:var(--a-text)">{{ $row['value'] }}</span>@endif
                     </div>
                     @endif
                     @endforeach

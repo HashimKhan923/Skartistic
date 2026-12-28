@@ -8,7 +8,7 @@
     <div class="card-head"><div class="card-title">{{ $group }}</div></div>
     @foreach($headings as $key => $h)
     <details class="list-edit h-item" data-find="{{ strtolower($group.' '.$h['label'].' '.implode('', array_column($h['current']['parts'], 0))) }}" @if(session('open') === $key) open @endif>
-        <summary class="list-row"><span class="grow"><small>{{ $h['label'] }}</small><b class="h-mini">@foreach($h['current']['parts'] as [$text, $color])<span style="{{ $color === 'accent' ? 'color:var(--h-accent)' : ($color ? 'color:'.$color : '') }}">{{ $text }}</span>@endforeach</b></span>
+        <summary class="list-row"><span class="grow"><small>{{ $h['label'] }}</small><b class="h-mini {{ str_ends_with($key, '.cta') ? 'is-dark' : '' }}">@foreach($h['current']['parts'] as [$text, $color])<span style="{{ $color === 'accent' ? 'color:var(--h-accent)' : ($color ? 'color:'.$color : '') }}">{{ $text }}</span>@endforeach</b></span>
             @if($h['edited'])<span class="badge badge-purple">Edited</span>@endif<span class="btn btn-ghost btn-sm">Edit</span></summary>
         <form method="POST" action="{{ route('admin.headings.update', $key) }}" class="card-body h-form" data-repeat>
             @csrf @method('PUT')

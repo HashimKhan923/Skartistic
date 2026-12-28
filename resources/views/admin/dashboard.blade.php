@@ -38,7 +38,7 @@
 </nav>
 
 <div class="dash" id="dash" data-url="{{ route('admin.dashboard.data') }}">
-    <div class="dash-error" id="dash-error" role="alert" hidden><x-icon name="alert" :size="17"/> <span>Live figures could not be refreshed. Showing the last ones received.</span> <button type="button" class="btn btn-ghost btn-sm" id="dash-retry">Try again</button></div>
+    <div class="dash-error" id="dash-error" data-new="{{ auth()->user()->allowed('projects.create') ? 1 : 0 }}" role="alert" hidden><x-icon name="alert" :size="17"/> <span>Live figures could not be refreshed. Showing the last ones received.</span> <button type="button" class="btn btn-ghost btn-sm" id="dash-retry">Try again</button></div>
 
     <section class="kpis" aria-label="Business overview">
         @foreach([

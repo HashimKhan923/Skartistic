@@ -11,7 +11,7 @@
 /* Key badge */
 .kb {
   display:inline-block; font-size:9.5px; font-family:monospace;
-  background:rgba(var(--p-rgb),.08); color:var(--p);
+  background:rgba(var(--p-rgb),.08); color:var(--p-text);
   border:1px solid rgba(var(--p-rgb),.18); padding:1px 6px;
   border-radius:4px; margin-left:5px; letter-spacing:.2px; vertical-align:middle;
 }
@@ -21,9 +21,9 @@
   border:1px solid var(--a-line); border-left:3px solid var(--p);
   border-radius:0 6px 6px 0; padding:9px 14px; margin-bottom:14px; line-height:1.6;
 }
-.tip strong { color:var(--p) }
+.tip strong { color:var(--p-text) }
 .tip.warn { border-left-color:var(--s) }
-.tip.warn strong { color:var(--s) }
+.tip.warn strong { color:var(--p-text) }
 
 /* Tag pill input */
 .tag-wrap {
@@ -34,12 +34,12 @@
 .tag-wrap:focus-within { border-color:var(--p); box-shadow:0 0 0 3px rgba(var(--p-rgb),.08) }
 .tag-pill {
   display:inline-flex; align-items:center; gap:4px;
-  background:rgba(var(--p-rgb),.1); color:var(--p);
+  background:rgba(var(--p-rgb),.1); color:var(--p-text);
   font-size:12px; font-weight:500; padding:3px 10px 3px 12px; border-radius:100px;
   white-space:nowrap;
 }
-.tag-pill button { background:none;border:none;cursor:pointer;color:var(--p);font-size:14px;line-height:1;padding:0 }
-.tag-pill button:hover { color:#ef4444 }
+.tag-pill button { background:none;border:none;cursor:pointer;color:var(--p-text);font-size:14px;line-height:1;padding:0 }
+.tag-pill button:hover { color:var(--bad) }
 .tag-inp { border:none;outline:none;font-size:13px;min-width:120px;flex:1;color:var(--a-text);background:transparent }
 
 /* Image preview */
@@ -238,7 +238,7 @@
         <input class="form-control" type="file" name="promo_video_file"
           accept="video/mp4,video/webm">
         @if(!empty($settings['promo_video_file']))
-          <small class="form-text" style="color:var(--p);display:block;margin-top:6px">
+          <small class="form-text" style="color:var(--p-text);display:block;margin-top:6px">
             <x-icon name="check" :size="16"/> {{ basename($settings['promo_video_file']) }}
           </small>
           <label class="rm-chk">
@@ -381,7 +381,7 @@
 <div class="card full">
   <div class="card-head"><div class="card-title">Instagram on Homepage</div></div>
   <div class="card-body">
-    <div class="tip">The website shows your profile's latest posts through Instagram's own embed. That needs a public account that allows embedding. To check the connection or use an access token, open <a href="{{ route('admin.integrations.show', 'instagram') }}" style="color:var(--p);font-weight:600">Integrations</a>.</div>
+    <div class="tip">The website shows your profile's latest posts through Instagram's own embed. That needs a public account that allows embedding. To check the connection or use an access token, open <a href="{{ route('admin.integrations.show', 'instagram') }}" style="color:var(--p-text);font-weight:600">Integrations</a>.</div>
     <div class="form-group">
       <label class="form-label">Or Paste Post Links <span class="kb">instagram_posts</span></label>
       <textarea class="form-control" name="instagram_posts" rows="4" placeholder="https://www.instagram.com/p/ABC123/">{{ $settings['instagram_posts'] ?? '' }}</textarea>

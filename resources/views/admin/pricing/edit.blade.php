@@ -27,7 +27,7 @@
             <div class="card-head"><div class="card-title"><x-icon name="file-text"/> Plan Details</div></div>
             <div class="card-body">
                 <div class="form-group">
-                    <label class="form-label">Plan Name <span style="color:#ef4444">*</span></label>
+                    <label class="form-label">Plan Name <span style="color:var(--bad)">*</span></label>
                     <input class="form-control" type="text" name="name"
                            value="{{ old('name', $plan->name ?? '') }}"
                            required placeholder="Starter, Pro, Enterprise">
@@ -167,13 +167,13 @@ function updatePreview(){
 
     var featHtml = feats.slice(0,5).map(f=>`
         <div style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--a-text);margin-bottom:4px">
-            <span style="color:var(--p)"><x-icon name="check" :size="14" :stroke="2.4"/></span> ${f.trim()}
+            <span style="color:var(--p-text)"><x-icon name="check" :size="14" :stroke="2.4"/></span> ${f.trim()}
         </div>`).join('');
     if(feats.length>5) featHtml += `<div style="font-size:12px;color:var(--a-dim)">+${feats.length-5} more</div>`;
 
     document.getElementById('plan-preview').innerHTML = `
         <div style="${feat?'border:2px solid var(--p);border-radius:10px;padding:16px':''}">
-            ${badge?`<span style="display:inline-block;padding:2px 8px;background:var(--a-tint);color:var(--p);border-radius:20px;font-size:11px;font-weight:700;margin-bottom:8px">${badge}</span>`:''}
+            ${badge?`<span style="display:inline-block;padding:2px 8px;background:var(--a-tint);color:var(--p-text);border-radius:20px;font-size:11px;font-weight:700;margin-bottom:8px">${badge}</span>`:''}
             <div style="font-size:16px;font-weight:800;color:var(--a-text);margin-bottom:6px">${name}</div>
             <div style="font-size:26px;font-weight:900;color:var(--a-text);margin-bottom:6px">
                 ${price?`$${price}<span style="font-size:13px;font-weight:400;color:var(--a-muted)">${suf}</span>`:'<span style="font-size:18px">Custom</span>'}

@@ -97,7 +97,7 @@
     }),'New invoices, clients, tasks and enquiries will show up here.');
     fill('projects',(data.projects||[]).map(function(p){
       return el('a',{class:'line-item',href:p.url},[el('span',{},[el('b',{text:p.name}),el('small',{text:[p.client,p.label].filter(Boolean).join(' · ')})]),p.progress===null?el('span',{class:'progress',style:'flex:0 0 auto',text:'No tasks'}):el('span',{class:'progress',style:'flex:0 0 84px'},[p.progress+'%',el('i',{style:'--w:'+p.progress+'%'})])]);
-    }),el('div',{class:'empty'},['No projects yet.',el('br'),el('a',{class:'btn btn-primary btn-sm',href:'/admin/work/projects/create',text:'Create project'})]));
+    }),el('div',{class:'empty'},['No projects yet.',$('#dash-error').dataset.new==='1'&&el('br'),$('#dash-error').dataset.new==='1'&&el('a',{class:'btn btn-primary btn-sm',href:'/admin/work/projects/create',text:'Create project'})]));
     fill('deadlines',data.deadlines.map(function(d){
       var w=when(d.date),row=el('div',{class:'line-item'});
       if(d.id)row.append(el('button',{type:'button',class:'tick','aria-label':'Mark "'+d.title+'" done',onclick:function(e){done(d,e.currentTarget)}},[A.icon('check')]));

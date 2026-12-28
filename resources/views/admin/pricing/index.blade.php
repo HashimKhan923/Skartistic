@@ -13,7 +13,7 @@
 @if($plans->isEmpty())
 <div class="card">
     <div class="card-body" style="text-align:center;padding:60px 20px;color:var(--a-dim)">
-        <div style="color:var(--p);margin-bottom:12px"><x-icon name="dollar" :size="34" :stroke="1.5"/></div>
+        <div style="color:var(--p-text);margin-bottom:12px"><x-icon name="dollar" :size="34" :stroke="1.5"/></div>
         <p style="font-weight:600;margin:0">No pricing plans yet</p>
         <p style="font-size:13px;margin:6px 0 20px">Create your first pricing plan</p>
         <a href="{{ route('admin.pricing.create') }}" class="btn btn-primary">+ Add Plan</a>
@@ -33,11 +33,11 @@
                 <div>
                     <div style="font-size:16px;font-weight:800;color:var(--a-text)">{{ $plan->name }}</div>
                     @if($plan->badge)
-                    <span style="display:inline-block;padding:2px 8px;background:var(--a-tint);color:var(--p);border-radius:20px;font-size:11px;font-weight:700;margin-top:4px">{{ $plan->badge }}</span>
+                    <span style="display:inline-block;padding:2px 8px;background:var(--a-tint);color:var(--p-text);border-radius:20px;font-size:11px;font-weight:700;margin-top:4px">{{ $plan->badge }}</span>
                     @endif
                 </div>
                 @if($plan->is_published)
-                <span style="padding:3px 10px;background:var(--a-tint);color:var(--p);border-radius:20px;font-size:11px;font-weight:700">Live</span>
+                <span style="padding:3px 10px;background:var(--a-tint);color:var(--p-text);border-radius:20px;font-size:11px;font-weight:700">Live</span>
                 @else
                 <span style="padding:3px 10px;background:var(--a-soft);color:var(--a-muted);border-radius:20px;font-size:11px;font-weight:700">Draft</span>
                 @endif
@@ -58,7 +58,7 @@
                 <div style="font-size:11px;font-weight:700;color:var(--a-dim);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">Features ({{ count($plan->features ?? []) }})</div>
                 @foreach(array_slice($plan->features ?? [], 0, 4) as $feat)
                 <div style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--a-text);margin-bottom:4px">
-                    <span style="color:var(--p);font-size:12px"><x-icon name="check" :size="14" :stroke="2.4"/></span> {{ $feat }}
+                    <span style="color:var(--p-text);font-size:12px"><x-icon name="check" :size="14" :stroke="2.4"/></span> {{ $feat }}
                 </div>
                 @endforeach
                 @if(count($plan->features ?? []) > 4)

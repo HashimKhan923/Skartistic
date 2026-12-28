@@ -42,7 +42,7 @@
 .rep-add {
     width:100%; padding:10px; margin-top:4px;
     border:1.5px dashed rgba(var(--p-rgb),.4); border-radius:8px;
-    background:none; color:var(--p); font-size:13px; font-weight:600;
+    background:none; color:var(--p-text); font-size:13px; font-weight:600;
     cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px;
     font-family:var(--font-b); transition:background .15s;
 }
@@ -61,8 +61,8 @@
 .upl-box input[type=file] { position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; height:100%; }
 .upl-prev { width:70px; height:70px; border-radius:8px; object-fit:cover; margin:0 auto 8px; display:block; border:1px solid var(--a-line); }
 .upl-hint { font-size:12px; color:var(--a-dim); }
-.upl-hint strong { color:var(--p); }
-.rm-chk   { font-size:12px; color:#ef4444; margin-top:6px; display:flex; align-items:center; gap:5px; cursor:pointer; }
+.upl-hint strong { color:var(--p-text); }
+.rm-chk   { font-size:12px; color:var(--bad); margin-top:6px; display:flex; align-items:center; gap:5px; cursor:pointer; }
 </style>
 
 {{-- Page header --}}
@@ -176,7 +176,7 @@
                     @if(!empty($about->{'photo_'.$n}))
                         <img id="pi{{$n}}" class="upl-prev" src="{{ asset($about->{'photo_'.$n}) }}" alt="">
                     @else
-                        <div id="pi{{$n}}" style="color:var(--p);margin-bottom:8px"><x-icon name="image" :size="34" :stroke="1.5"/></div>
+                        <div id="pi{{$n}}" style="color:var(--p-text);margin-bottom:8px"><x-icon name="image" :size="34" :stroke="1.5"/></div>
                     @endif
                     <div class="upl-hint"><strong>Click to upload</strong><br>JPG · PNG · WEBP</div>
                 </div>
@@ -227,7 +227,7 @@
                             <label class="form-label">Logo (optional)</label>
                             <div class="upl-box" onclick="document.getElementById('al{{$award->id}}').click()">
                                 <input type="file" id="al{{$award->id}}" name="awards[{{$i}}][logo]" accept="image/*" onchange="uplPrev(this,'ap{{$award->id}}')">
-                                @if($award->logo_path)<img id="ap{{$award->id}}" class="upl-prev" src="{{ asset($award->logo_path) }}" alt="">@else<div id="ap{{$award->id}}" style="color:var(--p);margin-bottom:4px"><x-icon name="award" :size="34" :stroke="1.5"/></div>@endif
+                                @if($award->logo_path)<img id="ap{{$award->id}}" class="upl-prev" src="{{ asset($award->logo_path) }}" alt="">@else<div id="ap{{$award->id}}" style="color:var(--p-text);margin-bottom:4px"><x-icon name="award" :size="34" :stroke="1.5"/></div>@endif
                                 <div class="upl-hint"><strong>Upload logo</strong></div>
                             </div>
                             @if($award->logo_path)<label class="rm-chk"><input type="checkbox" name="awards[{{$i}}][remove_logo]" value="1"> Remove logo</label>@endif
@@ -356,7 +356,7 @@
                             <label class="form-label">Photo</label>
                             <div class="upl-box" onclick="document.getElementById('fp{{$founder->id}}').click()">
                                 <input type="file" id="fp{{$founder->id}}" name="founders[{{$i}}][photo]" accept="image/*" onchange="uplPrev(this,'fpi{{$founder->id}}')">
-                                @if($founder->photo)<img id="fpi{{$founder->id}}" class="upl-prev" src="{{ asset($founder->photo) }}" alt="">@else<div id="fpi{{$founder->id}}" style="color:var(--p);margin-bottom:6px"><x-icon name="user" :size="34" :stroke="1.5"/></div>@endif
+                                @if($founder->photo)<img id="fpi{{$founder->id}}" class="upl-prev" src="{{ asset($founder->photo) }}" alt="">@else<div id="fpi{{$founder->id}}" style="color:var(--p-text);margin-bottom:6px"><x-icon name="user" :size="34" :stroke="1.5"/></div>@endif
                                 <div class="upl-hint"><strong>Upload photo</strong></div>
                             </div>
                             @if($founder->photo)<label class="rm-chk"><input type="checkbox" name="founders[{{$i}}][remove_photo]" value="1"> Remove</label>@endif

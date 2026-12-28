@@ -13,14 +13,20 @@ class Uploads
 
     public static function store(UploadedFile $file, string $folder, string $field = 'logo'): string
     {
+        self::plain($file, $field);
+
+        return $file->store($folder, 'public');
+    }
+
+    /** Refuses a drawing that could run something. */
+    public static function plain(UploadedFile $file, string $field): void
+    {
         // An SVG opened directly can run scripts, so only plain drawings are accepted
         if (strtolower($file->getClientOriginalExtension()) === 'svg' || str_contains((string) $file->getMimeType(), 'svg')) {
-            if (preg_match('~<script|<foreignObject|\son\w+\s*=|javascript:~i', $file->getContent())) {
+            if (preg_match('~<script|<foreignObject|<!ENTITY|[\s"\'/]on\w+\s*=|(java|vb)script\s*:|&#~i', $file->getContent())) {
                 throw ValidationException::withMessages([$field => 'This SVG contains scripts. Export it again as a plain SVG or use a PNG.']);
             }
         }
-
-        return $file->store($folder, 'public');
     }
 
     public static function delete(?string $path): void

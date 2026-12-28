@@ -22,7 +22,7 @@
 .folder-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
 .folder-tab{padding:7px 18px;border-radius:999px;font-size:13px;font-weight:600;cursor:pointer;border:1.5px solid var(--a-line);background:var(--a-panel);color:var(--a-muted);transition:all .2s}
 .folder-tab.active{background:linear-gradient(135deg,var(--p),var(--s));color:#fff;border-color:transparent}
-.copy-url-btn{font-size:10px;padding:3px 8px;border-radius:5px;background:rgba(var(--p-rgb),.1);color:var(--p);border:none;cursor:pointer;font-weight:600;transition:background .2s;display:block;width:100%;margin-top:4px;text-align:center}
+.copy-url-btn{font-size:10px;padding:3px 8px;border-radius:5px;background:rgba(var(--p-rgb),.1);color:var(--p-text);border:none;cursor:pointer;font-weight:600;transition:background .2s;display:block;width:100%;margin-top:4px;text-align:center}
 .copy-url-btn:hover{background:rgba(var(--p-rgb),.2)}
 </style>
 @endsection
@@ -75,7 +75,7 @@
         @if($files->count())
         <div class="card">
             <div class="card-head">
-                <div class="card-title"><x-icon name="image"/> Files <span style="background:var(--a-tint);color:var(--p);padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;margin-left:8px">{{ $files->total() }}</span></div>
+                <div class="card-title"><x-icon name="image"/> Files <span style="background:var(--a-tint);color:var(--p-text);padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;margin-left:8px">{{ $files->total() }}</span></div>
                 <div style="display:flex;gap:8px">
                     <input type="text" placeholder="Search files..." style="padding:8px 14px;border:1.5px solid var(--a-line);border-radius:10px;font-size:13px;outline:none;font-family:var(--font-b);width:200px" oninput="filterMedia(this.value)">
                 </div>
@@ -136,13 +136,13 @@
         <div class="card" style="margin-top:16px">
             <div class="card-head"><div class="card-title"><x-icon name="bars"/> Storage</div></div>
             <div class="card-body">
-                <div style="font-family:var(--font-ui);font-size:2rem;font-weight:800;color:var(--p)">{{ $files->total() }}</div>
+                <div style="font-family:var(--font-ui);font-size:2rem;font-weight:800;color:var(--p-text)">{{ $files->total() }}</div>
                 <div style="font-size:13px;color:var(--a-muted);margin-top:4px">Total files</div>
                 <div style="margin-top:16px;font-size:13px;color:var(--a-text)">
                     @foreach($folderCounts as $folder=>$count)
                     <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--a-soft)">
                         <span>{{ ucfirst($folder) }}</span>
-                        <span style="font-weight:600;color:var(--p)">{{ $count }}</span>
+                        <span style="font-weight:600;color:var(--p-text)">{{ $count }}</span>
                     </div>
                     @endforeach
                 </div>
@@ -161,7 +161,7 @@ function selectMedia(card, url, name) {
     if(url.match(/\.(jpg|jpeg|png|gif|webp|svg)$/i)){
         preview.innerHTML='<img src="'+url+'" style="width:100%;height:100%;object-fit:contain">';
     } else {
-        preview.innerHTML='<span style="color:var(--p)">'+document.getElementById('icoFile').innerHTML+'</span>';
+        preview.innerHTML='<span style="color:var(--p-text)">'+document.getElementById('icoFile').innerHTML+'</span>';
     }
     document.getElementById('selectedName').textContent=name;
     document.getElementById('selectedUrl').textContent=url;

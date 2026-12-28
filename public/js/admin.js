@@ -31,6 +31,22 @@
   }
   window.SKAdmin={mark:mark,token:token,el:el,ago:ago,icon:icon,$:$,$$:$$,store:store};
 
+  /* A label belongs to the field below it, also for screen readers and when it is tapped */
+  var made=0;
+  function tie(){
+    $$('.main label:not([for])').forEach(function(l){
+      if(l.querySelector('input,select,textarea')||!l.parentElement)return;
+      var f=$('input:not([type=hidden]):not([type=checkbox]):not([type=radio]),select,textarea',l.parentElement);
+      if(!f||(f.labels&&f.labels.length))return;
+      if(!f.id)f.id='fld-'+(++made);l.htmlFor=f.id;
+    });
+    $$('.main input:not([type=hidden]):not([type=submit]),.main select,.main textarea').forEach(function(f){
+      if((f.labels&&f.labels.length)||f.title||f.getAttribute('aria-label')||f.getAttribute('aria-labelledby'))return;
+      var n=f.placeholder||(f.name||'').replace(/\[\d*\]/g,' ').replace(/[\[\]_]+/g,' ').trim();if(n)f.setAttribute('aria-label',n);
+    });
+  }
+  tie();addEventListener('load',tie);document.addEventListener('click',function(){setTimeout(tie,60)});
+
   /* ── Sidebar ── */
   var side=$('#sidebar'),scrim=$('#sidebar-scrim'),btn=$('#menu-btn'),spb=$('#spb');
   function setMenu(open){

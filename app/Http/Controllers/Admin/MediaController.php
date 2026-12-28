@@ -44,7 +44,7 @@ class MediaController extends Controller
         $folder   = \Illuminate\Support\Str::slug($request->input('folder', 'general')) ?: 'general';
 
         foreach ($request->file('files') as $file) {
-            $path = $file->store("media/{$folder}", 'public');
+            $path = \App\Support\Uploads::store($file, "media/{$folder}", 'files');
             $media = MediaFile::create([
                 'filename'      => basename($path),
                 'original_name' => $file->getClientOriginalName(),

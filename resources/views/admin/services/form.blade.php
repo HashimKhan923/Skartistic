@@ -19,7 +19,7 @@
 .rep-body.open { display:block; }
 .acc-chev   { transition:transform .25s; font-size:11px; color:var(--a-dim); }
 .rep-item.open .acc-chev { transform:rotate(180deg); }
-.rep-add    { width:100%; padding:12px; border:1.5px dashed var(--a-line); border-radius:10px; background:none; color:var(--p); font-size:13px; font-weight:600; cursor:pointer; transition:all .2s; }
+.rep-add    { width:100%; padding:12px; border:1.5px dashed var(--a-line); border-radius:10px; background:none; color:var(--p-text); font-size:13px; font-weight:600; cursor:pointer; transition:all .2s; }
 .rep-add:hover { background:rgba(var(--p-rgb),.05); }
 
 /* ── sub label ── */
@@ -31,17 +31,17 @@
 .upl-box input[type=file] { position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; height:100%; }
 .upl-prev { width:80px; height:60px; border-radius:8px; object-fit:cover; margin:0 auto 8px; display:block; border:1px solid var(--a-line); }
 .upl-hint { font-size:12px; color:var(--a-dim); }
-.upl-hint strong { color:var(--p); }
+.upl-hint strong { color:var(--p-text); }
 
 /* ── tech category nested ── */
 .tc-item { display:inline-flex; align-items:center; gap:8px; }
 .tc-logo { width:26px; height:26px; object-fit:contain; flex-shrink:0; }
-.tc-upload { font-size:11px; font-weight:600; color:var(--p); padding:3px 9px; border:1px dashed rgba(var(--p-rgb),.5); border-radius:100px; cursor:pointer; white-space:nowrap; }
+.tc-upload { font-size:11px; font-weight:600; color:var(--p-text); padding:3px 9px; border:1px dashed rgba(var(--p-rgb),.5); border-radius:100px; cursor:pointer; white-space:nowrap; }
 .tc-upload:hover { background:var(--a-tint); }
 .tc-wrap  { border:1px solid var(--a-line); border-radius:10px; padding:14px; margin-bottom:10px; background:var(--a-soft); }
 .tc-items { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; min-height:32px; }
 .tc-item  { display:inline-flex; align-items:center; gap:6px; padding:5px 10px; background:var(--a-soft); border-radius:6px; font-size:12px; font-weight:600; }
-.tc-item-rm { cursor:pointer; color:#ef4444; font-size:10px; }
+.tc-item-rm { cursor:pointer; color:var(--bad); font-size:10px; }
 .tc-add-row { display:flex; gap:8px; margin-top:8px; }
 .tc-add-row input { flex:1; }
 
@@ -88,7 +88,7 @@
                     </div>
                 </div>
                 <div class="form-group">
-                    <label class="form-label">Main Headline <span style="color:#ef4444">*</span></label>
+                    <label class="form-label">Main Headline <span style="color:var(--bad)">*</span></label>
                     <input class="form-control" type="text" name="hero_headline"
                            value="{{ old('hero_headline', $service->hero_headline ?? '') }}"
                            required placeholder="Look no further for your web development needs">
@@ -118,7 +118,7 @@
             <div class="card-head"><div class="card-title"><x-icon name="settings"/> Basic Info</div></div>
             <div class="card-body">
                 <div class="form-group">
-                    <label class="form-label">Service Title <span style="color:#ef4444">*</span></label>
+                    <label class="form-label">Service Title <span style="color:var(--bad)">*</span></label>
                     <input class="form-control" type="text" name="title"
                            value="{{ old('title', $service->title ?? '') }}"
                            required placeholder="Web Development">
@@ -201,7 +201,7 @@
                         <div class="rep-head" onclick="repToggle(this)">
                             <span class="rep-head-title">Card {{ $fi+1 }}: {{ $feat['title'] ?? 'Untitled' }}</span>
                             <div style="display:flex;gap:12px;align-items:center">
-                                <button type="button" class="btn btn-danger btn-sm" onclick="delRepItem(event,'offer-feat-{{ $fi }}')"><x-icon name="x" :size="15" :stroke="2.4"/></button>
+                                <button type="button" class="btn btn-danger btn-sm" onclick="delRepItem(event,'offer-feat-{{ $fi }}')" aria-label="Remove" title="Remove"><x-icon name="x" :size="15" :stroke="2.4"/></button>
                                 <span class="acc-chev">▼</span>
                             </div>
                         </div>
@@ -269,7 +269,7 @@
                             <input class="form-control" type="text" name="tech_categories[{{ $ci }}][name]"
                                    value="{{ $cat['name'] ?? '' }}" placeholder="Category name (e.g. Frontend)"
                                    style="flex:1">
-                            <button type="button" class="btn btn-danger btn-sm" onclick="delRepItem(event,'tc-cat-{{ $ci }}')"><x-icon name="x" :size="15" :stroke="2.4"/></button>
+                            <button type="button" class="btn btn-danger btn-sm" onclick="delRepItem(event,'tc-cat-{{ $ci }}')" aria-label="Remove" title="Remove"><x-icon name="x" :size="15" :stroke="2.4"/></button>
                         </div>
                         <div class="sub-lbl">Tech Items</div>
                         <div class="tc-items" id="tc-items-{{ $ci }}">
@@ -332,7 +332,7 @@
                         <div class="rep-head" onclick="repToggle(this)">
                             <span class="rep-head-title">Step {{ $si+1 }}: {{ $step['title'] ?? 'Untitled' }}</span>
                             <div style="display:flex;gap:12px;align-items:center">
-                                <button type="button" class="btn btn-danger btn-sm" onclick="delRepItem(event,'proc-step-{{ $si }}')"><x-icon name="x" :size="15" :stroke="2.4"/></button>
+                                <button type="button" class="btn btn-danger btn-sm" onclick="delRepItem(event,'proc-step-{{ $si }}')" aria-label="Remove" title="Remove"><x-icon name="x" :size="15" :stroke="2.4"/></button>
                                 <span class="acc-chev">▼</span>
                             </div>
                         </div>
@@ -354,7 +354,7 @@
                                     <div style="display:flex;gap:8px">
                                         <input class="form-control" type="text" name="process_steps[{{ $si }}][features][{{ $pfi }}][label]"
                                                value="{{ $pf['label'] ?? '' }}" placeholder="Requirement Analysis" style="flex:1">
-                                        <button type="button" class="btn btn-danger btn-sm" onclick="delRepItem(event,'proc-feat-{{ $si }}-{{ $pfi }}')"><x-icon name="x" :size="15" :stroke="2.4"/></button>
+                                        <button type="button" class="btn btn-danger btn-sm" onclick="delRepItem(event,'proc-feat-{{ $si }}-{{ $pfi }}')" aria-label="Remove" title="Remove"><x-icon name="x" :size="15" :stroke="2.4"/></button>
                                     </div>
                                 </div>
                                 @endforeach
@@ -401,7 +401,7 @@
                         <div class="rep-head" onclick="repToggle(this)">
                             <span class="rep-head-title">Project {{ $pi+1 }}: {{ $proj['title'] ?? 'Untitled' }}</span>
                             <div style="display:flex;gap:12px;align-items:center">
-                                <button type="button" class="btn btn-danger btn-sm" onclick="delRepItem(event,'proj-{{ $pi }}')"><x-icon name="x" :size="15" :stroke="2.4"/></button>
+                                <button type="button" class="btn btn-danger btn-sm" onclick="delRepItem(event,'proj-{{ $pi }}')" aria-label="Remove" title="Remove"><x-icon name="x" :size="15" :stroke="2.4"/></button>
                                 <span class="acc-chev">▼</span>
                             </div>
                         </div>
@@ -562,7 +562,7 @@ function addOfferFeat(){
         <div class="rep-head" onclick="repToggle(this)">
             <span class="rep-head-title">Card ${idx+1}: New Feature</span>
             <div style="display:flex;gap:12px;align-items:center">
-                <button type="button" class="btn btn-danger btn-sm" onclick="delRepItem(event,'offer-feat-${idx}')"><x-icon name="x" :size="15" :stroke="2.4"/></button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="delRepItem(event,'offer-feat-${idx}')" aria-label="Remove" title="Remove"><x-icon name="x" :size="15" :stroke="2.4"/></button>
                 <span class="acc-chev" style="transform:rotate(180deg)">▼</span>
             </div>
         </div>
@@ -599,7 +599,7 @@ function addTechCat(){
     <div class="tc-wrap" id="tc-cat-${ci}">
         <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
             <input class="form-control" type="text" name="tech_categories[${ci}][name]" placeholder="Category name (e.g. Frontend)" style="flex:1">
-            <button type="button" class="btn btn-danger btn-sm" onclick="delRepItem(event,'tc-cat-${ci}')"><x-icon name="x" :size="15" :stroke="2.4"/></button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="delRepItem(event,'tc-cat-${ci}')" aria-label="Remove" title="Remove"><x-icon name="x" :size="15" :stroke="2.4"/></button>
         </div>
         <div class="sub-lbl">Tech Items</div>
         <div class="tc-items" id="tc-items-${ci}"></div>
@@ -647,7 +647,7 @@ function addProcStep(){
         <div class="rep-head" onclick="repToggle(this)">
             <span class="rep-head-title">Step ${si+1}: New Step</span>
             <div style="display:flex;gap:12px;align-items:center">
-                <button type="button" class="btn btn-danger btn-sm" onclick="delRepItem(event,'proc-step-${si}')"><x-icon name="x" :size="15" :stroke="2.4"/></button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="delRepItem(event,'proc-step-${si}')" aria-label="Remove" title="Remove"><x-icon name="x" :size="15" :stroke="2.4"/></button>
                 <span class="acc-chev" style="transform:rotate(180deg)">▼</span>
             </div>
         </div>
@@ -677,7 +677,7 @@ function addProcFeat(si){
         <select class="form-control" name="process_steps[${si}][features][${pfi}][icon]">@include('admin.partials.icon-options', ['cur' => null])</select>
         <div style="display:flex;gap:8px">
             <input class="form-control" type="text" name="process_steps[${si}][features][${pfi}][label]" placeholder="Feature label" style="flex:1">
-            <button type="button" class="btn btn-danger btn-sm" onclick="delRepItem(event,'${id}')"><x-icon name="x" :size="15" :stroke="2.4"/></button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="delRepItem(event,'${id}')" aria-label="Remove" title="Remove"><x-icon name="x" :size="15" :stroke="2.4"/></button>
         </div>
     </div>`;
     document.getElementById('proc-feats-'+si).insertAdjacentHTML('beforeend', html);
@@ -691,7 +691,7 @@ function addProject(){
         <div class="rep-head" onclick="repToggle(this)">
             <span class="rep-head-title">Project ${pi+1}: New Project</span>
             <div style="display:flex;gap:12px;align-items:center">
-                <button type="button" class="btn btn-danger btn-sm" onclick="delRepItem(event,'proj-${pi}')"><x-icon name="x" :size="15" :stroke="2.4"/></button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="delRepItem(event,'proj-${pi}')" aria-label="Remove" title="Remove"><x-icon name="x" :size="15" :stroke="2.4"/></button>
                 <span class="acc-chev" style="transform:rotate(180deg)">▼</span>
             </div>
         </div>

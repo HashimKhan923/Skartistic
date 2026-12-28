@@ -28,7 +28,7 @@
     </div>
     <div style="display:flex;gap:8px">
         @foreach([7=>'7 days',30=>'30 days',90=>'90 days'] as $d=>$l)
-        <a href="?days={{ $d }}" style="padding:8px 16px;border-radius:10px;font-size:13px;font-weight:600;border:1.5px solid {{ ($days??30)==$d?'var(--p)':'var(--a-line)' }};background:{{ ($days??30)==$d?'rgba(var(--p-rgb),.08)':'var(--a-panel)' }};color:{{ ($days??30)==$d?'var(--p)':'var(--a-muted)' }};transition:all .2s">{{ $l }}</a>
+        <a href="?days={{ $d }}" style="padding:8px 16px;border-radius:10px;font-size:13px;font-weight:600;border:1.5px solid {{ ($days??30)==$d?'var(--p)':'var(--a-line)' }};background:{{ ($days??30)==$d?'rgba(var(--p-rgb),.08)':'var(--a-panel)' }};color:{{ ($days??30)==$d?'var(--p-text)':'var(--a-muted)' }};transition:all .2s">{{ $l }}</a>
         @endforeach
     </div>
 </div>
@@ -37,13 +37,13 @@
 <div class="stats-row" style="margin-bottom:24px">
     <div class="stat-box">
         <div class="stat-box-icon"><x-icon name="eye" :size="26"/></div>
-        <div class="metric-big" style="color:var(--p)">{{ number_format($totalViews) }}</div>
+        <div class="metric-big" style="color:var(--p-text)">{{ number_format($totalViews) }}</div>
         <div class="stat-box-lbl">Total Page Views</div>
-        <div style="font-size:12px;color:var(--p);font-weight:600;margin-top:8px">Last {{ $days??30 }} days</div>
+        <div style="font-size:12px;color:var(--p-text);font-weight:600;margin-top:8px">Last {{ $days??30 }} days</div>
     </div>
     <div class="stat-box">
         <div class="stat-box-icon"><x-icon name="calendar" :size="26"/></div>
-        <div class="metric-big" style="color:var(--s)">{{ number_format($avgPerDay) }}</div>
+        <div class="metric-big" style="color:var(--p-text)">{{ number_format($avgPerDay) }}</div>
         <div class="stat-box-lbl">Avg. Views / Day</div>
     </div>
     <div class="stat-box">
@@ -81,7 +81,7 @@
             </div>
             @else
             <div style="text-align:center;padding:40px;color:var(--a-dim)">
-                <div style="color:var(--p);margin-bottom:10px"><x-icon name="bars" :size="34" :stroke="1.5"/></div>
+                <div style="color:var(--p-text);margin-bottom:10px"><x-icon name="bars" :size="34" :stroke="1.5"/></div>
                 <p>No analytics data yet. Views will appear here as visitors browse your site.</p>
             </div>
             @endif
@@ -128,7 +128,7 @@
                     <div style="font-size:13px;font-weight:600;color:var(--a-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ $page->page_url }}</div>
                     <div class="top-page-bar" style="width:{{ ($page->count/$maxPage)*100 }}%"></div>
                 </div>
-                <span style="font-family:var(--font-ui);font-weight:700;color:var(--p);font-size:14px;margin-left:12px;flex-shrink:0">{{ $page->count }}</span>
+                <span style="font-family:var(--font-ui);font-weight:700;color:var(--p-text);font-size:14px;margin-left:12px;flex-shrink:0">{{ $page->count }}</span>
             </div>
             @endforeach
             @else
@@ -151,7 +151,7 @@
                 @foreach($recentLeads as $lead)
                 <tr>
                     <td style="font-weight:600;color:var(--a-text)">{{ $lead->name }}</td>
-                    <td><a href="mailto:{{ $lead->email }}" style="color:var(--p);font-size:13px">{{ $lead->email }}</a></td>
+                    <td><a href="mailto:{{ $lead->email }}" style="color:var(--p-text);font-size:13px">{{ $lead->email }}</a></td>
                     <td style="color:var(--a-muted);font-size:13px">{{ $lead->business_type??'—' }}</td>
                     <td><span class="badge badge-blue">{{ $lead->budget_range??'—' }}</span></td>
                     <td style="font-size:12px;color:var(--a-muted);max-width:200px">{{ implode(', ', $lead->services_needed??[]) ?: '—' }}</td>
@@ -165,7 +165,7 @@
             </table>
         </div>
         @else
-        <div class="empty-state"><span class="empty-state-icon"><x-icon name="search" :size="42" :stroke="1.5"/></span><p>No audit leads yet. Share the <a href="{{ route('free-audit') }}" style="color:var(--p);font-weight:600">Free Audit page</a> to start collecting leads.</p></div>
+        <div class="empty-state"><span class="empty-state-icon"><x-icon name="search" :size="42" :stroke="1.5"/></span><p>No audit leads yet. Share the <a href="{{ route('free-audit') }}" style="color:var(--p-text);font-weight:600">Free Audit page</a> to start collecting leads.</p></div>
         @endif
     </div>
 </div>

@@ -169,10 +169,10 @@ html.m-on .hero-chip { display: block }
   </div>
 
   {{-- Static headline --}}
-  <div class="hero-static-line">{{ $settings['hero_line1'] ?? 'Transforming Visions Into' }}</div>
+  <h1 class="hero-static-line">{{ $settings['hero_line1'] ?? 'Transforming Visions Into' }}<span class="h1-more"> {{ trim(explode(',', $settings['hero_animated_words'] ?? 'Seamless Designs')[0]) }}</span></h1>
 
   {{-- Animated word display (Nyntax per-letter blur+fade) --}}
-  <div class="hero-ticker-wrap" id="heroTicker">
+  <div class="hero-ticker-wrap" id="heroTicker" aria-hidden="true">
     <div class="hero-ticker-word" id="heroWord"></div>
   </div>
 

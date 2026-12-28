@@ -53,6 +53,7 @@ class ServiceController extends Controller
     {
         $ext = strtolower($file->getClientOriginalExtension());
         abort_unless(in_array($ext, ['jpg','jpeg','png','gif','webp','svg','ico','mp4','webm']), 422, 'Unsupported file type.');
+        \App\Support\Uploads::plain($file, 'file');
         $dir = public_path('uploads/' . $folder);
         if (!file_exists($dir)) mkdir($dir, 0755, true);
 

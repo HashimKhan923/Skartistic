@@ -99,7 +99,7 @@
     </fieldset>
 </form>
 <div class="ed-preview" id="preview"><div class="ed-pages" id="pages" aria-label="A4 preview"></div>
-    <p class="ed-hint">{{ $design['image'] ? 'Using your uploaded A4 design.' : 'Using the site logo and contact details. Upload your own A4 page under' }} @if(!$design['image'])<a href="{{ route('admin.documents.designs') }}">A4 Design</a>.@endif</p></div>
+    <p class="ed-hint">{{ $design['image'] ? 'Using your uploaded A4 design.' : 'Using the site logo and contact details.' }} @if(! $design['image'] && auth()->user()->can('designs.view')) Upload your own A4 page under <a href="{{ route('admin.documents.designs') }}">A4 Design</a>.@endif</p></div>
 </div>
 @if(! $student && auth()->user()->allowed('clients.create'))@include('admin.partials.quick-client')@endif
 <script type="application/json" id="doc-config">{!! json_encode(['type' => $type, 'heading' => $meta['heading'], 'label' => $meta['label'], 'due' => $meta['due_label'], 'priced' => $meta['priced'], 'received' => (float) $document->received, 'adjusted' => (float) $document->adjusted, 'letter' => $letter, 'student' => $student, 'design' => $design, 'company' => $company, 'templates' => $student ? $templates : null, 'download' => auth()->user()->allowed($type.'.export') ? request('download') : null], JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>

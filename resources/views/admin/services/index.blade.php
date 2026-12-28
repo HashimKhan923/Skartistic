@@ -4,7 +4,7 @@
 @section('content')
 <div class="card">
     <div class="card-head">
-        <div class="card-title"><x-icon name="zap"/> Services <span style="background:var(--a-tint);color:var(--p);padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;margin-left:8px">{{ $services->count() }}</span></div>
+        <div class="card-title"><x-icon name="zap"/> Services <span style="background:var(--a-tint);color:var(--p-text);padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;margin-left:8px">{{ $services->count() }}</span></div>
         <a href="{{ route('admin.services.create') }}" class="btn btn-primary">+ Add Service</a>
     </div>
     @if($services->count())

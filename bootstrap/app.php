@@ -24,6 +24,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // Applies to every web request: resolves the active locale and
         // records page-view analytics (used by the admin Analytics dashboard).
         $middleware->web(append: [
+            \App\Http\Middleware\SecurityHeaders::class,
             \App\Http\Middleware\SetLocale::class,
             \App\Http\Middleware\TrackPageView::class,
         ]);

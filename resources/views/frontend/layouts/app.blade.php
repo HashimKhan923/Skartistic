@@ -232,7 +232,7 @@
       </a>
     </div>
     <div class="footer-bottom">
-      <span>{!! $settings['footer_copyright'] ?? '© 2026 SK Artistic. All rights reserved.' !!}</span>
+      <span>{{ html_entity_decode(strip_tags($settings['footer_copyright'] ?? '© 2026 SK Artistic. All rights reserved.')) }}</span>
       <div class="footer-legal">
         <a href="{{ route('page', 'terms-conditions') }}">Terms</a>
         <a href="{{ route('page', 'privacy-policy') }}">Privacy</a>

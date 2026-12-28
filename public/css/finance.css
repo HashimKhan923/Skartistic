@@ -11,7 +11,7 @@
 .fin-card small{font-size:12.5px;color:var(--a-muted);line-height:1.45}
 .fin-card.is-main{background:linear-gradient(150deg,#6756e8,#5343cf);border-color:transparent;color:#fff}
 .fin-card.is-main span,.fin-card.is-main small{color:rgba(255,255,255,.88)}
-.bad{color:#dc2626}html[data-theme="dark"] .bad{color:#fca5a5}
+.bad{color:var(--bad)}
 .fin-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start;margin-bottom:20px}
 .fin-stack{display:grid;gap:20px;min-width:0}
 .sum{font-weight:700;font-size:14.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -20,12 +20,12 @@
 .fin-table tr.head td{font-weight:700;background:var(--a-soft)}
 .fin-table tr.total td{font-weight:700}
 .fin-table tr.grand td{font-weight:800;border-top:2px solid var(--a-line);background:var(--a-soft)}
-.fin-table a{color:var(--p);font-weight:600}html[data-theme="dark"] .fin-table a{color:#b9b1f5}
+.fin-table a{color:var(--p-text);font-weight:600}html[data-theme="dark"] .fin-table a{color:#b9b1f5}
 .is-void{opacity:.62}.is-void .sum{text-decoration:line-through}
 .box{margin-bottom:20px}.box>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:18px 24px;font-weight:700;font-size:15px}
 .box>summary::-webkit-details-marker{display:none}.box>summary::after{content:'';margin-left:auto;width:8px;height:8px;border:solid var(--a-muted);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .25s}
 .box[open]>summary::after{transform:rotate(-135deg)}.box[open]>summary{border-bottom:1px solid var(--a-line)}
-.box>summary .ic{color:var(--p)}.fin-stack .box{margin:0}
+.box>summary .ic{color:var(--p-text)}.fin-stack .box{margin:0}
 .ask{padding:12px 24px 16px;background:var(--a-soft);border-bottom:1px solid var(--a-line)}
 .ask form{display:flex;gap:10px;flex-wrap:wrap}.ask .form-control{flex:1 1 200px;background:var(--a-panel)}
 .row-menu{flex-shrink:0}.row-menu>summary{list-style:none}.row-menu>summary::-webkit-details-marker{display:none}
@@ -82,3 +82,4 @@ a.fin-card:hover{border-color:var(--p)}
 .step-ask>summary{padding:15px 24px;font-weight:600;font-size:14.5px;cursor:pointer}
 .step-ask form{display:grid;gap:12px;padding:0 24px 20px}.step-ask p{font-size:13.5px;color:var(--a-muted);line-height:1.5}
 @media(max-width:760px){.step-ask>summary{padding:15px 16px}.step-ask form{padding:0 16px 18px}}
+@media(max-width:760px){.cal a{min-height:36px;display:flex;align-items:center}}

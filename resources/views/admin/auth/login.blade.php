@@ -12,19 +12,19 @@
         .login-wrap{position:relative;z-index:2;width:100%;max-width:440px}
         .login-top{position:fixed;top:20px;right:20px;z-index:3}
         .login-title{font-family:var(--font-d);font-size:clamp(1.8rem,5vw,2.6rem);font-weight:800;line-height:1.15;letter-spacing:-.02em;text-align:center;margin-bottom:10px}
-        .login-title .g{color:var(--p)}
+        .login-title .g{color:var(--p-text)}
         .login-sub{text-align:center;color:var(--a-muted);font-size:15px;font-weight:400;margin-bottom:30px}
         .login-box{background:rgba(var(--a-panel-rgb),.86);border:1px solid var(--a-line);border-radius:22px;padding:36px;box-shadow:var(--a-shadow-lg)}
-        .login-box label.lbl{display:block;font-family:var(--font-ui);font-size:11px;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;color:var(--p);margin-bottom:8px}
+        .login-box label.lbl{display:block;font-family:var(--font-ui);font-size:11px;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;color:var(--p-text);margin-bottom:8px}
         .login-box input[type=email],.login-box input[type=password]{width:100%;padding:14px 16px;background:var(--a-soft);border:1.5px solid var(--a-line);border-radius:12px;color:var(--a-text);font-family:var(--font-b);font-size:14px;outline:none;margin-bottom:18px;transition:border-color .3s,box-shadow .35s var(--ease-out),transform .35s var(--ease-out)}
         .login-box input:focus{border-color:var(--s);box-shadow:0 0 0 4px rgba(var(--accent-rgb),.16);transform:translateY(-1px)}
         .login-check{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--a-muted);margin-bottom:22px;cursor:pointer}
         .login-check input{width:16px;height:16px;accent-color:var(--p)}
         .login-btn{width:100%;padding:15px;background:linear-gradient(135deg,var(--p),var(--s));color:#fff;border:none;border-radius:12px;font-family:var(--font-ui);font-size:14px;font-weight:700;letter-spacing:.3px;cursor:pointer;box-shadow:0 10px 30px rgba(var(--p-rgb),.32);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:10px;transition:box-shadow .3s}
         .login-btn:hover{box-shadow:0 14px 38px rgba(var(--p-rgb),.46)}
-        .login-error{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);color:#ef4444;padding:12px 14px;border-radius:10px;font-size:13px;margin-bottom:18px}
+        .login-error{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);color:var(--bad);padding:12px 14px;border-radius:10px;font-size:13px;margin-bottom:18px}
         .login-back{display:block;text-align:center;margin-top:20px;font-size:13px;color:var(--a-muted);transition:color .25s}
-        .login-back:hover{color:var(--p)}
+        .login-back:hover{color:var(--p-text)}
         @media(max-width:480px){.login-box{padding:26px 20px}}
     </style>
 </head>
@@ -47,7 +47,7 @@
         @if($errors->any())
         <div class="login-error" role="alert" data-shake>{{ $errors->first() }}</div>
         @elseif(session('status'))
-        <div class="login-error" role="status" style="color:var(--p);border-color:var(--p);background:rgba(var(--p-rgb),.08)">{{ session('status') }}</div>
+        <div class="login-error" role="status" style="color:var(--p-text);border-color:var(--p);background:rgba(var(--p-rgb),.08)">{{ session('status') }}</div>
         @elseif(session('error'))
         <div class="login-error" role="alert" data-shake>{{ session('error') }}</div>
         @endif

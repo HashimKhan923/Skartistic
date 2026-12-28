@@ -4,7 +4,7 @@
 @section('content')
 <div class="card">
     <div class="card-head">
-        <div class="card-title"><x-icon name="palette"/> Portfolio Projects <span style="background:var(--a-tint);color:var(--p);padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;margin-left:8px">{{ $portfolios->count() }}</span></div>
+        <div class="card-title"><x-icon name="palette"/> Portfolio Projects <span style="background:var(--a-tint);color:var(--p-text);padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;margin-left:8px">{{ $portfolios->count() }}</span></div>
         <a href="{{ route('admin.portfolio.create') }}" class="btn btn-primary">+ Add Project</a>
     </div>
     @if($portfolios->count())
@@ -20,7 +20,7 @@
                     @if($p->thumbnail)
                         <img src="{{ asset('storage/'.$p->thumbnail) }}" class="td-img" style="border-radius:8px">
                     @else
-                        <div style="width:48px;height:48px;background:linear-gradient(135deg,rgba(var(--p-rgb),.15),rgba(var(--p-rgb),.15));border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--p)"><x-icon name="palette" :size="20"/></div>
+                        <div style="width:48px;height:48px;background:linear-gradient(135deg,rgba(var(--p-rgb),.15),rgba(var(--p-rgb),.15));border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--p-text)"><x-icon name="palette" :size="20"/></div>
                     @endif
                 </td>
                 <td>

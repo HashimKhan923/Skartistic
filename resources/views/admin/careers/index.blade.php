@@ -14,7 +14,7 @@
     <div class="card-body" style="padding:0">
         @if($careers->isEmpty())
         <div style="text-align:center;padding:60px 20px;color:var(--a-dim)">
-            <div style="color:var(--p);margin-bottom:12px"><x-icon name="briefcase" :size="34" :stroke="1.5"/></div>
+            <div style="color:var(--p-text);margin-bottom:12px"><x-icon name="briefcase" :size="34" :stroke="1.5"/></div>
             <p style="font-weight:600;margin:0">No job postings yet</p>
             <p style="font-size:13px;margin:6px 0 20px">Post your first job opening</p>
             <a href="{{ route('admin.careers.create') }}" class="btn btn-primary">+ Post Job</a>
@@ -53,17 +53,17 @@
                         @endif
                     </td>
                     <td style="padding:14px 20px">
-                        <span style="display:inline-block;padding:3px 10px;background:var(--a-tint);color:var(--p);border-radius:6px;font-size:12px;font-weight:600">{{ $career->type }}</span>
+                        <span style="display:inline-block;padding:3px 10px;background:var(--a-tint);color:var(--p-text);border-radius:6px;font-size:12px;font-weight:600">{{ $career->type }}</span>
                     </td>
                     <td style="padding:14px 20px;font-size:13px;color:var(--a-muted)">
                         @if($career->deadline)
                             @if($career->deadline->isPast())
-                            <span style="color:#ef4444;font-weight:600">{{ $career->deadline->format('M d, Y') }}</span>
+                            <span style="color:var(--bad);font-weight:600">{{ $career->deadline->format('M d, Y') }}</span>
                             @else
                             {{ $career->deadline->format('M d, Y') }}
                             @endif
                         @else
-                        <span style="color:var(--a-line)">Open</span>
+                        <span style="color:var(--a-muted)">Open</span>
                         @endif
                     </td>
                     <td style="padding:14px 20px">

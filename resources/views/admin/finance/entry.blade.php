@@ -1,7 +1,7 @@
 @extends('admin.finance.layout')
 @section('title', $entry->number)
 @section('content')
-@php $me = auth()->user(); $link = fn ($label, $url, $may) => $may ? '<a href="'.e($url).'" style="color:var(--p);font-weight:600">'.e($label).'</a>' : e($label);
+@php $me = auth()->user(); $link = fn ($label, $url, $may) => $may ? '<a href="'.e($url).'" style="color:var(--p-text);font-weight:600">'.e($label).'</a>' : e($label);
     $facts = array_filter([
         'Description' => e($entry->description), 'Date' => $entry->date->format('j M Y'), 'Type' => e(config('finance.types')[$entry->type] ?? $entry->type), 'Method' => e(config('finance.methods')[$entry->method] ?? ''), 'Reference' => e($entry->reference),
         'Invoice' => $entry->document ? $link($entry->document->number, route('admin.finance.income.invoice', $entry->document_id), $me->allowed('income.view')) : null,

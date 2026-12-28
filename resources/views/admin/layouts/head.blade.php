@@ -30,7 +30,7 @@
   --p:#6655e7;--p-rgb:102,85,231;--s:#8578ee;--magenta:#8578ee;--danger:#ef4444;--warn:#8578ee;--success:#6655e7;
   --brand:var(--p);--accent:var(--s);--brand-rgb:var(--p-rgb);--accent-rgb:102,85,231;
   --a-bg:#faf8ff;--a-panel:#ffffff;--a-panel-rgb:255,255,255;--a-soft:#f6f3ff;--a-tint:#ede9fe;
-  --a-line:rgba(102,85,231,.14);--a-text:#2c2363;--a-muted:rgba(31,41,55,.68);--a-dim:rgba(31,41,55,.46);
+  --a-line:rgba(102,85,231,.14);--a-text:#2c2363;--a-muted:#55596a;--a-dim:#686b7b;--p-text:#5645d8;--bad:#c02020;
   --a-shadow:0 2px 24px rgba(102,85,231,.07);--a-shadow-lg:0 14px 44px rgba(102,85,231,.14);
   --font-d:'Inter',sans-serif;--font-ui:'Inter',sans-serif;--font-b:'Inter',sans-serif;
   --ease-out:cubic-bezier(.16,1,.3,1);
@@ -41,7 +41,7 @@ html[data-theme="dark"]{
   color-scheme:dark;
   --p:#6655e7;--p-rgb:102,85,231;--s:#8578ee;--magenta:#b9b1f5;--accent-rgb:133,120,238;--warn:#8578ee;--success:#6655e7;
   --a-bg:#100d29;--a-panel:#1e1947;--a-panel-rgb:26,20,48;--a-soft:#171339;--a-tint:#2a1f4f;
-  --a-line:rgba(185,177,245,.14);--a-text:#f1eefc;--a-muted:rgba(226,219,250,.74);--a-dim:rgba(226,219,250,.52);
+  --a-line:rgba(185,177,245,.14);--a-text:#f1eefc;--a-muted:rgba(226,219,250,.8);--a-dim:rgba(226,219,250,.66);--p-text:#b9b1f5;--bad:#fca5a5;
   --a-shadow:0 2px 24px rgba(0,0,0,.35);--a-shadow-lg:0 14px 44px rgba(0,0,0,.5);
   --aurora-a:#6655e7;--aurora-b:#6655e7;--aurora-c:#2c2363;--aurora-k:1.25;
 }
@@ -59,7 +59,7 @@ html[data-theme="dark"] .cu-cols i{background:#1c1238}
 .cu-label{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 24px;font-family:var(--font-d);font-size:clamp(2.2rem,6vw,5rem);letter-spacing:4px;line-height:1;visibility:hidden}
 
 /* Theme toggle */
-.theme-btn{width:40px;height:40px;flex-shrink:0;padding:0;position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:50%;border:1px solid var(--a-line);background:var(--a-panel);color:var(--p);transition:background .3s,border-color .3s,transform .3s var(--ease-out)}
+.theme-btn{width:40px;height:40px;flex-shrink:0;padding:0;position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:50%;border:1px solid var(--a-line);background:var(--a-panel);color:var(--p-text);transition:background .3s,border-color .3s,transform .3s var(--ease-out)}
 .theme-btn:hover{background:var(--a-tint);transform:rotate(14deg)}
 html[data-theme="dark"] .theme-btn{color:#fde9ff}
 .theme-btn svg{position:absolute;width:18px;height:18px;transition:transform .55s var(--ease-out),opacity .3s}

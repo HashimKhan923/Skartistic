@@ -30,7 +30,7 @@
 
 <div class="card">
     <div class="card-head">
-        <div class="card-title">Gallery Images <span style="background:var(--a-tint);color:var(--p);padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;margin-left:8px">{{ $images->count() }}</span></div>
+        <div class="card-title">Gallery Images <span style="background:var(--a-tint);color:var(--p-text);padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;margin-left:8px">{{ $images->count() }}</span></div>
         <a href="{{ route('gallery') }}" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">View Page ↗</a>
     </div>
     @if($images->count())

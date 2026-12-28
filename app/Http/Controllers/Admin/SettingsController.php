@@ -10,10 +10,16 @@ use Illuminate\Support\Str;
 
 class SettingsController extends Controller
 {
+    /** What this form may change. Other settings, such as approval rules and limits, belong to their own pages and rights. */
+    private const TEXTS = ['site_name', 'site_tagline', 'site_email', 'site_phone', 'site_address', 'footer_copyright', 'hero_line1', 'hero_animated_words', 'hero_subtitle', 'statement_text', 'hero_btn1', 'hero_btn2', 'hero_badge_text', 'hero_trust_text',
+        'promo_video', 'marquee_words', 'stats_clients', 'stats_projects', 'stats_reviews', 'stats_revenue', 'social_instagram', 'social_whatsapp', 'social_linkedin', 'social_youtube', 'social_pinterest', 'social_twitter', 'instagram_posts',
+        'associate_partner_name', 'creative_partner_name', 'trustpilot_url', 'google_reviews_url', 'meta_title', 'meta_description'];
+
     private function uploadFile($file, string $folder): string
     {
         $ext = strtolower($file->getClientOriginalExtension());
         abort_unless(in_array($ext, ['jpg','jpeg','png','gif','webp','svg','ico','mp4','webm']), 422, 'Unsupported file type.');
+        \App\Support\Uploads::plain($file, 'file');
         $dir = public_path('uploads/' . $folder);
         if (!file_exists($dir)) mkdir($dir, 0755, true);
 
@@ -38,22 +44,14 @@ class SettingsController extends Controller
 
     public function update(Request $request)
     {
-        $fileFields = ['site_logo', 'promo_image', 'promo_video_file', 'og_image', 'associate_partner_logo', 'creative_partner_logo', 'trademark_logo', 'google_reviews_logo', 'trustpilot_logo'];
-
-        $skip = array_merge(
-            $fileFields,
-            ['_token', '_method', 'site_favicon', 'remove_site_favicon'],
-            ['remove_site_logo', 'remove_promo_image', 'remove_promo_video_file', 'remove_og_image', 'remove_associate_partner_logo', 'remove_creative_partner_logo', 'remove_trademark_logo', 'remove_google_reviews_logo', 'remove_trustpilot_logo']
-        );
-
         $request->validate([
             'site_favicon'   => ['nullable', 'file', 'max:4096', 'extensions:png,svg,ico'],
             'trustpilot_url' => ['nullable', 'url:http,https'],
         ], ['site_favicon.extensions' => 'The favicon must be a PNG, SVG or ICO file.']);
 
         // ── 1. Save all plain text / URL fields ──
-        foreach ($request->except($skip) as $key => $value) {
-            Setting::set($key, $value ?? '');
+        foreach ($request->only(self::TEXTS) as $key => $value) {
+            Setting::set($key, is_scalar($value) ? (string) $value : '');
         }
 
         // ── 2. Handle file uploads & removals ──

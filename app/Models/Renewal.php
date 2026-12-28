@@ -78,10 +78,12 @@ class Renewal extends Model
         if ($this->status !== 'active') {
             return null;
         }
-        if ($this->days < 0) {
-            return in_array(-1, $this->reminder_days) ? 'late'.intdiv(-$this->days - 1, 7) : null;
+        $days = $this->days;
+        $steps = $this->reminder_days;
+        if ($days < 0) {
+            return in_array(-1, $steps) ? 'late'.intdiv(-$days - 1, 7) : null;
         }
-        $hit = array_filter($this->reminder_days, fn ($d) => $d >= $this->days);
+        $hit = array_filter($steps, fn ($d) => $d >= $days);
 
         return $hit ? 'd'.min($hit) : null;
     }

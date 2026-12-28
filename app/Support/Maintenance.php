@@ -188,7 +188,7 @@ class Maintenance
     /** @return array<int, int> the general reminder days */
     public static function reminderDays(): array
     {
-        $saved = json_decode((string) Setting::get('renewal_reminders', ''), true);
+        $saved = once(fn () => json_decode((string) Setting::get('renewal_reminders', ''), true));
 
         return is_array($saved) ? $saved : config('work.default_reminders');
     }

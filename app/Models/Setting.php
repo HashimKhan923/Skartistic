@@ -11,6 +11,7 @@ class Setting extends Model {
     }
 
     public static function set($key, $value) {
-        return static::updateOrCreate(['key' => $key], ['value' => $value]);
+        // Settings remembered with once() are read again
+        return tap(static::updateOrCreate(['key' => $key], ['value' => $value]), fn () => \Illuminate\Support\Once::flush());
     }
 }

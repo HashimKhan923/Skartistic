@@ -24,13 +24,13 @@
             <div class="card-head"><div class="card-title"><x-icon name="help"/> FAQ Content</div></div>
             <div class="card-body">
                 <div class="form-group">
-                    <label class="form-label">Question <span style="color:#ef4444">*</span></label>
+                    <label class="form-label">Question <span style="color:var(--bad)">*</span></label>
                     <input class="form-control" type="text" name="question"
                            value="{{ old('question', $faq->question ?? '') }}"
                            required placeholder="How long does a project take?">
                 </div>
                 <div class="form-group">
-                    <label class="form-label">Answer <span style="color:#ef4444">*</span></label>
+                    <label class="form-label">Answer <span style="color:var(--bad)">*</span></label>
                     <textarea class="form-control" name="answer" rows="6"
                               required placeholder="Write the detailed answer here...">{{ old('answer', $faq->answer ?? '') }}</textarea>
                 </div>

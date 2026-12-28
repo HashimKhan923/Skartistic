@@ -28,7 +28,7 @@
             <div class="card-head"><div class="card-title"><x-icon name="briefcase"/> Job Details</div></div>
             <div class="card-body">
                 <div class="form-group">
-                    <label class="form-label">Job Title <span style="color:#ef4444">*</span></label>
+                    <label class="form-label">Job Title <span style="color:var(--bad)">*</span></label>
                     <input class="form-control" type="text" name="title"
                            value="{{ old('title', $career->title ?? '') }}"
                            required placeholder="Senior Frontend Developer">
@@ -70,7 +70,7 @@
                     </div>
                 </div>
                 <div class="form-group">
-                    <label class="form-label">Summary <span style="color:#ef4444">*</span></label>
+                    <label class="form-label">Summary <span style="color:var(--bad)">*</span></label>
                     <textarea class="form-control" name="summary" rows="3"
                               required placeholder="Short description shown on the careers listing page...">{{ old('summary', $career->summary ?? '') }}</textarea>
                     <div class="form-hint">2-3 sentences shown on the job card</div>

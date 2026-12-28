@@ -26,7 +26,7 @@
                     <div style="display:flex;align-items:baseline;gap:16px;padding:12px 0;border-bottom:1px solid var(--a-soft)">
                         <span style="width:120px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--a-dim);flex-shrink:0">{{ $row['label'] }}</span>
                         @if(!empty($row['link']) && $row['value'])
-                            <a href="{{ $row['link'] }}" style="color:var(--p);font-weight:600" {{ !empty($row['ext']) ? 'target="_blank"' : '' }}>{{ $row['value'] }}</a>
+                            <a href="{{ $row['link'] }}" style="color:var(--p-text);font-weight:600" {{ !empty($row['ext']) ? 'target="_blank"' : '' }}>{{ $row['value'] }}</a>
                         @elseif(!empty($row['bold']))
                             <span style="font-weight:700;font-size:1.1rem;color:var(--a-text)">{{ $row['value'] }}</span>
                         @else
@@ -41,7 +41,7 @@
                         <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--a-dim);margin-bottom:10px">Services Needed</div>
                         <div style="display:flex;flex-wrap:wrap;gap:6px">
                             @foreach((array)$lead->services_needed as $s)
-                            <span style="background:var(--a-tint);color:var(--p);padding:5px 12px;border-radius:6px;font-size:13px;font-weight:600">{{ $s }}</span>
+                            <span style="background:var(--a-tint);color:var(--p-text);padding:5px 12px;border-radius:6px;font-size:13px;font-weight:600">{{ $s }}</span>
                             @endforeach
                         </div>
                     </div>
