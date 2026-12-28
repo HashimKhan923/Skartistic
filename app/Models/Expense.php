@@ -82,6 +82,21 @@ class Expense extends Model
         return $this->hasOne(FixedAsset::class);
     }
 
+    public function engagement()
+    {
+        return $this->belongsTo(Engagement::class);
+    }
+
+    /** Why this expense is changed somewhere else, or null. */
+    public function getLockedAttribute(): ?string
+    {
+        return match (true) {
+            (bool) $this->asset         => 'This is the purchase of an asset. Change it under Fixed assets.',
+            (bool) $this->engagement_id => 'This is the cost of outsourced work. Change or cancel it under Outsourcing.',
+            default                     => null,
+        };
+    }
+
     public function creator()
     {
         return $this->belongsTo(User::class, 'created_by');

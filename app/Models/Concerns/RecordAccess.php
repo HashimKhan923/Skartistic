@@ -10,7 +10,10 @@ trait RecordAccess
 {
     public static function bootRecordAccess(): void
     {
-        static::creating(fn ($model) => $model->created_by ??= auth()->id());
+        // No return value: Laravel would stop at it and skip the model's own creating steps
+        static::creating(function ($model): void {
+            $model->created_by ??= auth()->id();
+        });
     }
 
     public function scopeVisibleTo(Builder $query, ?User $user, ?string $section = null): Builder

@@ -12,7 +12,7 @@ class VendorController extends Controller
     public function index(Request $request)
     {
         $f = $request->validate(['q' => 'nullable|string|max:100', 'type' => ['nullable', Rule::in(array_keys(config('finance.vendors')))]]);
-        $vendors = Vendor::withCount('expenses')->when($f['q'] ?? null, function ($q, $v) {
+        $vendors = Vendor::withCount('engagements')->when($f['q'] ?? null, function ($q, $v) {
             $like = '%'.addcslashes($v, '%_\\').'%';
             $q->where(fn ($w) => collect(['name', 'business_name', 'email', 'phone', 'services'])->each(fn ($c) => $w->orWhere($c, 'like', $like)));
         })->when($f['type'] ?? null, fn ($q, $v) => $q->where('type', $v))->orderBy('status')->orderBy('name')->paginate(30)->withQueryString();
@@ -22,14 +22,18 @@ class VendorController extends Controller
 
     public function create()
     {
-        return view('admin.finance.vendor', ['vendor' => new Vendor, 'expenses' => collect(), 'totals' => collect()]);
+        return view('admin.finance.vendor', ['vendor' => new Vendor, 'expenses' => collect(), 'totals' => collect(), 'engagements' => collect(), 'renewals' => collect()]);
     }
 
     public function edit(Vendor $vendor)
     {
+        $user = auth()->user();
+        $costs = $user->allowed('expenses.view');
+
         return view('admin.finance.vendor', [
-            'vendor' => $vendor, 'expenses' => $vendor->expenses()->with('project')->latest('date')->limit(15)->get(),
-            'totals' => $vendor->expenses()->where('state', 'confirmed')->groupBy('currency')->selectRaw('currency, sum(amount - deduction) as agreed, sum(paid) as paid')->toBase()->get(),
+            'vendor' => $vendor->load('files.uploader'), 'expenses' => $costs ? $vendor->expenses()->with(['project', 'asset'])->latest('date')->limit(15)->get() : collect(),
+            'engagements' => $vendor->engagements()->visibleTo($user)->with('project:id,name')->latest('id')->limit(15)->get(), 'renewals' => $vendor->renewals()->visibleTo($user)->orderBy('expires_on')->limit(15)->get(),
+            'totals' => ! $costs ? collect() : $vendor->expenses()->where('state', 'confirmed')->groupBy('currency')->selectRaw('currency, sum(amount - deduction) as agreed, sum(paid) as paid')->toBase()->get(),
         ]);
     }
 
@@ -43,7 +47,7 @@ class VendorController extends Controller
         $data = $this->data($request);
         $same = Vendor::where('name', $data['name'])->when($data['email'] ?? null, fn ($q, $v) => $q->orWhere('email', $v))->first();
         if ($same && ! $request->boolean('keep_both')) {
-            return back()->withInput()->withErrors(['name' => 'A vendor with this name or email already exists: '.$same->name.'.'])->with('duplicate', true);
+            return back()->withInput()->withErrors(['name' => 'A third party with this name or email already exists: '.$same->name.'.'])->with('duplicate', true);
         }
         $vendor = Vendor::create($data);
 
@@ -54,7 +58,7 @@ class VendorController extends Controller
     {
         $vendor->update($this->data($request));
 
-        return back()->with('success', 'Vendor saved.');
+        return back()->with('success', 'Saved.');
     }
 
     public function destroy(Vendor $vendor)

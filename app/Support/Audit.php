@@ -8,17 +8,20 @@ use Illuminate\Support\Str;
 
 class Audit
 {
-    private const IGNORE = [\App\Models\AuditLog::class, \App\Models\Activity::class, \App\Models\PageView::class, \App\Models\ApprovalComment::class, \App\Models\JournalLine::class, \App\Models\PaymentAllocation::class];
+    private const IGNORE = [\App\Models\AuditLog::class, \App\Models\Activity::class, \App\Models\PageView::class, \App\Models\ApprovalComment::class, \App\Models\JournalLine::class, \App\Models\PaymentAllocation::class, \App\Models\ContractPeriod::class, \App\Models\EngagementUpdate::class];
 
     private const HIDE = '~password|token|secret|api_key|private_key~i';
 
+    /** True while the daily job runs, so its changes are not put on whoever happened to open a page. */
+    public static bool $system = false;
+
     public static function record(string $action, ?Model $subject = null, ?string $label = null, array $old = [], array $new = []): AuditLog
     {
-        $user = auth()->user();
+        $user = self::$system ? null : auth()->user();
         $request = app()->runningInConsole() && ! app()->runningUnitTests() ? null : request();
         $row = [
             'user_id'       => $user?->id,
-            'user_name'     => $user?->name ?? ($request ? null : 'System'),
+            'user_name'     => $user?->name ?? ($request && ! self::$system ? null : 'System'),
             'action'        => $action,
             'subject_type'  => $subject ? Str::snake(class_basename($subject)) : null,
             'subject_id'    => $subject?->getKey() === null ? null : (string) $subject->getKey(),
@@ -40,7 +43,7 @@ class Audit
     /** Listens to every model, so a new module is covered from its first day. */
     public static function model(string $event, Model $model): void
     {
-        if (! auth()->check() || in_array($model::class, self::IGNORE) || ! str_starts_with($model::class, 'App\\Models\\')) {
+        if ((! auth()->check() && ! self::$system) || in_array($model::class, self::IGNORE) || ! str_starts_with($model::class, 'App\\Models\\')) {
             return;
         }
         $old = $new = [];

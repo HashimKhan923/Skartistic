@@ -24,6 +24,7 @@ class AppServiceProvider extends ServiceProvider
             'document' => Models\Document::class, 'user' => Models\User::class, 'role' => Models\Role::class,
             'expense' => Models\Expense::class, 'payment' => Models\Payment::class, 'journal_entry' => Models\JournalEntry::class, 'invoice_adjustment' => Models\InvoiceAdjustment::class,
             'ledger_account' => Models\LedgerAccount::class, 'compliance' => Models\ComplianceItem::class,
+            'vendor' => Models\Vendor::class, 'contract' => Models\Contract::class, 'renewal' => Models\Renewal::class, 'engagement' => Models\Engagement::class,
         ]);
 
         // @can('invoice.view') asks the same question as the middleware

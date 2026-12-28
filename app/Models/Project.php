@@ -41,6 +41,21 @@ class Project extends Model
         return $this->hasMany(Document::class);
     }
 
+    public function contracts()
+    {
+        return $this->hasMany(Contract::class);
+    }
+
+    public function renewals()
+    {
+        return $this->hasMany(Renewal::class);
+    }
+
+    public function engagements()
+    {
+        return $this->hasMany(Engagement::class);
+    }
+
     public function members()
     {
         return $this->belongsToMany(User::class);

@@ -12,7 +12,10 @@ use App\Models\Career;
 use App\Models\Client;
 use App\Models\ComplianceItem;
 use App\Models\Contact;
+use App\Models\Contract;
+use App\Models\ContractPeriod;
 use App\Models\Document;
+use App\Models\Engagement;
 use App\Models\Expense;
 use App\Models\Page;
 use App\Models\PageView;
@@ -20,12 +23,14 @@ use App\Models\Payment;
 use App\Models\PaymentAllocation;
 use App\Models\Portfolio;
 use App\Models\Project;
+use App\Models\Renewal;
 use App\Models\Service;
 use App\Models\Task;
 use App\Models\TeamMember;
 use App\Models\Vendor;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -186,7 +191,12 @@ class DashboardController extends Controller
         $projects = Project::visibleTo($user)->whereIn('status', ['planned', 'active', 'on_hold'])->whereNotNull('deadline')->orderBy('deadline')->take(6)->get()
             ->map(fn ($p) => ['id' => null, 'kind' => 'Project', 'title' => $p->name, 'sub' => null, 'date' => $p->deadline->toDateString(), 'url' => $p->activityUrl()]);
 
-        return $tasks->concat($projects)->sortBy('date')->take(6)->values();
+        $renewals = Renewal::visibleTo($user)->where('status', 'active')->whereDate('expires_on', '<=', today()->addDays(60))->orderBy('expires_on')->take(6)->get()
+            ->map(fn ($r) => ['id' => null, 'kind' => 'Renewal', 'icon' => 'refresh', 'title' => $r->name, 'sub' => config('work.renewal_types')[$r->type].' renewal', 'date' => $r->expires_on->toDateString(), 'url' => $r->activityUrl()]);
+        $outside = Engagement::visibleTo($user)->with('vendor:id,name')->whereIn('status', Engagement::RUNNING)->whereNotNull('deadline')->orderBy('deadline')->take(6)->get()
+            ->map(fn ($e) => ['id' => null, 'kind' => 'Outsourced', 'icon' => 'handshake', 'title' => $e->title, 'sub' => 'Outsourced to '.$e->vendor->name, 'date' => $e->deadline->toDateString(), 'url' => $e->activityUrl()]);
+
+        return $tasks->concat($projects)->concat($renewals)->concat($outside)->sortBy('date')->take(8)->values();
     }
 
     private function system(): array
@@ -205,6 +215,8 @@ class DashboardController extends Controller
             $checks[] = ['label' => 'Disk space', 'ok' => $free / $total > 0.05, 'note' => round($free / 1073741824).' GB free'];
         }
         $checks[] = ['label' => 'Email', 'ok' => $ok = ! in_array(config('mail.default'), ['log', 'array']), 'note' => $ok ? 'Configured' : 'Not set up: enquiries are saved here only'];
+        $seen = Cache::get('scheduler-seen');
+        $checks[] = ['label' => 'Scheduled jobs', 'ok' => $ok = $seen && $seen > now()->subHour()->timestamp, 'note' => $ok ? 'Last ran '.Carbon::createFromTimestamp($seen, config('app.timezone'))->format('H:i') : ($seen ? 'Stopped: check the cron job' : 'Not running: add the cron job')];
         $checks[] = ['label' => 'Server', 'ok' => true, 'note' => 'PHP '.PHP_MAJOR_VERSION.'.'.PHP_MINOR_VERSION];
 
         return $checks;
@@ -247,6 +259,19 @@ class DashboardController extends Controller
         foreach ($user->allowed('compliance.view') ? ComplianceItem::where('status', '!=', 'completed')->whereDate('due_date', '<=', today()->addDays(14))->orderBy('due_date')->take(10)->get() : [] as $c) {
             $items->push(['key' => "compliance-$c->id-".$c->due_date->format('Ymd').($c->is_overdue ? 'l' : ''), 'icon' => 'lock', 'tone' => $c->is_overdue ? 'bad' : 'warn', 'title' => $c->title, 'sub' => ($c->is_overdue ? 'Was due ' : 'Due ').$c->due_date->format('j M Y'), 'at' => $c->due_date->toIso8601String(), 'url' => $c->activityUrl()]);
         }
+        // The key holds the date and the reminder step: each step shows as new once, and a renewed service starts over
+        foreach (Renewal::visibleTo($user)->where('status', 'active')->whereDate('expires_on', '<=', today()->addDays(60))->orderBy('expires_on')->get()->filter(fn ($r) => $r->reminder)->take(15) as $r) {
+            $items->push(['key' => "renewal-$r->id-".$r->expires_on->format('Ymd').'-'.$r->reminder, 'icon' => 'refresh', 'tone' => $r->days < 0 ? 'bad' : 'warn', 'title' => $r->name.($r->days < 0 ? ' has expired' : ' needs renewal'), 'sub' => ($r->days < 0 ? 'Ended ' : 'Ends ').$r->when.', '.$r->expires_on->format('j M Y').($r->auto_renew ? '. Auto-renew is on: check it with the provider' : ''), 'at' => $r->expires_on->copy()->min(now())->toIso8601String(), 'url' => $r->activityUrl()]);
+        }
+        foreach (Contract::visibleTo($user)->where('status', 'active')->whereNotNull('end_date')->whereDate('end_date', '<=', today()->addDays(30))->orderBy('end_date')->take(10)->get() as $c) {
+            $items->push(['key' => "contract-$c->id-".$c->end_date->format('Ymd'), 'icon' => 'refresh', 'tone' => 'warn', 'title' => $c->title.' is ending', 'sub' => 'Maintenance contract ends '.$c->end_date->format('j M Y'), 'at' => now()->startOfDay()->toIso8601String(), 'url' => $c->activityUrl()]);
+        }
+        foreach (ContractPeriod::with(['contract', 'document'])->whereIn('contract_id', Contract::visibleTo($user)->select('contracts.id'))->whereHas('document', fn ($d) => $d->where('status', 'draft'))->orderBy('due_on')->take(10)->get() as $p) {
+            $items->push(['key' => "draft-$p->document_id", 'icon' => 'receipt', 'tone' => 'warn', 'title' => $p->document->number.' is ready to check', 'sub' => $p->contract->title.', '.$p->label, 'at' => $p->document->created_at->toIso8601String(), 'url' => $p->contract->activityUrl()]);
+        }
+        foreach (Engagement::visibleTo($user)->with('vendor:id,name')->whereIn('status', Engagement::RUNNING)->where(fn ($q) => $q->where('status', 'review')->orWhereDate('deadline', '<=', today()->addDays(3)))->orderBy('deadline')->take(10)->get() as $e) {
+            $items->push(['key' => "engagement-$e->id-$e->status-".$e->deadline?->format('Ymd').($e->is_late ? 'l' : ''), 'icon' => 'handshake', 'tone' => $e->is_late ? 'bad' : 'warn', 'title' => $e->title, 'sub' => ($e->status === 'review' ? 'Ready for review, ' : ($e->is_late ? 'Outsourced work is late, ' : 'Outsourced work due '.$e->deadline->format('j M').', ')).$e->vendor->name, 'at' => $e->status === 'review' ? $e->updated_at->toIso8601String() : $e->deadline->copy()->min(now())->toIso8601String(), 'url' => $e->activityUrl()]);
+        }
         foreach (Task::visibleTo($user)->where('status', '!=', 'done')->whereDate('due_date', '<=', today())->orderBy('due_date')->take(10)->get() as $t) {
             $late = $t->due_date->lt(today());
             $items->push(['key' => "task-$t->id-".$t->due_date->format('Ymd').($late ? 'l' : ''), 'icon' => 'check-square', 'tone' => $late ? 'bad' : 'warn', 'title' => $t->title, 'sub' => $late ? 'Task overdue' : 'Task due today', 'at' => $t->due_date->toIso8601String(), 'url' => $t->activityUrl()]);
@@ -280,7 +305,10 @@ class DashboardController extends Controller
         $add('Project', 'folder', Project::visibleTo($user), ['name'], fn ($r) => ['label' => $r->name, 'url' => $r->activityUrl()]);
         $add('Task', 'check-square', Task::visibleTo($user), ['title'], fn ($r) => ['label' => $r->title, 'url' => $r->activityUrl()]);
         $add('Expense', 'wallet', Expense::readableBy($user), ['title', 'reference'], fn ($r) => ['label' => $r->number.' '.$r->title, 'url' => $r->activityUrl()]);
-        $add('Vendor', 'handshake', $user->allowed('expenses.edit') ? Vendor::query() : null, ['name', 'business_name', 'email'], fn ($r) => ['label' => $r->name, 'url' => $r->activityUrl()]);
+        $add('Vendor', 'handshake', $user->allowed('vendors.edit') ? Vendor::query() : null, ['name', 'business_name', 'email'], fn ($r) => ['label' => $r->name, 'url' => $r->activityUrl()]);
+        $add('Maintenance', 'server', Contract::visibleTo($user), ['title', 'website'], fn ($r) => ['label' => $r->title, 'url' => $r->activityUrl()]);
+        $add('Renewal', 'refresh', Renewal::visibleTo($user), ['name'], fn ($r) => ['label' => $r->name, 'url' => $r->activityUrl()]);
+        $add('Outsourced work', 'handshake', Engagement::visibleTo($user), ['title'], fn ($r) => ['label' => $r->title, 'url' => $r->activityUrl()]);
         $add('Payment', 'dollar', $see('income', Payment::class)?->with('client:id,name')->where('kind', '!=', 'out'), ['reference', 'notes'], fn ($r) => ['label' => trim($r->number.' '.$r->client?->name), 'url' => route('admin.finance.income.show', $r, false)]);
         $add('Legal and tax', 'lock', $see('compliance', ComplianceItem::class), ['title', 'reference', 'authority'], fn ($r) => ['label' => $r->title, 'url' => $r->activityUrl()]);
         $add('Message', 'mail', $see('messages', Contact::class), ['name', 'email', 'subject'], fn ($r) => ['label' => trim($r->name.' '.$r->subject), 'url' => route('admin.contacts.show', $r, false)]);

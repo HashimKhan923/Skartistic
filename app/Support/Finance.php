@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\Client;
 use App\Models\Document;
+use App\Models\Engagement;
 use App\Models\Expense;
 use App\Models\FixedAsset;
 use App\Models\InvoiceAdjustment;
@@ -313,19 +314,21 @@ class Finance
     }
 
     /** Cancels a payment, an expense, a note or a stand-alone ledger entry. Everything stays visible with its reversal. */
-    public static function void(Model $record, string $reason): void
+    public static function void(Model $record, string $reason, float $final = 0): void
     {
-        DB::transaction(function () use ($record, $reason) {
+        DB::transaction(function () use ($record, $reason, $final) {
             if ($record instanceof InvoiceAdjustment) {
                 self::voidNote($record, $reason);
             } elseif ($record instanceof Payment) {
                 self::voidPayment($record, $reason);
             } elseif ($record instanceof Expense) {
                 $record = Expense::lockForUpdate()->findOrFail($record->id);
-                if ($record->asset) {
-                    throw new \DomainException('This is the purchase of an asset. Remove it from Fixed assets instead.');
+                if ($record->locked) {
+                    throw new \DomainException($record->locked);
                 }
                 $record->update(['state' => 'void', 'repeat_every' => null]);
+            } elseif ($record instanceof Engagement) {
+                Outsourcing::cancel($record, $reason, $final);
             } elseif ($record instanceof JournalEntry) {
                 if ($record->is_linked) {
                     throw new \DomainException('This entry belongs to a payment, invoice or expense. Cancel it there.');
@@ -576,11 +579,17 @@ class Finance
 
     public static function daily(): void
     {
-        self::repeatExpenses();
-        FixedAsset::whereNotNull('life_months')->whereNull('disposed_on')->get()->each(fn ($asset) => DB::transaction(fn () => self::depreciate($asset)));
+        Audit::$system = true;
+        try {
+            self::repeatExpenses();
+            FixedAsset::whereNotNull('life_months')->whereNull('disposed_on')->get()->each(fn ($asset) => DB::transaction(fn () => self::depreciate($asset)));
+            Maintenance::daily();
+        } finally {
+            Audit::$system = false;
+        }
     }
 
-    /** Catches up when a finance page opens, so nothing is missed while the server has no scheduled job. */
+    /** Catches up when a finance or services page opens, so nothing is missed while the server has no scheduled job. */
     public static function catchUp(): void
     {
         if (Cache::add('finance-daily:'.today()->toDateString(), 1, now()->addDay())) {
@@ -598,7 +607,7 @@ class Finance
     public static function perform(string $action, Model $subject, array $payload): void
     {
         match ($action) {
-            'void'    => self::void($subject, $payload['reason']),
+            'void'    => self::void($subject, $payload['reason'], (float) ($payload['final'] ?? 0)),
             'payout'  => self::payExpense($subject, $payload),
             'refund'  => self::refund($subject, $payload),
             'note'    => self::adjustInvoice($subject, $payload),
@@ -606,12 +615,18 @@ class Finance
         };
     }
 
-    /** Clients and projects with money on them cannot be deleted, because the ledger refers to them. */
+    /** Clients and projects with money, contracts, renewals or outsourced work on them cannot be deleted. */
     public static function guardDelete(Client|\App\Models\Project $record): void
     {
         $column = $record instanceof Client ? 'client_id' : 'project_id';
         if (JournalEntry::where($column, $record->id)->exists() || ($column === 'project_id' && Expense::where($column, $record->id)->exists())) {
             throw new \DomainException($record->name.' has financial records, so it cannot be deleted.');
+        }
+        $linked = ['a maintenance contract' => \App\Models\Contract::class, 'a renewal' => \App\Models\Renewal::class] + ($column === 'project_id' ? ['outsourced work' => Engagement::class] : []);
+        foreach ($linked as $what => $model) {
+            if ($model::where($column, $record->id)->exists()) {
+                throw new \DomainException($record->name.' has '.$what.', so it cannot be deleted.');
+            }
         }
     }
 }

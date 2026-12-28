@@ -281,7 +281,7 @@ it('creates each repeating expense once, however often it runs', function () {
     Finance::daily();
     expect(Expense::where('series_id', $e->id)->orderBy('date')->get()->map(fn ($x) => $x->date->toDateString())->all())->toBe(['2026-02-28', '2026-03-31', '2026-04-30'])->and(balance('hosting'))->toBe(400.0);
     $this->travelTo('2026-05-31 09:00');
-    $this->artisan('finance:daily')->assertSuccessful();
+    $this->artisan('business:daily')->assertSuccessful();
     expect(Expense::where('series_id', $e->id)->count())->toBe(4);
     Finance::void($e->fresh(), 'Stopped');
     $this->travelTo('2026-09-30 09:00');

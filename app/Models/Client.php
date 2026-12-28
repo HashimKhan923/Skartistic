@@ -31,6 +31,16 @@ class Client extends Model
         return $this->hasMany(Document::class);
     }
 
+    public function contracts()
+    {
+        return $this->hasMany(Contract::class);
+    }
+
+    public function renewals()
+    {
+        return $this->hasMany(Renewal::class);
+    }
+
     /** The client an entry most likely repeats: same email, or same name and company. */
     public static function duplicateOf(array $data, ?int $except = null): ?self
     {

@@ -1,0 +1,2 @@
+<details class="row-menu"><summary class="icon-btn" aria-label="Do not bill this period" title="Do not bill this period"><x-icon name="x" :size="16"/></summary>
+    <form method="POST" action="{{ $url }}">@csrf<input type="hidden" name="do" value="skip"><input class="form-control" name="reason" required maxlength="200" placeholder="Why is it not billed?" aria-label="Reason"><button class="btn btn-primary">Leave out</button></form></details>

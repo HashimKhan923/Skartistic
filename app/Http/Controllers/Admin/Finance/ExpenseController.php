@@ -95,8 +95,8 @@ class ExpenseController extends Controller
     public function edit(Request $request)
     {
         $expense = $this->find($request);
-        if ($expense->state === 'void' || $expense->asset) {
-            throw new \DomainException($expense->asset ? 'This is the purchase of an asset. Change it under Fixed assets.' : 'A cancelled expense cannot be changed.');
+        if ($expense->state === 'void' || $expense->locked) {
+            throw new \DomainException($expense->locked ?? 'A cancelled expense cannot be changed.');
         }
 
         return $this->form($expense);
@@ -183,7 +183,7 @@ class ExpenseController extends Controller
 
     public function show(Request $request)
     {
-        $expense = $this->find($request)->load(['account.parent', 'vendor', 'user', 'project', 'creator', 'payments.account', 'files.uploader', 'complianceItem', 'asset']);
+        $expense = $this->find($request)->load(['account.parent', 'vendor', 'user', 'project', 'creator', 'payments.account', 'files.uploader', 'complianceItem', 'asset', 'engagement']);
 
         return view('admin.finance.expense', ['expense' => $expense, 'accounts' => IncomeController::accounts(), 'series' => $expense->repeat_every || $expense->series_id ? Expense::where('series_id', $expense->series_id ?? $expense->id)->orWhere('id', $expense->series_id ?? $expense->id)->orderByDesc('date')->limit(12)->get() : collect()]);
     }
@@ -191,8 +191,8 @@ class ExpenseController extends Controller
     public function update(Request $request)
     {
         $expense = $this->find($request);
-        if ($expense->asset) {
-            throw new \DomainException('This is the purchase of an asset. Change it under Fixed assets.');
+        if ($expense->locked) {
+            throw new \DomainException($expense->locked);
         }
         $data = $this->data($request, $expense);
         if ($expense->state === 'confirmed' && $data['state'] === 'draft') {

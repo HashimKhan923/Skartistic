@@ -44,6 +44,8 @@ class Document extends Model
             }
             $doc->status = 'draft';
             Finance::syncInvoice($doc);
+            // The daily job must not make a deleted invoice again
+            ContractPeriod::where('document_id', $doc->id)->update(['document_id' => null, 'skipped' => 'Invoice '.$doc->number.' was deleted']);
         });
     }
 

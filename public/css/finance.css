@@ -4,7 +4,7 @@
 .fin-bar .form-control{width:auto;min-height:40px;padding:8px 12px;background:var(--a-panel)}
 .fin-tabs{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .fin-note{color:var(--a-muted);font-size:13.5px;line-height:1.55;margin-bottom:18px;max-width:90ch}
-.fin-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:20px}
+.fin-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:14px;margin-bottom:20px}
 .fin-card{display:flex;flex-direction:column;gap:5px;padding:18px 20px;border-radius:18px;background:var(--a-panel);border:1px solid var(--a-line);box-shadow:var(--a-shadow);color:var(--a-text);min-width:0}
 .fin-card span{font-size:13px;font-weight:600;color:var(--a-muted)}
 .fin-card b{font-size:clamp(1.15rem,1.7vw,1.5rem);font-weight:700;letter-spacing:-.03em;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
@@ -71,3 +71,14 @@
 .fin-table td:first-child{min-width:130px}
 .fin-table td>a:only-child{white-space:nowrap}
 @media(max-width:640px){.fin-table td>a:only-child{white-space:normal}}
+
+/* Contracts, renewals and outsourced work */
+.two{display:grid;grid-template-columns:minmax(0,90px) minmax(0,1fr);gap:8px;margin-top:8px}.two[hidden]{display:none}
+.is-skipped .grow,.is-skipped .sum{opacity:.6}
+a.fin-card:hover{border-color:var(--p)}
+.ticked{text-decoration:line-through;color:var(--a-muted)}
+.say{display:block;margin-top:5px;font-size:14px;line-height:1.55;white-space:pre-line;overflow-wrap:anywhere}
+.step-ask{border-bottom:1px solid var(--a-line)}.step-ask:last-child{border:0}
+.step-ask>summary{padding:15px 24px;font-weight:600;font-size:14.5px;cursor:pointer}
+.step-ask form{display:grid;gap:12px;padding:0 24px 20px}.step-ask p{font-size:13.5px;color:var(--a-muted);line-height:1.5}
+@media(max-width:760px){.step-ask>summary{padding:15px 16px}.step-ask form{padding:0 16px 18px}}

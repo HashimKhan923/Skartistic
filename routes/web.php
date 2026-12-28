@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\FrontendController;
 use App\Http\Controllers\Admin\Finance;
+use App\Http\Controllers\Admin\Services;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\SettingsController;
@@ -140,10 +141,49 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/audit-log', [AuditController::class, 'index'])->name('audit.index');
         Route::get('/audit-log/export', [AuditController::class, 'export'])->name('audit.export');
 
-        // Private files on clients and projects
-        Route::post('/files/{type}/{id}', [FileController::class, 'store'])->whereIn('type', ['client', 'project', 'expense', 'compliance'])->whereNumber('id')->name('files.store');
+        // Private files
+        Route::post('/files/{type}/{id}', [FileController::class, 'store'])->whereIn('type', ['client', 'project', 'expense', 'compliance', 'vendor', 'contract', 'renewal', 'engagement'])->whereNumber('id')->name('files.store');
         Route::get('/files/{file:uuid}', [FileController::class, 'download'])->name('files.download');
         Route::delete('/files/{file:uuid}', [FileController::class, 'destroy'])->name('files.destroy');
+
+        // Maintenance contracts, renewals and outsourced work
+        Route::prefix('maintenance')->name('contracts.')->controller(Services\ContractController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/create', 'create')->name('create');
+            Route::post('/', 'store')->name('store');
+            Route::get('/{contract}', 'show')->whereNumber('contract')->name('show');
+            Route::get('/{contract}/edit', 'edit')->whereNumber('contract')->name('edit');
+            Route::put('/{contract}', 'update')->whereNumber('contract')->name('update');
+            Route::delete('/{contract}', 'destroy')->whereNumber('contract')->name('destroy');
+            Route::post('/{contract}/status', 'status')->whereNumber('contract')->name('status');
+            Route::post('/{contract}/periods/{period}', 'bill')->whereNumber(['contract', 'period'])->name('bill');
+        });
+        Route::prefix('renewals')->name('renewals.')->controller(Services\RenewalController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/create', 'create')->name('create');
+            Route::post('/', 'store')->name('store');
+            Route::put('/reminders', 'reminders')->name('reminders');
+            Route::get('/{renewal}', 'show')->whereNumber('renewal')->name('show');
+            Route::get('/{renewal}/edit', 'edit')->whereNumber('renewal')->name('edit');
+            Route::put('/{renewal}', 'update')->whereNumber('renewal')->name('update');
+            Route::delete('/{renewal}', 'destroy')->whereNumber('renewal')->name('destroy');
+            Route::post('/{renewal}/confirm', 'confirm')->whereNumber('renewal')->name('confirm');
+            Route::post('/{renewal}/undo', 'undo')->whereNumber('renewal')->name('undo');
+        });
+        Route::prefix('outsourcing')->name('engagements.')->controller(Services\EngagementController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/create', 'create')->name('create');
+            Route::post('/', 'store')->name('store');
+            Route::get('/{engagement}', 'show')->whereNumber('engagement')->name('show');
+            Route::get('/{engagement}/edit', 'edit')->whereNumber('engagement')->name('edit');
+            Route::put('/{engagement}', 'update')->whereNumber('engagement')->name('update');
+            Route::delete('/{engagement}', 'destroy')->whereNumber('engagement')->name('destroy');
+            Route::post('/{engagement}/move', 'move')->whereNumber('engagement')->name('move');
+            Route::post('/{engagement}/approve', 'approve')->whereNumber('engagement')->name('approve');
+            Route::post('/{engagement}/progress', 'progress')->whereNumber('engagement')->name('progress');
+            Route::post('/{engagement}/deliverable', 'deliverable')->whereNumber('engagement')->name('deliverable');
+            Route::post('/{engagement}/cancel', 'cancel')->whereNumber('engagement')->name('cancel');
+        });
 
         // Finance
         Route::prefix('finance')->name('finance.')->group(function () {

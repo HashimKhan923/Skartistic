@@ -3,23 +3,20 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Client;
-use App\Models\ComplianceItem;
-use App\Models\Expense;
 use App\Models\File;
-use App\Models\Project;
 use App\Support\Audit;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
-/** Files on clients and projects. Access follows the record the file belongs to. */
+/** Private files on any record. Access follows the record the file belongs to. */
 class FileController extends Controller
 {
     public function store(Request $request, string $type, int $id)
     {
-        $record = ['client' => Client::class, 'project' => Project::class, 'expense' => Expense::class, 'compliance' => ComplianceItem::class][$type]::findOrFail($id);
+        $record = Relation::getMorphedModel($type)::findOrFail($id);
         abort_unless($record->isVisibleTo($request->user()), 404);
         $section = $record->accessSection();
         abort_unless($request->user()->allowed("$section.upload"), 403);

@@ -1,0 +1,1 @@
+<div class="pills">@foreach(config('work.reminders') as $k => $l)<label class="pill"><input type="checkbox" name="reminders[]" value="{{ $k }}" @checked(in_array($k, $chosen))><span>{{ $l }}</span></label>@endforeach</div>

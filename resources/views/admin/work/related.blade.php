@@ -22,6 +22,18 @@
     <section class="card"><div class="card-head"><div class="card-title"><x-icon name="folder"/> Projects</div>@can('projects.create')<a class="btn btn-ghost btn-sm" href="{{ route('admin.work.create', ['projects', 'client_id' => $record->id]) }}">Add project</a>@endcan</div>
         @forelse($record->projects as $p)<a class="list-row" href="{{ route('admin.work.edit', ['projects', $p->id]) }}"><span class="grow"><b>{{ $p->name }}</b><small>{{ $p->deadline ? 'Due '.$p->deadline->format('j M Y') : 'No deadline' }}</small></span><span class="badge badge-yellow">{{ \App\Models\Project::STATUSES[$p->status] }}</span></a>@empty<div class="empty">No projects for this client yet.</div>@endforelse</section>
     @endif
+    @php
+        $desk = [
+            ['contracts', 'Maintenance', 'server', fn ($r) => $r->title, fn ($r) => $r->cycle.($r->end_date ? ', until '.$r->end_date->format('j M Y') : '')],
+            ['renewals', 'Renewals', 'refresh', fn ($r) => $r->name, fn ($r) => 'Ends '.$r->expires_on->format('j M Y')],
+            ['engagements', 'Outsourced work', 'handshake', fn ($r) => $r->title, fn ($r) => $r->vendor->name.', '.$r->progress.'% done'],
+        ];
+    @endphp
+    @foreach($desk as [$sec, $label, $ico, $name, $info]) @if($me->allowed("$sec.view"))
+    @php $rows = $sec === 'engagements' ? \App\Models\Engagement::visibleTo($me)->with('vendor')->whereIn('project_id', $m === 'projects' ? [$record->id] : $record->projects()->select('id'))->latest('id')->get() : $record->{$sec}()->visibleTo($me)->latest('id')->get(); $add = $me->allowed("$sec.create") && ($sec !== 'contracts' || $me->allowed('contracts.sensitive')) && ($sec !== 'engagements' || $m === 'projects'); @endphp
+    @if($add || $rows->isNotEmpty())<section class="card"><div class="card-head"><div class="card-title"><x-icon :name="$ico"/> {{ $label }}</div>@if($add)<a class="btn btn-ghost btn-sm" data-allowed="1" href="{{ route("admin.$sec.create", $m === 'projects' ? array_filter(['project' => $record->id, 'client' => $record->client_id]) : ['client' => $record->id]) }}">Add</a>@endif</div>
+        @forelse($rows as $r)<a class="list-row" data-allowed="1" href="{{ $r->activityUrl() }}"><span class="grow"><b>{{ $name($r) }}</b><small>{{ $info($r) }}</small></span><span class="badge {{ $r->badge[1] }}">{{ $r->badge[0] }}</span></a>@empty<div class="empty">None yet.</div>@endforelse</section>@endif
+    @endif @endforeach
     @if($m === 'projects' && $me->allowed('tasks.view'))
     <section class="card"><div class="card-head"><div class="card-title"><x-icon name="check-square"/> Tasks</div>@can('tasks.create')<a class="btn btn-ghost btn-sm" href="{{ route('admin.work.create', ['tasks', 'project_id' => $record->id]) }}">Add task</a>@endcan</div>
         @forelse($record->tasks as $t)<a class="list-row" href="{{ route('admin.work.edit', ['tasks', $t->id]) }}"><span class="grow"><b>{{ $t->title }}</b><small>{{ collect([$t->assignee?->name ?? 'Not assigned', $t->due_date ? 'Due '.$t->due_date->format('j M') : null])->filter()->implode(' · ') }}</small></span><span class="badge {{ $t->status === 'done' ? 'badge-ok' : 'badge-yellow' }}">{{ \App\Models\Task::STATUSES[$t->status] }}</span></a>@empty<div class="empty">No tasks yet.</div>@endforelse</section>

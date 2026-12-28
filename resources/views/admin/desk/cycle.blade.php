@@ -1,0 +1,4 @@
+{{-- How often something repeats. $record has "every" and "unit" --}}
+@php $key = old('cycle', \App\Support\Maintenance::cycleKey($record->every, $record->unit)); @endphp
+<div class="form-group"><label class="form-label" for="cycle">{{ $label }}</label><select class="form-control" id="cycle" name="cycle">@foreach(config('work.cycles') as $k => [$l])<option value="{{ $k }}" @selected($key === $k)>{{ $l }}</option>@endforeach</select>
+    <div class="two" data-when="cycle=custom" hidden><input class="form-control" type="number" name="every" min="1" max="120" value="{{ old('every', $record->every) }}" aria-label="Every how many" inputmode="numeric"><select class="form-control" name="unit" aria-label="Days, weeks, months or years">@foreach(config('work.units') as $k => $l)<option value="{{ $k }}" @selected(old('unit', $record->unit) === $k)>{{ $l }}</option>@endforeach</select></div></div>
