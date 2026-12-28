@@ -494,6 +494,19 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::delete('/{id}', 'destroy')->name('destroy');
         });
 
+        // AI assistant
+        Route::prefix('assistant')->name('assistant.')->controller(\App\Http\Controllers\Admin\AssistantController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/settings', 'settings')->name('settings');
+            Route::put('/settings', 'save')->middleware('throttle:15,1,assistant-set')->name('settings.save');
+            Route::delete('/settings', 'disconnect')->name('settings.disconnect');
+            Route::post('/ask', 'ask')->middleware('throttle:12,1,assistant-ask')->name('ask');
+            Route::put('/drafts/{draft}', 'draft')->name('draft')->whereNumber('draft');
+            Route::get('/{chat}', 'index')->name('show')->whereNumber('chat');
+            Route::post('/{chat}/step', 'step')->middleware('throttle:60,1,assistant-step')->name('step')->whereNumber('chat');
+            Route::delete('/{chat}', 'destroy')->name('destroy')->whereNumber('chat');
+        });
+
         // Outside services
         Route::prefix('integrations')->name('integrations.')->controller(\App\Http\Controllers\Admin\IntegrationController::class)->group(function () {
             Route::get('/', 'index')->name('index');

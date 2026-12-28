@@ -27,6 +27,7 @@
         'Main' => [
             ['Dashboard', 'grid', 'route' => 'admin.dashboard', 'is' => 'admin.dashboard'],
             ['Notifications', 'bell', 'route' => 'admin.notices.index', 'is' => 'admin.notices.*'],
+            ['Assistant', 'sparkle', 'route' => 'admin.assistant.index', 'is' => 'admin.assistant.*'],
             ['View Website', 'globe', 'route' => 'home', 'is' => '-', 'new' => true],
         ],
         'Inbox' => [

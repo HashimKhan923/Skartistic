@@ -55,6 +55,7 @@ class Integrations
             'instagram' => ['group' => 'Website', 'icon' => 'instagram', 'name' => 'Instagram on the homepage', 'text' => 'Shows your latest posts. Works with your public profile, or with an access token.']
                 + ['state' => ! $handle && ! $insta->get('token') ? 'off' : ($insta->last_error_at && (! $insta->last_ok_at || $insta->last_error_at->gt($insta->last_ok_at)) ? 'bad' : ($insta->last_ok_at ? 'on' : 'wait'))] + $row($insta),
             'tags' => ['group' => 'Website', 'icon' => 'activity', 'name' => 'Google and Meta tracking', 'text' => $tags ? implode(', ', $tags).' on the website. These services do not tell us whether they count, so look there now and then.' : 'Google Analytics, Tag Manager and Meta Pixel.', 'route' => 'admin.seo.index', 'state' => $tags ? 'set' : 'off'],
+            'assistant' => ['group' => 'AI', 'icon' => 'sparkle', 'name' => 'AI assistant', 'text' => 'Answers questions from your records and prepares drafts. Runs on Claude by Anthropic, paid by use.', 'route' => 'admin.assistant.settings'] + $row($own('assistant')),
             'push' => ['group' => 'Notifications', 'icon' => 'smartphone', 'name' => 'Phones and browsers', 'text' => $devices ? $devices.' connected '.Str::plural('device', $devices).'.' : 'Everyone connects their own device under Notifications.', 'route' => 'admin.notices.index',
                 'state' => ! $devices ? 'off' : ($fail && (! $sent || $fail->updated_at->gt($sent->sent_at)) ? 'bad' : ($sent ? 'on' : 'wait')), 'ok' => $sent?->sent_at, 'error' => $fail?->error, 'error_at' => $fail?->updated_at],
             'whatsapp' => ['group' => 'By hand for now', 'icon' => 'message', 'name' => 'WhatsApp Business', 'text' => 'Write here, send in WhatsApp yourself. Automatic messages need a WhatsApp Business account.', 'state' => 'hand'],
@@ -87,7 +88,7 @@ class Integrations
     /** For the health page: only what is connected. */
     public static function checks(): array
     {
-        return collect(self::all())->only(['offsite', 'leads', 'instagram'])->filter(fn ($s) => $s['state'] !== 'off')
+        return collect(self::all())->only(['offsite', 'leads', 'instagram', 'assistant'])->filter(fn ($s) => $s['state'] !== 'off')
             ->map(fn ($s) => [$s['name'], ['on' => true, 'bad' => false][$s['state']] ?? null, $s['state'] === 'bad' ? (string) $s['error'] : ($s['ok'] ? 'Last worked '.$s['ok']->format('j M, H:i') : 'Not used yet')])->values()->all();
     }
 

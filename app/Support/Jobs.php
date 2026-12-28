@@ -23,6 +23,7 @@ class Jobs
             'clean-up'       => ['Removes old activity and finished notifications', 1440, function () {
                 Presence::where('seen_at', '<', now()->subDays(config('ops.presence.keep_days')))->delete();
                 Notices::cleanUp();
+                \App\Models\AiChat::where('updated_at', '<', now()->subDays(config('assistant.keep_days')))->delete();
             }, 30],
         ];
     }

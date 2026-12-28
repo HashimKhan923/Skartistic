@@ -123,7 +123,7 @@ class Health
         }
         foreach (Integration::where('active', true)->get()->filter->failing as $i) {
             $add('integration.failed', 'integration-'.$i->key.'-'.($i->last_ok_at?->timestamp ?? 0), 'bad', (Integrations::all()[$i->key]['name'] ?? $i->key).' is not working', $i->last_error, $i->last_error_at);
-            $found[array_key_last($found)]['url'] = route('admin.integrations.show', $i->key, false);
+            $found[array_key_last($found)]['url'] = $i->key === 'assistant' ? route('admin.assistant.settings', [], false) : route('admin.integrations.show', $i->key, false);
         }
         foreach (Jobs::states() as $j) {
             if ($j['error']) {

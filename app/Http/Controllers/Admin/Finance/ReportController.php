@@ -16,9 +16,9 @@ class ReportController extends Controller
     /** Reports made of records with their own permission need that one as well. */
     private const ALSO = ['team' => 'teampay.view', 'expenses' => 'expenses.view', 'outsourcing' => 'expenses.view', 'payable' => 'expenses.view', 'income' => 'income.view', 'receivable' => 'income.view'];
 
-    public static function allowed(string $key): bool
+    public static function allowed(string $key, ?\App\Models\User $user = null): bool
     {
-        return ! isset(self::ALSO[$key]) || auth()->user()->allowed(self::ALSO[$key]);
+        return ! isset(self::ALSO[$key]) || ($user ?? auth()->user())->allowed(self::ALSO[$key]);
     }
 
     public function index()
