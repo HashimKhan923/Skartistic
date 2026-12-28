@@ -1,0 +1,1 @@
+<nav class="kb-trail" aria-label="Folder path"><a data-allowed="1" href="{{ route('admin.knowledge.index') }}">Knowledge Base</a>@foreach($trail as $t)<x-icon name="chevron-right" :size="13"/><a data-allowed="1" href="{{ route('admin.knowledge.index', ['folder' => $t->id]) }}">{{ $t->name }}</a>@endforeach</nav>

@@ -33,6 +33,7 @@ return [
         'vendors'    => ['label' => 'Third parties and vendors', 'group' => 'Services', 'actions' => ['view', 'create', 'edit', 'delete', 'upload', 'download']],
         'bugs'       => ['label' => 'Bugs and issues', 'group' => 'Development', 'actions' => ['view', 'create', 'edit', 'delete', 'assign', 'upload', 'download'], 'scoped' => true, 'hint' => 'Everyone who sees a bug can comment on it'],
         'releases'   => ['label' => 'Software releases', 'group' => 'Development', 'actions' => ['view', 'create', 'edit', 'delete', 'approve'], 'scoped' => true, 'hint' => 'Approve covers production: allowing a deployment, confirming that it worked and rolling back. Edit alone does not.'],
+        'knowledge'  => ['label' => 'Knowledge Base', 'group' => 'Knowledge', 'actions' => ['view', 'download', 'upload', 'edit', 'delete'], 'hint' => 'Applies wherever a folder has no rule of its own. The Super Admin sets those rules inside the Knowledge Base. Upload covers adding entries.'],
         'designs'    => ['label' => 'A4 design', 'group' => 'Documents', 'actions' => ['view', 'upload']],
         'messages'   => ['label' => 'Messages and audit leads', 'group' => 'Inbox', 'actions' => ['view', 'delete']],
         'homepage'   => ['label' => 'Homepage and About', 'group' => 'Website', 'actions' => $content],
@@ -64,6 +65,7 @@ return [
         'finance.team.pay' => 'teampay.edit', 'finance.team.void' => 'teampay.edit', 'finance.team.*' => 'teampay',
         'finance.budgets.copy' => 'budgets.create', 'finance.budgets.*' => 'budgets', 'finance.assets.*' => 'assets', 'finance.compliance.*' => 'compliance',
         'contracts.bill' => 'contracts.edit', 'contracts.*' => 'contracts', 'renewals.reminders' => 'renewals.settings', 'renewals.*' => 'renewals', 'engagements.approve' => 'engagements.approve', 'engagements.*' => 'engagements',
+        'knowledge.*' => 'knowledge.view',
         'bugs.comment' => 'bugs.view', 'bugs.assign' => 'bugs.assign', 'bugs.*' => 'bugs',
         'releases.start' => 'releases.edit', 'releases.finish' => 'releases.edit', 'releases.back' => 'releases.approve', 'releases.*' => 'releases',
         'monitoring.*' => 'monitoring.view',
@@ -90,26 +92,26 @@ return [
             'description' => 'Runs client work and assigns the team',
             'permissions' => ['clients.view', 'clients.create', 'clients.edit', 'clients.upload', 'clients.download', 'clients.sensitive', 'projects.view', 'projects.create', 'projects.edit', 'projects.upload', 'projects.download', 'projects.assign', 'tasks.view', 'tasks.create', 'tasks.edit', 'tasks.delete', 'tasks.assign', 'proposal.view', 'quotation.view', 'messages.view',
                 'contracts.view', 'contracts.download', 'renewals.view', 'renewals.create', 'renewals.edit', 'engagements.view', 'engagements.create', 'engagements.edit', 'engagements.approve', 'engagements.upload', 'engagements.download', 'vendors.view', 'vendors.create', 'vendors.edit',
-                'bugs.view', 'bugs.create', 'bugs.edit', 'bugs.delete', 'bugs.assign', 'bugs.upload', 'bugs.download', 'releases.view', 'releases.create', 'releases.edit', 'monitoring.view'],
+                'bugs.view', 'bugs.create', 'bugs.edit', 'bugs.delete', 'bugs.assign', 'bugs.upload', 'bugs.download', 'releases.view', 'releases.create', 'releases.edit', 'monitoring.view', 'knowledge.view', 'knowledge.download', 'knowledge.upload', 'knowledge.edit'],
         ],
         'Developer' => [
             'description' => 'Works on assigned projects and tasks',
-            'permissions' => ['projects.view', 'projects.download', 'tasks.view', 'tasks.create', 'tasks.edit', 'bugs.view', 'bugs.create', 'bugs.edit', 'bugs.upload', 'bugs.download', 'releases.view', 'releases.create', 'releases.edit'],
+            'permissions' => ['projects.view', 'projects.download', 'tasks.view', 'tasks.create', 'tasks.edit', 'bugs.view', 'bugs.create', 'bugs.edit', 'bugs.upload', 'bugs.download', 'releases.view', 'releases.create', 'releases.edit', 'knowledge.view', 'knowledge.download'],
             'scopes' => ['projects' => 'assigned', 'tasks' => 'assigned', 'bugs' => 'assigned', 'releases' => 'assigned'],
         ],
         'UI/UX Designer' => [
             'description' => 'Works on assigned projects and the portfolio',
-            'permissions' => ['projects.view', 'projects.upload', 'projects.download', 'tasks.view', 'tasks.create', 'tasks.edit', 'portfolio.view', 'portfolio.create', 'portfolio.edit', 'portfolio.upload', 'media.view', 'media.upload', 'bugs.view', 'bugs.create', 'bugs.upload', 'bugs.download'],
+            'permissions' => ['projects.view', 'projects.upload', 'projects.download', 'tasks.view', 'tasks.create', 'tasks.edit', 'portfolio.view', 'portfolio.create', 'portfolio.edit', 'portfolio.upload', 'media.view', 'media.upload', 'bugs.view', 'bugs.create', 'bugs.upload', 'bugs.download', 'knowledge.view', 'knowledge.download'],
             'scopes' => ['projects' => 'assigned', 'tasks' => 'assigned', 'bugs' => 'assigned'],
         ],
         'Video Editor' => [
             'description' => 'Works on assigned projects and media',
-            'permissions' => ['projects.view', 'projects.upload', 'projects.download', 'tasks.view', 'tasks.edit', 'media.view', 'media.upload'],
+            'permissions' => ['projects.view', 'projects.upload', 'projects.download', 'tasks.view', 'tasks.edit', 'media.view', 'media.upload', 'knowledge.view', 'knowledge.download'],
             'scopes' => ['projects' => 'assigned', 'tasks' => 'assigned'],
         ],
         'Marketing' => [
             'description' => 'Runs the website, blog and enquiries',
-            'permissions' => ['messages.view', 'homepage.view', 'homepage.edit', 'homepage.create', 'homepage.upload', 'pages.view', 'pages.edit', 'blog.view', 'blog.create', 'blog.edit', 'blog.upload', 'portfolio.view', 'portfolio.create', 'portfolio.edit', 'portfolio.upload', 'media.view', 'media.upload', 'media.edit', 'analytics.view', 'seo.settings', 'tasks.view', 'tasks.edit', 'bugs.view', 'bugs.create', 'bugs.upload'],
+            'permissions' => ['messages.view', 'homepage.view', 'homepage.edit', 'homepage.create', 'homepage.upload', 'pages.view', 'pages.edit', 'blog.view', 'blog.create', 'blog.edit', 'blog.upload', 'portfolio.view', 'portfolio.create', 'portfolio.edit', 'portfolio.upload', 'media.view', 'media.upload', 'media.edit', 'analytics.view', 'seo.settings', 'tasks.view', 'tasks.edit', 'bugs.view', 'bugs.create', 'bugs.upload', 'knowledge.view', 'knowledge.download'],
             'scopes' => ['tasks' => 'assigned', 'bugs' => 'assigned'],
         ],
         'Finance' => [
@@ -118,13 +120,13 @@ return [
                 'finance.view', 'finance.create', 'finance.export', 'income.view', 'income.create', 'income.edit', 'expenses.view', 'expenses.create', 'expenses.edit', 'expenses.upload', 'expenses.download',
                 'budgets.view', 'budgets.create', 'budgets.edit', 'assets.view', 'assets.create', 'assets.edit', 'compliance.view', 'compliance.create', 'compliance.edit', 'compliance.upload', 'compliance.download',
                 'contracts.view', 'contracts.create', 'contracts.edit', 'contracts.upload', 'contracts.download', 'contracts.sensitive', 'renewals.view', 'renewals.create', 'renewals.edit', 'renewals.upload', 'renewals.download', 'renewals.sensitive',
-                'engagements.view', 'engagements.download', 'engagements.sensitive', 'vendors.view', 'vendors.create', 'vendors.edit', 'vendors.upload', 'vendors.download'],
+                'engagements.view', 'engagements.download', 'engagements.sensitive', 'vendors.view', 'vendors.create', 'vendors.edit', 'vendors.upload', 'vendors.download', 'knowledge.view', 'knowledge.download'],
         ],
     ],
 
     // Actions that can wait for a second person. The Super Admin acts directly.
     'approvals' => [
-        'delete' => 'Deleting clients, projects and documents',
+        'delete' => 'Deleting clients, projects, documents and Knowledge Base entries',
         'role'   => 'Changing what a role may do',
         'user'   => "Changing a person's role",
         'grant'  => 'Giving someone extra access',

@@ -27,6 +27,7 @@ use App\Models\PageView;
 use App\Models\Payment;
 use App\Models\PaymentAllocation;
 use App\Models\Portfolio;
+use App\Models\KnowledgeItem;
 use App\Models\Presence;
 use App\Models\Project;
 use App\Models\Release;
@@ -36,6 +37,7 @@ use App\Models\Task;
 use App\Models\TeamMember;
 use App\Models\User;
 use App\Models\Vendor;
+use App\Support\Library;
 use App\Support\Vault;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -314,6 +316,7 @@ class DashboardController extends Controller
             $items->push(['key' => "engagement-$e->id-$e->status-".$e->deadline?->format('Ymd').($e->is_late ? 'l' : ''), 'icon' => 'handshake', 'tone' => $e->is_late ? 'bad' : 'warn', 'title' => $e->title, 'sub' => ($e->status === 'review' ? 'Ready for review, ' : ($e->is_late ? 'Outsourced work is late, ' : 'Outsourced work due '.$e->deadline->format('j M').', ')).$e->vendor->name, 'at' => $e->status === 'review' ? $e->updated_at->toIso8601String() : $e->deadline->copy()->min(now())->toIso8601String(), 'url' => $e->activityUrl()]);
         }
         $this->operationNotes($user, $items);
+        $this->knowledgeNotes($user, $items);
         foreach (Task::visibleTo($user)->where('status', '!=', 'done')->whereDate('due_date', '<=', today())->orderBy('due_date')->take(10)->get() as $t) {
             $late = $t->due_date->lt(today());
             $items->push(['key' => "task-$t->id-".$t->due_date->format('Ymd').($late ? 'l' : ''), 'icon' => 'check-square', 'tone' => $late ? 'bad' : 'warn', 'title' => $t->title, 'sub' => $late ? 'Task overdue' : 'Task due today', 'at' => $t->due_date->toIso8601String(), 'url' => $t->activityUrl()]);
@@ -323,6 +326,22 @@ class DashboardController extends Controller
         }
 
         return response()->json(['items' => $items->sortByDesc('at')->values()]);
+    }
+
+    /** New instructions for this person's role, and drafts that wait for someone who may make them official. */
+    private function knowledgeNotes(User $user, $items): void
+    {
+        if (! $user->allowed('knowledge.view')) {
+            return;
+        }
+        $library = new Library($user);
+        $add = fn (string $key, string $tone, $r, string $sub, $at) => $items->push(['key' => $key, 'icon' => 'book', 'tone' => $tone, 'title' => $r->title, 'sub' => $sub, 'at' => $at->toIso8601String(), 'url' => $r->activityUrl()]);
+        foreach ($library->limit(KnowledgeItem::where('kind', 'sop')->where('status', 'official')->where('published_at', '>', now()->subDays(7)))->where(fn ($q) => $q->whereNull('updated_by')->orWhere('updated_by', '!=', $user->id))->where(fn ($q) => $q->where('owner_id', $user->id)->orWhereJsonContains('roles', $user->role_id))->latest('published_at')->take(5)->get() as $r) {
+            $add("sop-$r->id-$r->version", 'info', $r, $r->version > 1 ? 'Instructions for you were updated' : 'New instructions for you', $r->published_at);
+        }
+        foreach ($library->limit(KnowledgeItem::where('status', 'draft'))->where(fn ($q) => $q->whereNull('created_by')->orWhere('created_by', '!=', $user->id))->latest('updated_at')->take(15)->get()->filter(fn ($r) => $library->can('edit', $r))->take(5) as $r) {
+            $add("knowledge-draft-$r->id-$r->version", 'warn', $r, 'Draft waiting to become official', $r->updated_at);
+        }
     }
 
     private function operationNotes(User $user, $items): void
@@ -399,6 +418,7 @@ class DashboardController extends Controller
         }
         $add('Bug', 'bug', Bug::visibleTo($user), ['title'], fn ($r) => ['label' => $r->number.' '.$r->title, 'url' => $r->activityUrl()]);
         $add('Release', 'rocket', Release::visibleTo($user)->with('project:id,name'), ['version', 'name'], fn ($r) => ['label' => $r->project->name.' '.$r->version, 'url' => $r->activityUrl()]);
+        $add('Knowledge Base', 'book', KnowledgeItem::visibleTo($user)->where('status', '!=', 'archived')->orderByRaw("case when title like ? then 0 else 1 end", [$like]), ['title', 'description', 'tags', 'body'], fn ($r) => ['label' => $r->title, 'url' => $r->activityUrl()]);
         $add('Expense', 'wallet', Expense::readableBy($user), ['title', 'reference'], fn ($r) => ['label' => $r->number.' '.$r->title, 'url' => $r->activityUrl()]);
         $add('Vendor', 'handshake', $user->allowed('vendors.edit') ? Vendor::query() : null, ['name', 'business_name', 'email'], fn ($r) => ['label' => $r->name, 'url' => $r->activityUrl()]);
         $add('Maintenance', 'server', Contract::visibleTo($user), ['title', 'website'], fn ($r) => ['label' => $r->title, 'url' => $r->activityUrl()]);

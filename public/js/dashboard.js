@@ -74,7 +74,7 @@
     [['Received on invoices',m.revenue],['Received in this period',m.paid],['Outstanding',m.outstanding],['Overdue',m.overdue]].forEach(function(r){row.append(el('div',{},[el('span',{text:r[0]}),el('b',{text:money(r[1],m.currency)})]))});
     var c=el('div',{class:'chart'});host.append(row,c);chart(c,m.months,'bar','Received per month in '+m.currency,function(v){return money(v,m.currency)});
   }
-  var ICONS={contact:'mail',auditlead:'search',client:'users',project:'folder',task:'check-square',invoice:'receipt',quotation:'calculator',proposal:'file-text',letterhead:'mail',internship:'graduation-cap','maintenance contract':'server',renewal:'refresh','outsourced work':'handshake',vendor:'handshake',expense:'wallet',payment:'dollar',bug:'bug',release:'rocket'};
+  var ICONS={contact:'mail',auditlead:'search',client:'users',project:'folder',task:'check-square',invoice:'receipt',quotation:'calculator',proposal:'file-text',letterhead:'mail',internship:'graduation-cap','maintenance contract':'server',renewal:'refresh','outsourced work':'handshake',vendor:'handshake',expense:'wallet',payment:'dollar',bug:'bug',release:'rocket',knowledge:'book'};
   var NAMES={contact:'Message',auditlead:'Audit request',internship:'Internship letter',letterhead:'Letter'};
   function draw(){
     $$('[data-stat]').forEach(function(n){var v=num(data.stats[n.dataset.stat]);if(n.textContent!==v)n.textContent=v});

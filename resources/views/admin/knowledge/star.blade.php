@@ -1,0 +1,1 @@
+<form class="kb-star" method="POST" data-allowed="1" action="{{ route('admin.knowledge.favourite', $i) }}">@csrf<button class="icon-btn {{ $on ? 'on' : '' }}" aria-pressed="{{ $on ? 'true' : 'false' }}" aria-label="Favourite: {{ $i->title }}" title="Favourite"><x-icon name="star" :size="16"/></button></form>

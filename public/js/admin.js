@@ -150,7 +150,7 @@
       if(ok)return;
       if(m==='DELETE')f.hidden=true;else{$$('button,input[type=submit]',f).forEach(function(b){b.hidden=true});$$('input,select,textarea',f).forEach(function(x){x.disabled=true})}
     });
-    if(!may('upload'))$$('.content input[type=file]').forEach(function(x){x.disabled=true;x.title='Your role cannot upload files here'});
+    if(!may('upload'))$$('.content form:not([data-allowed]) input[type=file]').forEach(function(x){x.disabled=true;x.title='Your role cannot upload files here'});
   }
 
   /* ── Searchable select: <select data-picker>. The select stays the real field. ── */

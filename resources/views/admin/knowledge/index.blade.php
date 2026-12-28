@@ -1,0 +1,32 @@
+@extends('admin.knowledge.layout')
+@section('title', $folder?->name ?? 'Knowledge Base')
+@section('content')
+@php
+    $f = $filters; $me = auth()->user(); $super = $me->isSuper(); $kinds = config('knowledge.kinds'); $add = $folder ? $library->can('upload', $folder) : (bool) $library->foldersFor('upload'); $edit = $folder ? $library->can('edit', $folder) : $super;
+    [$tiles, $rows] = $items->getCollection()->partition(fn ($i) => $i->kind === 'color' || $i->current?->is_image);
+    $views = ['' => 'All', 'favourites' => 'Favourites', 'mine' => 'Mine', 'drafts' => 'Drafts', 'archived' => 'Archived'];
+@endphp
+@if($folder)@include('admin.knowledge.trail')@endif
+<div class="page-actions"><p>{{ $folder ? $folder->description : 'The official place for our brand, design and development standards, company information and working instructions.' }} @if($folder?->restricted)<span class="badge badge-warn">Closed folder</span>@endif</p>
+    <div class="row">@if($super)<a class="btn btn-ghost" href="{{ route('admin.knowledge.access', array_filter(['folder' => $folder?->id])) }}"><x-icon name="lock" :size="16"/> Access</a>@endif
+    @if($add)<details class="kb-add"><summary class="btn btn-primary"><x-icon name="plus" :size="16"/> Add</summary><div>@foreach($kinds as $k => [$l, $icon, $hint])<a data-allowed="1" href="{{ route('admin.knowledge.create', array_filter(['kind' => $k, 'folder' => $folder?->id])) }}"><x-icon :name="$icon" :size="18"/><span><b>{{ $l }}</b><small>{{ $hint }}</small></span></a>@endforeach</div></details>@endif</div></div>
+<form method="GET" class="row filters kb-search">@if($folder)<input type="hidden" name="folder" value="{{ $folder->id }}">@endif
+    <input class="form-control" type="search" name="q" value="{{ $f['q'] ?? '' }}" placeholder="{{ $folder ? 'Search in '.$folder->name : 'Search everything, for example logo' }}" aria-label="Search">
+    <select class="form-control" name="kind" aria-label="Kind"><option value="">Any kind</option>@foreach($kinds as $k => [$l])<option value="{{ $k }}" @selected(($f['kind'] ?? '') === $k)>{{ $l }}</option>@endforeach</select>
+    @if($tags->isNotEmpty())<select class="form-control" name="tag" aria-label="Tag"><option value="">Any tag</option>@foreach($tags as $t)<option @selected(($f['tag'] ?? '') === (string) $t)>{{ $t }}</option>@endforeach</select>@endif
+    <select class="form-control" name="show" aria-label="Show">@foreach($views as $k => $l)<option value="{{ $k }}" @selected(($f['show'] ?? '') === $k)>{{ $l }}</option>@endforeach</select>
+    <button class="btn btn-primary">Search</button>@if($filtering)<a class="btn btn-ghost" data-allowed="1" href="{{ route('admin.knowledge.index', array_filter(['folder' => $folder?->id])) }}">Clear</a>@endif</form>
+@if($folders->isNotEmpty())<div class="kb-folders">@foreach($folders as $x)<a class="kb-folder" data-allowed="1" href="{{ route('admin.knowledge.index', ['folder' => $x['folder']->id]) }}"><x-icon :name="$x['folder']->restricted ? 'lock' : 'folder'" :size="22"/><span><b>{{ $x['folder']->name }}</b>@if($x['folder']->description)<small>{{ $x['folder']->description }}</small>@endif</span><i>{{ $x['n'] }}</i></a>@endforeach</div>@endif
+@if($tiles->isNotEmpty())<div class="kb-tiles">@foreach($tiles as $i)<article class="kb-tile">
+    <a class="kb-pic {{ $i->kind === 'color' ? 'is-color' : '' }}" data-allowed="1" href="{{ $i->activityUrl() }}" @if($i->kind === 'color') style="background:{{ $i->hex }}" @endif aria-label="{{ $i->title }}">@if($i->kind !== 'color')<img src="{{ route('admin.knowledge.file', [$i, 'look' => 1, 'v' => $i->version]) }}" alt="" loading="lazy">@endif</a>
+    <div><a data-allowed="1" href="{{ $i->activityUrl() }}"><b>{{ $i->title }}</b></a>@if($i->kind === 'color')<button type="button" class="kb-copy" data-text="{{ strtoupper($i->hex) }}">{{ strtoupper($i->hex) }}</button>@else<small>{{ strtoupper(pathinfo($i->current->file_name, PATHINFO_EXTENSION)) }}, {{ $i->current->readable_size }}</small>@endif @if($i->status !== 'official')<span class="badge {{ $i->badge[1] }}">{{ $i->badge[0] }}</span>@endif</div>
+    @include('admin.knowledge.star', ['on' => in_array($i->id, $favourites)])</article>@endforeach</div>@endif
+@if($rows->isNotEmpty())<div class="card">@foreach($rows as $i)<div class="list-row"><span class="note-ico"><x-icon :name="$i->icon" :size="18"/></span><a class="grow" data-allowed="1" href="{{ $i->activityUrl() }}"><b>{{ $i->title }}</b><small>{{ collect([$kinds[$i->kind][0], $i->current?->file_name ? $i->current->readable_size : null, $filtering || ! $folder ? $i->folder->name : null, $i->department, 'version '.$i->version, $i->updated_at->format('j M Y')])->filter()->implode(' · ') }}</small></a>@if($i->status !== 'official')<span class="badge {{ $i->badge[1] }}">{{ $i->badge[0] }}</span>@endif @include('admin.knowledge.star', ['on' => in_array($i->id, $favourites)])</div>@endforeach</div>@endif
+@if($items->isEmpty() && ($filtering || $folder && $folders->isEmpty()))<div class="card"><div class="empty"><x-icon name="book" :size="36"/><b>{{ $filtering ? 'Nothing found' : 'This folder is empty' }}</b>@if(! $filtering && $add)<span>Use "Add" to put the first entry here.</span>@endif</div></div>@endif
+@if(! $items->isEmpty() || $filtering)<div class="pagination-wrap">{{ $items->links() }}</div>@endif
+@if(! $folder && ! $filtering && $folders->isEmpty() && $items->isEmpty())<div class="card"><div class="empty"><x-icon name="lock" :size="36"/><b>Nothing is open to you yet</b><span>Ask the administrator for access.</span></div></div>@endif
+@if($edit && ! $filtering)<div class="kb-manage">
+    <details class="card box"><summary><x-icon name="plus" :size="17"/> {{ $folder ? 'Add a folder inside '.$folder->name : 'Add a main category' }}</summary><div class="card-body">@include('admin.knowledge.folder-form', ['f' => new \App\Models\KnowledgeFolder, 'in' => $folder?->id])</div></details>
+    @if($folder)<details class="card box"><summary><x-icon name="pen" :size="17"/> Change this folder</summary><div class="card-body">@include('admin.knowledge.folder-form', ['f' => $folder, 'in' => null])
+        @if($library->can('delete', $folder))<form style="margin-top:14px" method="POST" data-allowed="1" action="{{ route('admin.knowledge.folders.destroy', $folder) }}" data-confirm="Delete the folder {{ $folder->name }}?">@csrf @method('DELETE')<button class="btn btn-ghost btn-sm"><x-icon name="trash" :size="15"/> Delete the empty folder</button></form>@endif</div></details>@endif</div>@endif
+@endsection

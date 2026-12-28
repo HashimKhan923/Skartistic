@@ -21,7 +21,8 @@ class Access
         $needed = self::forRoute((string) $route->getName(), $route->parameters(), $request->method());
         if ($needed && $request->allFiles()) {
             $section = Str::before($needed[0], '.');
-            if (in_array('upload', config("access.sections.$section.actions"))) {
+            // In the Knowledge Base each folder decides who may upload
+            if ($section !== 'knowledge' && in_array('upload', config("access.sections.$section.actions"))) {
                 $needed[] = "$section.upload";
             }
         }

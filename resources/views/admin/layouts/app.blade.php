@@ -55,6 +55,9 @@
             ['Bugs', 'bug', 'route' => 'admin.bugs.index', 'is' => 'admin.bugs.*'],
             ['Releases', 'rocket', 'route' => 'admin.releases.index', 'is' => 'admin.releases.*'],
         ],
+        'Knowledge' => [
+            ['Knowledge Base', 'book', 'route' => 'admin.knowledge.index', 'is' => 'admin.knowledge.*'],
+        ],
         'Finance' => [
             ['Finance Overview', 'trending', 'route' => 'admin.finance.home', 'is' => 'admin.finance.home'],
             ['Accounts', 'wallet', 'route' => 'admin.finance.accounts.index', 'is' => ['admin.finance.accounts.*', 'admin.finance.transfer.*']],
@@ -211,7 +214,7 @@
     </div>
 </main>
 
-@foreach(['mail', 'search', 'receipt', 'check-square', 'folder', 'users', 'layers', 'pen', 'palette', 'file', 'file-text', 'user', 'calculator', 'graduation-cap', 'plus', 'check', 'x', 'copy', 'trash', 'clock', 'alert', 'activity', 'badge-check', 'shield', 'wallet', 'handshake', 'dollar', 'target', 'lock', 'server', 'refresh', 'bug', 'rocket', 'database'] as $sprite)
+@foreach(['mail', 'search', 'receipt', 'check-square', 'folder', 'users', 'layers', 'pen', 'palette', 'file', 'file-text', 'user', 'calculator', 'graduation-cap', 'plus', 'check', 'x', 'copy', 'trash', 'clock', 'alert', 'activity', 'badge-check', 'shield', 'wallet', 'handshake', 'dollar', 'target', 'lock', 'server', 'refresh', 'bug', 'rocket', 'database', 'book'] as $sprite)
 <template id="ic-{{ $sprite }}"><x-icon :name="$sprite" :size="17"/></template>
 @endforeach
 <script src="{{ \App\Support\Asset::url('js/admin.js') }}"></script>

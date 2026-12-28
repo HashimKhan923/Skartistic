@@ -148,6 +148,27 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/live-activity', [Team\MonitorController::class, 'index'])->name('monitoring.index');
         Route::get('/live-activity/data', [Team\MonitorController::class, 'data'])->name('monitoring.data');
 
+        // Knowledge Base. Every step asks App\Support\Library about the folder or entry.
+        Route::prefix('knowledge')->name('knowledge.')->controller(Team\KnowledgeController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/create', 'create')->name('create');
+            Route::post('/', 'store')->name('store');
+            Route::post('/folders', 'folder')->name('folders.store');
+            Route::put('/folders/{folder}', 'folder')->whereNumber('folder')->name('folders.update');
+            Route::delete('/folders/{folder}', 'dropFolder')->whereNumber('folder')->name('folders.destroy');
+            Route::get('/access', 'access')->name('access');
+            Route::post('/access', 'rule')->name('access.store');
+            Route::delete('/access/{rule}', 'dropRule')->whereNumber('rule')->name('access.destroy');
+            Route::get('/{item}', 'show')->whereNumber('item')->name('show');
+            Route::get('/{item}/edit', 'edit')->whereNumber('item')->name('edit');
+            Route::put('/{item}', 'update')->whereNumber('item')->name('update');
+            Route::delete('/{item}', 'destroy')->whereNumber('item')->name('destroy');
+            Route::get('/{item}/file', 'file')->whereNumber('item')->name('file');
+            Route::post('/{item}/favourite', 'favourite')->whereNumber('item')->name('favourite');
+            Route::post('/{item}/status', 'status')->whereNumber('item')->name('status');
+            Route::post('/{item}/restore', 'restore')->whereNumber('item')->name('restore');
+        });
+
         // Bugs, releases and backups
         Route::prefix('bugs')->name('bugs.')->controller(Team\BugController::class)->group(function () {
             Route::get('/', 'index')->name('index');
