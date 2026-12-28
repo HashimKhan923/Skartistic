@@ -171,6 +171,7 @@ class WorkController extends Controller
             'projects' => [
                 'name' => 'required|string|max:255', 'client_id' => 'nullable|exists:clients,id', 'status' => 'required|in:'.implode(',', array_keys(Project::STATUSES)),
                 'start_date' => 'nullable|date', 'deadline' => 'nullable|date', 'description' => 'nullable|string|max:5000',
+                'contract_value' => 'nullable|numeric|min:0|max:9999999999', 'contract_currency' => ['nullable', Rule::in(config('documents.currencies'))],
             ],
             'tasks' => [
                 'title' => 'required|string|max:255', 'project_id' => 'nullable|exists:projects,id', 'status' => 'required|in:'.implode(',', array_keys(Task::STATUSES)),
@@ -183,6 +184,11 @@ class WorkController extends Controller
         $user = $request->user();
         if ($module === 'clients' && $record && ! $user->allowed('clients.sensitive')) {
             $data = array_diff_key($data, array_flip(Client::SENSITIVE));
+        }
+        if ($module === 'projects' && ! $user->allowed('finance.view')) {
+            unset($data['contract_value'], $data['contract_currency']);
+        } elseif ($module === 'projects') {
+            $data['contract_currency'] ??= $record?->contract_currency ?? 'PKR';
         }
         if ($module === 'tasks' && ! $user->allowed('tasks.assign')) {
             unset($data['assigned_to']);

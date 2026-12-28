@@ -14,6 +14,8 @@ use Illuminate\Support\Facades\DB;
 /** Sensitive actions either happen now or wait for a second person. */
 class Approvals
 {
+    private const FINANCE = ['payout', 'refund', 'note', 'journal', 'void'];
+
     /** @return array<string, bool> */
     public static function rules(): array
     {
@@ -50,6 +52,10 @@ class Approvals
         }
         if ($approval->action === 'delete') {
             return $approval->subject && $user->allowed($approval->subject->accessSection().'.delete') && $approval->subject->isVisibleTo($user);
+        }
+
+        if (in_array($approval->action, self::FINANCE)) {
+            return $approval->subject && $user->allowed('finance.approve');
         }
 
         return $user->allowed($approval->action === 'role' ? 'access.settings' : 'access.edit')
@@ -131,7 +137,7 @@ class Approvals
                 AccessGrant::create($payload + ['user_id' => $subject->getKey(), 'granted_by' => $by->id]);
                 break;
             default:
-                throw new \LogicException("Unknown approval action $action");
+                Finance::perform($action, $subject, $payload);
         }
     }
 

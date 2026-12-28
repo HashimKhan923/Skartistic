@@ -8,8 +8,8 @@ return [
         'invoice' => [
             'label' => 'Invoice', 'plural' => 'Invoices', 'prefix' => 'INV', 'icon' => 'receipt', 'heading' => 'Invoice',
             'priced' => true, 'due_label' => 'Due date',
-            'statuses' => ['draft' => 'Draft', 'pending' => 'Pending', 'unpaid' => 'Unpaid', 'paid' => 'Paid'],
-            'open' => ['pending', 'unpaid'], 'open_label' => 'Awaiting payment',
+            'statuses' => ['draft' => 'Draft', 'pending' => 'Pending', 'unpaid' => 'Unpaid', 'partial' => 'Partly paid', 'paid' => 'Paid'],
+            'open' => ['pending', 'unpaid', 'partial'], 'open_label' => 'Awaiting payment',
             'cards' => ['paid', 'unpaid', 'pending'],
             'extra' => ['payment', 'notes'],
         ],

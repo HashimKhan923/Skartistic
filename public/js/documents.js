@@ -112,7 +112,10 @@
         (t.disc||t.tax)&&el('div',{},[el('span',{text:'Subtotal'}),el('b',{text:fmt(t.sub)})]),
         t.disc&&el('div',{},[el('span',{text:'Discount'+((d.discount_type||'percent')==='percent'?' ('+n(d.discount)+'%)':'')}),el('b',{text:'- '+fmt(t.disc)})]),
         t.tax&&el('div',{},[el('span',{text:'Tax ('+n(d.tax)+'%)'}),el('b',{text:fmt(t.tax)})]),
-        el('div',{class:'sum'},[el('span',{text:'Total'}),el('b',{text:v.currency+' '+fmt(t.total)})])]));
+        el('div',{class:'sum'},[el('span',{text:'Total'}),el('b',{text:v.currency+' '+fmt(t.total)})]),
+        cfg.adjusted&&el('div',{},[el('span',{text:cfg.adjusted<0?'Credit':'Added by debit note'}),el('b',{text:(cfg.adjusted<0?'- ':'')+fmt(Math.abs(cfg.adjusted))})]),
+        cfg.received&&el('div',{},[el('span',{text:'Received'}),el('b',{text:'- '+fmt(cfg.received)})]),
+        (cfg.received||cfg.adjusted)&&el('div',{},[el('span',{text:'Balance due'}),el('b',{text:v.currency+' '+fmt(r2(t.total+cfg.adjusted-cfg.received))})])]));
       if((d.payment||'').trim())text(d.payment,el('h3',{text:'Payment details'}));
       if((d.notes||'').trim())text(d.notes,el('h3',{text:'Notes and terms'}));
       $('#ed-total').textContent=v.currency+' '+fmt(t.total);

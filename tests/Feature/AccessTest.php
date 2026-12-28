@@ -10,32 +10,6 @@ uses(RefreshDatabase::class);
 
 beforeEach(fn () => Http::fake());
 
-function boss(): User
-{
-    $user = User::factory()->create();
-    $user->forceFill(['role_id' => Role::where('is_super', true)->value('id'), 'role' => 'admin'])->save();
-
-    return $user->fresh();
-}
-
-function member(array $permissions, array $scopes = []): User
-{
-    static $n = 0;
-    $role = Role::create(['name' => 'Role '.++$n, 'permissions' => $permissions, 'scopes' => $scopes]);
-    $user = User::factory()->create();
-    $user->forceFill(['role_id' => $role->id, 'role' => 'staff'])->save();
-
-    return $user->fresh();
-}
-
-function invoiceFor(?Project $project = null, array $over = []): Document
-{
-    static $n = 0;
-
-    return Document::create($over + ['type' => 'invoice', 'number' => 'INV-T-'.++$n, 'client_name' => 'Acme', 'status' => 'pending', 'issue_date' => today(), 'currency' => 'PKR',
-        'project_id' => $project?->id, 'data' => ['items' => [['name' => 'Site', 'qty' => 1, 'price' => 98765]], 'payment' => 'BANK-SECRET']]);
-}
-
 /* ── Who gets in ── */
 
 it('keeps full access for an admin account from before roles existed', function () {

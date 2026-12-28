@@ -52,7 +52,7 @@ a.doc-card:hover{transform:translateY(-4px);box-shadow:var(--a-shadow-lg)}
 .det-foot{display:flex;align-items:flex-end;gap:16px;margin-top:auto;padding-top:18px;border-top:1px solid rgba(255,255,255,.22)}
 .det-ico{width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.4);display:flex;align-items:center;justify-content:center;color:#fff;transition:background .2s}
 .det-ico:hover{background:rgba(255,255,255,.18)}
-.det-main{min-height:46px;padding:0 24px;border:0;border-radius:24px;background:#fff;color:#2c2464;font:600 14px var(--font-ui);cursor:pointer}
+.det-main{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 24px;border:0;border-radius:24px;background:#fff;color:#2c2464;font:600 14px var(--font-ui);cursor:pointer}
 .det-main:hover{background:#ece9ff}
 .doc-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:12px;scroll-margin-top:90px}
 .doc-tabs a{padding:0 17px;min-height:40px;display:flex;align-items:center;border-radius:20px;font-size:13.5px;font-weight:600;color:var(--a-muted);white-space:nowrap;transition:background .2s,color .2s}

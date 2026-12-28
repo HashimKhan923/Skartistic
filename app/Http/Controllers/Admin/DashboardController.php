@@ -7,17 +7,23 @@ use App\Models\Activity;
 use App\Models\Approval;
 use App\Models\AuditLead;
 use App\Models\BlogPost;
+use App\Models\Budget;
 use App\Models\Career;
 use App\Models\Client;
+use App\Models\ComplianceItem;
 use App\Models\Contact;
 use App\Models\Document;
+use App\Models\Expense;
 use App\Models\Page;
 use App\Models\PageView;
+use App\Models\Payment;
+use App\Models\PaymentAllocation;
 use App\Models\Portfolio;
 use App\Models\Project;
 use App\Models\Service;
 use App\Models\Task;
 use App\Models\TeamMember;
+use App\Models\Vendor;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -99,7 +105,7 @@ class DashboardController extends Controller
             'completed'       => Project::visibleTo($user)->where('status', 'completed')->count(),
             'tasks'           => Task::visibleTo($user)->where('status', '!=', 'done')->count(),
             'invoices'        => (int) $invoices->sum(),
-            'unpaid'          => (int) (($invoices['unpaid'] ?? 0) + ($invoices['pending'] ?? 0)),
+            'unpaid'          => (int) $invoices->only(Document::OPEN)->sum(),
             'quotations'      => $this->docs('quotation')->count(),
             'open_quotations' => $this->docs('quotation')->whereIn('status', ['draft', 'sent'])->count(),
             'unread'          => $user->allowed('messages.view') ? Contact::where('is_read', false)->count() : 0,
@@ -109,22 +115,25 @@ class DashboardController extends Controller
     /** Currencies are never added together, so each one gets its own figures. */
     private function money(Carbon $start, Carbon $end): array
     {
-        $invoices = $this->docs('invoice')->where('status', '!=', 'draft')->get(['status', 'currency', 'total', 'paid_at', 'due_date']);
+        $invoices = $this->docs('invoice')->where('status', '!=', 'draft')->get(['id', 'type', 'status', 'currency', 'total', 'received', 'adjusted', 'due_date']);
+        // What was really received, by payment date. Refunds count against it.
+        $received = PaymentAllocation::active()->whereIn('document_id', $invoices->pluck('id'))->with('payment:id,kind,date,currency')->get()
+            ->map(fn ($a) => ['currency' => $a->payment->currency, 'date' => $a->payment->date, 'amount' => $a->payment->kind === 'refund' ? -$a->amount : (float) $a->amount])->groupBy('currency');
         $months = collect(range(11, 0))->map(fn ($i) => now()->startOfMonth()->subMonthsNoOverflow($i));
 
-        return $invoices->groupBy('currency')->sortByDesc(fn ($group) => $group->count())->map(function ($group, $currency) use ($start, $end, $months) {
-            $paid = $group->where('status', 'paid');
-            $open = $group->whereIn('status', ['pending', 'unpaid']);
+        return $invoices->groupBy('currency')->sortByDesc(fn ($group) => $group->count())->map(function ($group, $currency) use ($start, $end, $months, $received) {
+            $paid = $received[$currency] ?? collect();
+            $open = $group->whereIn('status', Document::OPEN);
 
             return [
                 'currency'    => $currency,
-                'revenue'     => round((float) $paid->sum('total'), 2),
-                'paid'        => round((float) $paid->filter(fn ($d) => $d->paid_at?->between($start, $end))->sum('total'), 2),
-                'outstanding' => round((float) $open->sum('total'), 2),
-                'overdue'     => round((float) $open->filter(fn ($d) => $d->due_date?->lt(today()))->sum('total'), 2),
+                'revenue'     => round((float) $paid->sum('amount'), 2),
+                'paid'        => round((float) $paid->filter(fn ($p) => $p['date']->between($start, $end))->sum('amount'), 2),
+                'outstanding' => round((float) $open->sum('balance'), 2),
+                'overdue'     => round((float) $open->filter(fn ($d) => $d->is_overdue)->sum('balance'), 2),
                 'months'      => $months->map(fn ($m) => [
                     'label' => $m->format('M'), 'full' => $m->format('F Y'),
-                    'value' => round((float) $paid->filter(fn ($d) => $d->paid_at?->isSameMonth($m))->sum('total'), 2),
+                    'value' => round((float) $paid->filter(fn ($p) => $p['date']->isSameMonth($m))->sum('amount'), 2),
                 ])->all(),
             ];
         })->values()->all();
@@ -225,8 +234,18 @@ class DashboardController extends Controller
         foreach ($inbox ? AuditLead::where('is_read', false)->latest()->take(10)->get() : [] as $l) {
             $items->push(['key' => "lead-$l->id", 'icon' => 'search', 'tone' => 'info', 'title' => 'Audit request from '.$l->name, 'sub' => $l->website_url, 'at' => $l->created_at->toIso8601String(), 'url' => route('admin.audit-leads.show', $l, false)]);
         }
-        foreach ($this->docs('invoice')->whereIn('status', ['pending', 'unpaid'])->whereDate('due_date', '<', today())->orderBy('due_date')->take(10)->get() as $d) {
-            $items->push(['key' => "overdue-$d->id-".$d->due_date->format('Ymd'), 'icon' => 'receipt', 'tone' => 'bad', 'title' => $d->number.' is overdue', 'sub' => $d->client_name.($amounts ? ', '.$d->currency.' '.number_format((float) $d->total, 2) : ''), 'at' => $d->due_date->toIso8601String(), 'url' => $d->activityUrl()]);
+        foreach ($this->docs('invoice')->whereIn('status', Document::OPEN)->whereDate('due_date', '<', today())->orderBy('due_date')->take(10)->get() as $d) {
+            $items->push(['key' => "overdue-$d->id-".$d->due_date->format('Ymd'), 'icon' => 'receipt', 'tone' => 'bad', 'title' => $d->number.' is overdue', 'sub' => $d->client_name.($amounts ? ', '.$d->currency.' '.number_format($d->balance, 2).' open' : ''), 'at' => $d->due_date->toIso8601String(), 'url' => $d->activityUrl()]);
+        }
+        foreach (Expense::readableBy($user)->owed()->whereDate('due_date', '<=', today()->addDays(3))->orderBy('due_date')->take(10)->get() as $e) {
+            $late = $e->due_date->lt(today());
+            $items->push(['key' => "payable-$e->id-".$e->due_date->format('Ymd').($late ? 'l' : ''), 'icon' => 'wallet', 'tone' => $late ? 'bad' : 'warn', 'title' => $e->title, 'sub' => ($late ? 'Payment overdue, ' : 'To pay by '.$e->due_date->format('j M').', ').$e->currency.' '.number_format($e->balance, 2), 'at' => $e->due_date->toIso8601String(), 'url' => $e->activityUrl()]);
+        }
+        foreach ($user->allowed('budgets.view') ? Budget::with(['account.parent', 'project'])->where(fn ($q) => $q->whereNull('month')->orWhereDate('month', today()->startOfMonth()))->get()->filter(fn ($b) => $b->spent > (float) $b->amount)->take(10) : [] as $b) {
+            $items->push(['key' => "budget-$b->id-".(int) $b->amount, 'icon' => 'target', 'tone' => 'bad', 'title' => $b->label.' is over budget', 'sub' => $b->currency.' '.number_format($b->spent, 2).' of '.number_format((float) $b->amount, 2), 'at' => now()->startOfDay()->toIso8601String(), 'url' => route('admin.finance.budgets.index', [], false)]);
+        }
+        foreach ($user->allowed('compliance.view') ? ComplianceItem::where('status', '!=', 'completed')->whereDate('due_date', '<=', today()->addDays(14))->orderBy('due_date')->take(10)->get() : [] as $c) {
+            $items->push(['key' => "compliance-$c->id-".$c->due_date->format('Ymd').($c->is_overdue ? 'l' : ''), 'icon' => 'lock', 'tone' => $c->is_overdue ? 'bad' : 'warn', 'title' => $c->title, 'sub' => ($c->is_overdue ? 'Was due ' : 'Due ').$c->due_date->format('j M Y'), 'at' => $c->due_date->toIso8601String(), 'url' => $c->activityUrl()]);
         }
         foreach (Task::visibleTo($user)->where('status', '!=', 'done')->whereDate('due_date', '<=', today())->orderBy('due_date')->take(10)->get() as $t) {
             $late = $t->due_date->lt(today());
@@ -260,6 +279,10 @@ class DashboardController extends Controller
         $add('Document', 'receipt', Document::visibleInAnyType($user), ['number', 'client_name', 'title'], fn ($r) => ['label' => trim($r->number.' '.$r->client_name), 'url' => $r->activityUrl()]);
         $add('Project', 'folder', Project::visibleTo($user), ['name'], fn ($r) => ['label' => $r->name, 'url' => $r->activityUrl()]);
         $add('Task', 'check-square', Task::visibleTo($user), ['title'], fn ($r) => ['label' => $r->title, 'url' => $r->activityUrl()]);
+        $add('Expense', 'wallet', Expense::readableBy($user), ['title', 'reference'], fn ($r) => ['label' => $r->number.' '.$r->title, 'url' => $r->activityUrl()]);
+        $add('Vendor', 'handshake', $user->allowed('expenses.edit') ? Vendor::query() : null, ['name', 'business_name', 'email'], fn ($r) => ['label' => $r->name, 'url' => $r->activityUrl()]);
+        $add('Payment', 'dollar', $see('income', Payment::class)?->with('client:id,name')->where('kind', '!=', 'out'), ['reference', 'notes'], fn ($r) => ['label' => trim($r->number.' '.$r->client?->name), 'url' => route('admin.finance.income.show', $r, false)]);
+        $add('Legal and tax', 'lock', $see('compliance', ComplianceItem::class), ['title', 'reference', 'authority'], fn ($r) => ['label' => $r->title, 'url' => $r->activityUrl()]);
         $add('Message', 'mail', $see('messages', Contact::class), ['name', 'email', 'subject'], fn ($r) => ['label' => trim($r->name.' '.$r->subject), 'url' => route('admin.contacts.show', $r, false)]);
         $add('Service', 'layers', $see('pages', Service::class), ['title'], fn ($r) => ['label' => $r->title, 'url' => route('admin.services.edit', $r, false)]);
         $add('Blog post', 'pen', $see('blog', BlogPost::class), ['title'], fn ($r) => ['label' => $r->title, 'url' => route('admin.blog.edit', $r, false)]);

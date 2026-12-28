@@ -45,3 +45,31 @@ function something()
 {
     // ..
 }
+
+/* Shared by the admin tests */
+
+function boss(): App\Models\User
+{
+    $user = App\Models\User::factory()->create();
+    $user->forceFill(['role_id' => App\Models\Role::where('is_super', true)->value('id'), 'role' => 'admin'])->save();
+
+    return $user->fresh();
+}
+
+function member(array $permissions, array $scopes = []): App\Models\User
+{
+    static $n = 0;
+    $role = App\Models\Role::create(['name' => 'Role '.++$n, 'permissions' => $permissions, 'scopes' => $scopes]);
+    $user = App\Models\User::factory()->create();
+    $user->forceFill(['role_id' => $role->id, 'role' => 'staff'])->save();
+
+    return $user->fresh();
+}
+
+function invoiceFor(?App\Models\Project $project = null, array $over = []): App\Models\Document
+{
+    static $n = 0;
+
+    return App\Models\Document::create($over + ['type' => 'invoice', 'number' => 'INV-T-'.++$n, 'client_name' => 'Acme', 'status' => 'pending', 'issue_date' => today(), 'currency' => 'PKR',
+        'project_id' => $project?->id, 'data' => ['items' => [['name' => 'Site', 'qty' => 1, 'price' => 98765]], 'payment' => 'BANK-SECRET']]);
+}

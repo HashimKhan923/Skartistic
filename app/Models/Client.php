@@ -16,6 +16,11 @@ class Client extends Model
 
     protected $fillable = ['name', 'company', 'email', 'phone', 'address', 'notes'];
 
+    protected static function booted(): void
+    {
+        static::deleting(fn ($client) => \App\Support\Finance::guardDelete($client));
+    }
+
     public function projects()
     {
         return $this->hasMany(Project::class);

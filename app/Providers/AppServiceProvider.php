@@ -22,6 +22,8 @@ class AppServiceProvider extends ServiceProvider
         Relation::morphMap([
             'client' => Models\Client::class, 'project' => Models\Project::class, 'task' => Models\Task::class,
             'document' => Models\Document::class, 'user' => Models\User::class, 'role' => Models\Role::class,
+            'expense' => Models\Expense::class, 'payment' => Models\Payment::class, 'journal_entry' => Models\JournalEntry::class, 'invoice_adjustment' => Models\InvoiceAdjustment::class,
+            'ledger_account' => Models\LedgerAccount::class, 'compliance' => Models\ComplianceItem::class,
         ]);
 
         // @can('invoice.view') asks the same question as the middleware

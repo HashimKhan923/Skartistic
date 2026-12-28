@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\FrontendController;
+use App\Http\Controllers\Admin\Finance;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\SettingsController;
@@ -140,9 +141,81 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/audit-log/export', [AuditController::class, 'export'])->name('audit.export');
 
         // Private files on clients and projects
-        Route::post('/files/{type}/{id}', [FileController::class, 'store'])->whereIn('type', ['client', 'project'])->whereNumber('id')->name('files.store');
+        Route::post('/files/{type}/{id}', [FileController::class, 'store'])->whereIn('type', ['client', 'project', 'expense', 'compliance'])->whereNumber('id')->name('files.store');
         Route::get('/files/{file:uuid}', [FileController::class, 'download'])->name('files.download');
         Route::delete('/files/{file:uuid}', [FileController::class, 'destroy'])->name('files.destroy');
+
+        // Finance
+        Route::prefix('finance')->name('finance.')->group(function () {
+            Route::get('/', [Finance\OverviewController::class, 'index'])->name('home');
+            Route::controller(Finance\AccountController::class)->group(function () {
+                Route::get('/accounts', 'index')->name('accounts.index');
+                Route::post('/accounts', 'store')->name('accounts.store');
+                Route::get('/accounts/{account}', 'show')->whereNumber('account')->name('accounts.show');
+                Route::put('/accounts/{account}', 'update')->whereNumber('account')->name('accounts.update');
+                Route::get('/accounts/{account}/reconcile', 'reconcile')->whereNumber('account')->name('accounts.reconcile');
+                Route::post('/accounts/{account}/reconcile', 'saveReconciliation')->whereNumber('account')->name('accounts.reconcile.store');
+                Route::delete('/accounts/reconciliations/{reconciliation}', 'undoReconciliation')->name('accounts.unreconcile');
+                Route::post('/categories', 'storeCategory')->name('categories.store');
+                Route::put('/categories/{account}', 'updateCategory')->whereNumber('account')->name('categories.update');
+                Route::get('/ledger', 'ledger')->name('ledger.index');
+                Route::get('/ledger/{entry}', 'entry')->whereNumber('entry')->name('ledger.show');
+                Route::post('/ledger/{entry}/reverse', 'reverse')->whereNumber('entry')->name('ledger.reverse');
+                Route::get('/transfer', 'transferForm')->name('transfer.create');
+                Route::post('/transfer', 'transfer')->name('transfer.store');
+                Route::get('/manual-entry', 'journalForm')->name('journal.create');
+                Route::post('/manual-entry', 'journal')->name('journal.store');
+            });
+            Route::controller(Finance\IncomeController::class)->group(function () {
+                Route::get('/receivables', 'receivables')->name('receivables');
+                Route::get('/income', 'index')->name('income.index');
+                Route::get('/income/create', 'create')->name('income.create');
+                Route::post('/income', 'store')->name('income.store');
+                Route::get('/income/{payment}', 'show')->whereNumber('payment')->name('income.show');
+                Route::post('/income/{payment}/use', 'allocate')->whereNumber('payment')->name('income.allocate');
+                Route::delete('/income/used/{allocation}', 'release')->whereNumber('allocation')->name('income.release');
+                Route::post('/income/{payment}/refund', 'refundPayment')->whereNumber('payment')->name('income.refund');
+                Route::delete('/income/{payment}', 'void')->whereNumber('payment')->name('income.void');
+                Route::get('/invoices/{document}', 'invoice')->whereNumber('document')->name('income.invoice');
+                Route::post('/invoices/{document}/refund', 'refundInvoice')->whereNumber('document')->name('income.invoice.refund');
+                Route::post('/invoices/{document}/notes', 'note')->whereNumber('document')->name('income.note');
+                Route::delete('/invoices/notes/{note}', 'voidNote')->whereNumber('note')->name('income.note.void');
+            });
+            foreach (['expenses' => 'expense', 'team' => 'team'] as $path => $kind) {
+                Route::prefix($path)->name("$path.")->controller(Finance\ExpenseController::class)->group(function () use ($kind) {
+                    Route::get('/', 'index')->defaults('kind', $kind)->name('index');
+                    Route::get('/create', 'create')->defaults('kind', $kind)->name('create');
+                    Route::post('/', 'store')->defaults('kind', $kind)->name('store');
+                    Route::get('/{expense}', 'show')->whereNumber('expense')->defaults('kind', $kind)->name('show');
+                    Route::get('/{expense}/edit', 'edit')->whereNumber('expense')->defaults('kind', $kind)->name('edit');
+                    Route::put('/{expense}', 'update')->whereNumber('expense')->defaults('kind', $kind)->name('update');
+                    Route::delete('/{expense}', 'destroy')->whereNumber('expense')->defaults('kind', $kind)->name('destroy');
+                    Route::post('/{expense}/pay', 'pay')->whereNumber('expense')->defaults('kind', $kind)->name('pay');
+                    Route::post('/{expense}/void', 'void')->whereNumber('expense')->defaults('kind', $kind)->name('void');
+                });
+            }
+            Route::get('/payables', [Finance\ExpenseController::class, 'payables'])->name('payables');
+            Route::resource('vendors', Finance\VendorController::class)->except(['show']);
+            Route::post('/budgets/copy', [Finance\PlanningController::class, 'copyBudgets'])->name('budgets.copy');
+            Route::controller(Finance\PlanningController::class)->group(function () {
+                Route::get('/budgets', 'budgets')->name('budgets.index');
+                Route::post('/budgets', 'saveBudget')->name('budgets.store');
+                Route::put('/budgets/{budget}', 'saveBudget')->name('budgets.update');
+                Route::delete('/budgets/{budget}', 'deleteBudget')->name('budgets.destroy');
+                Route::get('/assets', 'assets')->name('assets.index');
+                Route::get('/assets/create', 'assetForm')->name('assets.create');
+                Route::post('/assets', 'storeAsset')->name('assets.store');
+                Route::get('/assets/{asset}', 'asset')->whereNumber('asset')->name('assets.show');
+                Route::put('/assets/{asset}', 'updateAsset')->whereNumber('asset')->name('assets.update');
+                Route::put('/assets/{asset}/log', 'logAsset')->whereNumber('asset')->name('assets.log');
+                Route::put('/assets/{asset}/dispose', 'disposeAsset')->whereNumber('asset')->name('assets.dispose');
+                Route::delete('/assets/{asset}', 'removeAsset')->whereNumber('asset')->name('assets.destroy');
+            });
+            Route::resource('compliance', Finance\ComplianceController::class)->parameters(['compliance' => 'item']);
+            Route::get('/reports', [Finance\ReportController::class, 'index'])->name('reports.index');
+            Route::get('/reports/{report}', [Finance\ReportController::class, 'show'])->name('reports.show');
+            Route::get('/reports/{report}/{format}', [Finance\ReportController::class, 'export'])->whereIn('format', ['pdf', 'xlsx'])->name('reports.export');
+        });
 
         // Announcement bar
         Route::post('/announcements/enable', [AnnouncementController::class, 'enable'])->name('announcements.enable');

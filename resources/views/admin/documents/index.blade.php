@@ -8,8 +8,11 @@
     $total = $count();
     $peak = max(1, $months->max('n'));
     $filtered = collect($filters)->filter()->isNotEmpty();
-    $tone = ['paid' => 'badge-ok', 'accepted' => 'badge-ok', 'issued' => 'badge-ok', 'final' => 'badge-ok', 'unpaid' => 'badge-red', 'declined' => 'badge-red', 'pending' => 'badge-warn', 'sent' => 'badge-purple'];
+    $tone = ['paid' => 'badge-ok', 'accepted' => 'badge-ok', 'issued' => 'badge-ok', 'final' => 'badge-ok', 'unpaid' => 'badge-red', 'declined' => 'badge-red', 'pending' => 'badge-warn', 'partial' => 'badge-purple', 'sent' => 'badge-purple'];
     $me = auth()->user(); $may = fn ($a) => $me->allowed("$type.$a") && ($a === 'delete' || $a === 'edit' || $sensitive); $priced = $meta['priced'] && $sensitive;
+    $collect = $type === 'invoice' && $me->allowed('income.create');
+    $picks = fn ($d) => $type === 'invoice' ? Arr::except($meta['statuses'], ['partial', 'paid']) : $meta['statuses'];
+    $locked = fn ($d) => $type === 'invoice' && ((float) $d->received || (float) $d->adjusted);
     $money = fn ($d) => $d->currency.' '.number_format((float) $d->total, 2);
 @endphp
 @section('banner')
@@ -44,7 +47,7 @@
             <span class="open-av">{{ mb_strtoupper(mb_substr($d->client_name ?: '?', 0, 1)) }}</span>
             <span class="grow"><b>{{ $d->number }}</b><small>{{ $d->is_overdue ? 'Overdue '.trans_choice('{1} 1 day|[2,*] :count days', (int) $d->due_date->diffInDays(today())) : ($d->due_date ? 'Due '.$d->due_date->format('j M') : $d->issue_date?->format('j M Y')) }}</small></span>
             <span class="open-pill">{{ $meta['statuses'][$d->status] }}</span>
-            @if($priced)<span class="open-sum">{{ $money($d) }}</span>@endif
+            @if($priced)<span class="open-sum">{{ $locked($d) ? $d->currency.' '.number_format($d->balance, 2) : $money($d) }}</span>@endif
         </button>
         @empty
         <div class="open-none"><x-icon name="badge-check" :size="30"/><b>Nothing waiting</b><span>{{ $total ? 'You are up to date.' : 'Create your first '.strtolower($meta['label']).' to see it here.' }}</span></div>
@@ -66,11 +69,12 @@
                 @else<div style="grid-column:1/-1"><span>{{ Str::limit($d->data['subject'] ?? $d->title ?? 'No subject', 120) }}</span></div>@endif
             </div>@else<div class="det-items"><div style="grid-column:1/-1"><span>You can follow the status here. The contents are limited to people who may view sensitive information.</span></div></div>@endif
             <div class="det-foot">
-                @if($priced)<div><small>Total</small><b>{{ $money($d) }}</b></div>@endif
+                @if($priced)<div><small>Total</small><b>{{ $money($d) }}</b></div>@if($locked($d))<div><small>Still open</small><b>{{ $d->currency }} {{ number_format($d->balance, 2) }}</b></div>@endif @endif
                 <div class="row" style="margin-left:auto">
                     @if($sensitive)<a href="{{ route('admin.documents.edit', [$type, $d]) }}" class="det-ico" aria-label="Open"><x-icon name="{{ $may('edit') ? 'pen' : 'eye' }}" :size="17"/></a>@endif
                     @if($may('export'))<a href="{{ route('admin.documents.edit', [$type, $d, 'download' => 'pdf']) }}" class="det-ico" aria-label="Download PDF"><x-icon name="download" :size="17"/></a>@endif
-                    @php $next = ['pending' => 'paid', 'unpaid' => 'paid', 'sent' => 'accepted', 'draft' => array_key_exists('sent', $meta['statuses']) ? 'sent' : $meta['cards'][0]][$d->status] ?? null; @endphp
+                    @php $next = ['sent' => 'accepted', 'draft' => array_key_exists('sent', $meta['statuses']) ? 'sent' : $meta['cards'][0]][$d->status] ?? null; @endphp
+                    @if($collect && in_array($d->status, \App\Models\Document::OPEN))<a class="det-main" data-allowed="1" href="{{ route('admin.finance.income.create', ['invoice' => $d->id]) }}">Record payment</a>@endif
                     @if($next && $may('edit'))<form method="POST" action="{{ route('admin.documents.status', [$type, $d]) }}">@csrf @method('PATCH')<input type="hidden" name="status" value="{{ $next }}"><button class="det-main">Mark {{ strtolower($meta['statuses'][$next]) }}</button></form>@endif
                 </div>
             </div>
@@ -99,10 +103,11 @@
     @forelse($documents as $d)
     <div class="list-row">
         <span class="note-ico"><x-icon :name="$meta['icon']" :size="18"/></span>
-        <a class="grow" @if($sensitive) href="{{ route('admin.documents.edit', [$type, $d]) }}" @endif><b>{{ $d->number }}<span class="muted" style="font-weight:500">&ensp;{{ $d->client_name }}</span></b><small>{{ collect([$d->issue_date?->format('j M Y'), $d->title, $me->allowed('projects.view') ? $d->project?->name : null, $d->is_overdue ? 'Overdue since '.$d->due_date->format('j M') : null])->filter()->implode(' · ') }}</small></a>
+        <a class="grow" @if($sensitive) href="{{ route('admin.documents.edit', [$type, $d]) }}" @endif><b>{{ $d->number }}<span class="muted" style="font-weight:500">&ensp;{{ $d->client_name }}</span></b><small>{{ collect([$d->issue_date?->format('j M Y'), $d->title, $me->allowed('projects.view') ? $d->project?->name : null, $d->is_overdue ? 'Overdue since '.$d->due_date->format('j M') : null, $priced && $d->status === 'partial' ? $d->currency.' '.number_format($d->balance, 2).' still open' : null])->filter()->implode(' · ') }}</small></a>
         @if($priced)<b class="doc-sum">{{ $money($d) }}</b>@endif
-        @if(! $may('edit'))<span class="badge {{ $tone[$d->status] ?? 'badge-yellow' }}">{{ $meta['statuses'][$d->status] }}</span>@else<form method="POST" action="{{ route('admin.documents.status', [$type, $d]) }}">@csrf @method('PATCH')<select name="status" class="status-pick badge {{ $tone[$d->status] ?? 'badge-yellow' }}" onchange="this.form.requestSubmit()" aria-label="Status of {{ $d->number }}">@foreach($meta['statuses'] as $k => $l)<option value="{{ $k }}" @selected($d->status === $k)>{{ $l }}</option>@endforeach</select></form>@endif
+        @if(! $may('edit') || $locked($d))<span class="badge {{ $tone[$d->status] ?? 'badge-yellow' }}">{{ $meta['statuses'][$d->status] }}</span>@else<form method="POST" action="{{ route('admin.documents.status', [$type, $d]) }}">@csrf @method('PATCH')<select name="status" class="status-pick badge {{ $tone[$d->status] ?? 'badge-yellow' }}" onchange="this.form.requestSubmit()" aria-label="Status of {{ $d->number }}">@foreach($picks($d) as $k => $l)<option value="{{ $k }}" @selected($d->status === $k)>{{ $l }}</option>@endforeach</select></form>@endif
         <div class="row" style="gap:6px;flex-wrap:nowrap">
+            @if($type === 'invoice' && $d->status !== 'draft' && $me->allowed('income.view'))<a class="icon-btn" data-allowed="1" href="{{ route('admin.finance.income.invoice', $d) }}" aria-label="Payments on {{ $d->number }}" title="Payments"><x-icon name="dollar" :size="16"/></a>@endif
             @if($may('export'))<a class="icon-btn" href="{{ route('admin.documents.edit', [$type, $d, 'download' => 'pdf']) }}" aria-label="Download {{ $d->number }} as PDF" title="PDF"><x-icon name="download" :size="16"/></a>@endif
             @if($may('create'))<form method="POST" action="{{ route('admin.documents.duplicate', [$type, $d]) }}">@csrf<button class="icon-btn" aria-label="Duplicate {{ $d->number }}" title="Duplicate"><x-icon name="copy" :size="16"/></button></form>@endif
             @if($may('delete'))<form method="POST" action="{{ route('admin.documents.destroy', [$type, $d]) }}" data-confirm="Delete {{ $d->number }}?">@csrf @method('DELETE')<button class="icon-btn danger" aria-label="Delete {{ $d->number }}" title="Delete"><x-icon name="trash" :size="16"/></button></form>@endif

@@ -5,13 +5,13 @@
     $m = $meta['key'];
     $fields = [
         'clients' => [['name', 'Name', 'text', true], ['company', 'Company'], ['email', 'Email', 'email'], ['phone', 'Phone', 'tel'], ['address', 'Address', 'area'], ['notes', 'Private notes', 'area']],
-        'projects' => [['name', 'Project name', 'text', true], ['client_id', 'Client', $clients->mapWithKeys(fn ($c) => [$c->id => $c->name.($c->company ? ' ('.$c->company.')' : '')])->all()], ['status', 'Status', \App\Models\Project::STATUSES], ['start_date', 'Start date', 'date'], ['deadline', 'Deadline', 'date'], ['description', 'Description', 'area']],
+        'projects' => [['name', 'Project name', 'text', true], ['client_id', 'Client', $clients->mapWithKeys(fn ($c) => [$c->id => $c->name.($c->company ? ' ('.$c->company.')' : '')])->all()], ['status', 'Status', \App\Models\Project::STATUSES], ['start_date', 'Start date', 'date'], ['deadline', 'Deadline', 'date'], ['contract_value', 'Contract value', 'number'], ['contract_currency', 'Contract currency', array_combine(config('documents.currencies'), config('documents.currencies'))], ['description', 'Description', 'area']],
         'tasks' => [['title', 'Task', 'text', true], ['project_id', 'Project', $projects->pluck('name', 'id')->all()], ['status', 'Status', \App\Models\Task::STATUSES], ['priority', 'Priority', \App\Models\Task::PRIORITIES], ['due_date', 'Due date', 'date'], ['assigned_to', 'Assigned to', $team->mapWithKeys(fn ($u) => [$u->id => $u->name.($u->designation ? ' ('.$u->designation.')' : '')])->when($record->assignee, fn ($c) => $c->put($record->assignee->id, $record->assignee->name))->all()], ['notes', 'Notes', 'area']],
     ][$m];
     $me = auth()->user();
-    $hide = array_merge($m === 'clients' && $record->exists && ! $me->allowed('clients.sensitive') ? \App\Models\Client::SENSITIVE : [], $me->allowed('tasks.assign') ? [] : ['assigned_to'], $me->allowed('clients.view') ? [] : ['client_id'], $me->allowed('projects.view') ? [] : ['project_id']);
+    $hide = array_merge($m === 'clients' && $record->exists && ! $me->allowed('clients.sensitive') ? \App\Models\Client::SENSITIVE : [], $me->allowed('tasks.assign') ? [] : ['assigned_to'], $me->allowed('clients.view') ? [] : ['client_id'], $me->allowed('projects.view') ? [] : ['project_id'], $me->allowed('finance.view') ? [] : ['contract_value', 'contract_currency']);
     $fields = array_filter($fields, fn ($f) => ! in_array($f[0], $hide));
-    $defaults = ['status' => $m === 'projects' ? 'active' : 'todo', 'priority' => 'normal'];
+    $defaults = ['status' => $m === 'projects' ? 'active' : 'todo', 'priority' => 'normal', 'contract_currency' => 'PKR'];
 @endphp
 <div class="{{ $record->exists && $m !== 'tasks' ? 'work-grid' : '' }}">
 <form method="POST" action="{{ $record->exists ? route('admin.work.update', [$m, $record->id]) : route('admin.work.store', $m) }}" class="card" style="max-width:860px">
@@ -26,7 +26,7 @@
             @if(is_array($type))
             <select class="form-control" id="f-{{ $name }}" name="{{ $name }}" @if(str_ends_with($name, '_id') || $name === 'assigned_to') data-picker @if($name === 'client_id' && $me->allowed('clients.create')) data-new="quick-client" @endif @endif>@if(str_ends_with($name, '_id') || $name === 'assigned_to')<option value="">None</option>@endif @foreach($type as $k => $l)<option value="{{ $k }}" @selected((string) $value === (string) $k)>{{ $l }}</option>@endforeach</select>
             @elseif($type === 'area')<textarea class="form-control" id="f-{{ $name }}" name="{{ $name }}" rows="3" style="min-height:90px">{{ $value }}</textarea>
-            @else<input class="form-control" id="f-{{ $name }}" type="{{ $type }}" name="{{ $name }}" value="{{ $value }}" @required($req)>@endif
+            @else<input class="form-control" id="f-{{ $name }}" type="{{ $type }}" name="{{ $name }}" value="{{ $value }}" @if($type === 'number') step="0.01" min="0" inputmode="decimal" @endif @required($req)>@endif
         </div>
         @endforeach
         @if($m === 'projects' && $me->allowed('projects.assign') && $team->count())

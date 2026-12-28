@@ -1,5 +1,19 @@
 {{-- Everything linked to this client or project --}}
 <div class="work-side">
+    @if($m === 'projects' && $me->allowed('finance.view'))
+    @foreach(\App\Support\Reports::profitability($record->id) as $p)
+    @php $n = fn ($v) => $p['currency'].' '.number_format($v, 2); @endphp
+    <section class="card"><div class="card-head"><div class="card-title"><x-icon name="trending"/> Profit</div>@if($p['margin'] !== null)<span class="badge {{ $p['estimated'] < 0 ? 'badge-red' : 'badge-ok' }}">{{ $p['margin'] }}% margin</span>@endif</div>
+        <div class="card-body"><dl class="facts">@foreach(['Contract value' => $p['contract'], 'Invoiced' => $p['invoiced'], 'Received' => $p['received'], 'Outstanding' => $p['outstanding'], 'Team' => $p['team'], 'Outsourcing' => $p['outsourcing'], 'Other costs' => $p['other'], 'Total costs' => $p['costs'], 'Estimated profit' => $p['estimated'], 'Actual so far' => $p['actual']] as $k => $v)<div><dt>{{ $k }}</dt><dd>@if(in_array($k, ['Total costs', 'Estimated profit', 'Actual so far']))<b>{{ $n($v) }}</b>@else{{ $n($v) }}@endif</dd></div>@endforeach</dl></div>
+        @can('expenses.create')<div class="card-footer"><a class="btn btn-ghost btn-sm" data-allowed="1" href="{{ route('admin.finance.expenses.create', ['project' => $record->id]) }}"><x-icon name="plus" :size="15"/> Add cost</a></div>@endcan</section>
+    @endforeach
+    @endif
+    @if($m === 'clients' && $me->allowed('income.view'))
+    @php $pays = \App\Models\Payment::with(['allocations', 'refunds'])->where('client_id', $record->id)->whereIn('kind', ['receipt', 'refund'])->whereNull('voided_at')->latest('date')->latest('id')->get(); $credit = $pays->groupBy('currency')->map(fn ($g) => $g->sum('available'))->filter(); @endphp
+    <section class="card"><div class="card-head"><div class="card-title"><x-icon name="dollar"/> Payments</div>@can('income.create')<a class="btn btn-ghost btn-sm" data-allowed="1" href="{{ route('admin.finance.income.create', ['client' => $record->id]) }}">Record payment</a>@endcan</div>
+        @if($credit->isNotEmpty())<div class="card-body" style="padding-bottom:8px">Unused credit: <b>{{ $credit->map(fn ($v, $c) => $c.' '.number_format($v, 2))->implode(', ') }}</b></div>@endif
+        @forelse($pays->take(6) as $p)<a class="list-row" href="{{ route('admin.finance.income.show', $p) }}"><span class="grow"><b>{{ $p->number }}</b><small>{{ $p->date->format('j M Y') }}</small></span><b>{{ $p->kind === 'refund' ? '−' : '+' }} {{ $p->currency }} {{ number_format($p->amount, 2) }}</b></a>@empty<div class="empty">No payments from this client yet.</div>@endforelse</section>
+    @endif
     @if($m === 'projects' && $record->client && $me->allowed('clients.view'))
     <section class="card"><div class="card-head"><div class="card-title"><x-icon name="users"/> Client</div></div>
         <a class="list-row" href="{{ route('admin.work.edit', ['clients', $record->client_id]) }}"><span class="grow"><b>{{ $record->client->name }}</b><small>{{ $record->client->company ?: 'Open client record' }}</small></span><x-icon name="chevron-right" :size="16"/></a></section>

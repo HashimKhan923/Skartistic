@@ -30,5 +30,11 @@ return Application::configure(basePath: dirname(__DIR__))
 
     })
     ->withExceptions(function (Exceptions $exceptions) {
-        //
+        // Business rules ("only PKR 500 is still open") are shown to the person, not logged as faults
+        $exceptions->dontReport(\DomainException::class);
+        $exceptions->render(function (\DomainException $e, \Illuminate\Http\Request $request) {
+            if ($request->is('admin/*')) {
+                return $request->expectsJson() ? response()->json(['message' => $e->getMessage(), 'errors' => ['rule' => [$e->getMessage()]]], 422) : back()->withInput()->with('error', $e->getMessage());
+            }
+        });
     })->create();

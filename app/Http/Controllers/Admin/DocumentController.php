@@ -63,7 +63,7 @@ class DocumentController extends Controller
                 $query->where(fn ($w) => $w->where('number', 'like', $like)->orWhere('client_name', 'like', $like)->orWhere('title', 'like', $like));
             })
             ->when($filters['status'] ?? null, fn ($query, $status) => $status === 'overdue'
-                ? $query->whereIn('status', ['pending', 'unpaid'])->whereDate('due_date', '<', today())
+                ? $query->whereIn('status', Document::OPEN)->whereDate('due_date', '<', today())
                 : $query->where('status', $status))
             ->when($filters['currency'] ?? null, fn ($query, $currency) => $query->where('currency', $currency))
             ->when($filters['from'] ?? null, fn ($query, $from) => $query->whereDate('issue_date', '>=', $from))
@@ -131,7 +131,14 @@ class DocumentController extends Controller
     {
         $meta = $this->type($type);
         $document = $this->documents($type)->findOrFail($document);
-        $document->update($request->validate(['status' => ['required', Rule::in(array_keys($meta['statuses']))]]));
+        $status = $request->validate(['status' => ['required', Rule::in(array_keys($meta['statuses']))]])['status'];
+        if ($type === 'invoice' && in_array($status, ['paid', 'partial'])) {
+            // Money is recorded, not ticked
+            return $request->user()->allowed('income.create') && $document->status !== 'draft'
+                ? redirect()->route('admin.finance.income.create', ['invoice' => $document->id])
+                : back()->with('error', $document->status === 'draft' ? 'Issue the invoice first, then record the payment.' : 'An invoice becomes paid when its payment is recorded. Ask someone who records payments.');
+        }
+        $document->update(['status' => $status]);
 
         return back()->with('success', $document->number.' marked '.strtolower($meta['statuses'][$document->status]).'.');
     }
@@ -148,7 +155,7 @@ class DocumentController extends Controller
     public function duplicate(string $type, int $document)
     {
         $document = $this->find($type, $document);
-        $copy = $document->replicate(['paid_at', 'created_by']);
+        $copy = $document->replicate(['paid_at', 'created_by', 'received', 'adjusted']);
         $copy->number = Document::nextNumber($type);
         $copy->status = 'draft';
         $copy->issue_date = today();

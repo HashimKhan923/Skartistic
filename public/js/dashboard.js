@@ -71,8 +71,8 @@
     var m=data.money.filter(function(x){return x.currency===currency})[0]||data.money[0];currency=m.currency;
     if(data.money.length>1)data.money.forEach(function(x){cur.append(el('button',{type:'button',text:x.currency,'aria-pressed':String(x.currency===currency),onclick:function(){currency=x.currency;drawMoney()}}))});
     var row=el('div',{class:'money-row'});
-    [['Total revenue',m.revenue],['Paid in this period',m.paid],['Outstanding',m.outstanding],['Overdue',m.overdue]].forEach(function(r){row.append(el('div',{},[el('span',{text:r[0]}),el('b',{text:money(r[1],m.currency)})]))});
-    var c=el('div',{class:'chart'});host.append(row,c);chart(c,m.months,'bar','Monthly revenue in '+m.currency,function(v){return money(v,m.currency)});
+    [['Received on invoices',m.revenue],['Received in this period',m.paid],['Outstanding',m.outstanding],['Overdue',m.overdue]].forEach(function(r){row.append(el('div',{},[el('span',{text:r[0]}),el('b',{text:money(r[1],m.currency)})]))});
+    var c=el('div',{class:'chart'});host.append(row,c);chart(c,m.months,'bar','Received per month in '+m.currency,function(v){return money(v,m.currency)});
   }
   var ICONS={contact:'mail',auditlead:'search',client:'users',project:'folder',task:'check-square',invoice:'receipt',quotation:'calculator',proposal:'file-text',letterhead:'mail',internship:'graduation-cap'};
   var NAMES={contact:'Message',auditlead:'Audit request',internship:'Internship letter',letterhead:'Letter'};

@@ -45,6 +45,21 @@
             ['Internship Letters', 'graduation-cap'] + $docs('internship'),
             ['A4 Design', 'image', 'route' => 'admin.documents.designs', 'is' => 'admin.documents.designs'],
         ],
+        'Finance' => [
+            ['Finance Overview', 'trending', 'route' => 'admin.finance.home', 'is' => 'admin.finance.home'],
+            ['Accounts', 'wallet', 'route' => 'admin.finance.accounts.index', 'is' => ['admin.finance.accounts.*', 'admin.finance.transfer.*']],
+            ['Ledger', 'book', 'route' => 'admin.finance.ledger.index', 'is' => ['admin.finance.ledger.*', 'admin.finance.journal.*']],
+            ['Income', 'dollar', 'route' => 'admin.finance.income.index', 'is' => 'admin.finance.income.*'],
+            ['Receivables', 'clock', 'route' => 'admin.finance.receivables', 'is' => 'admin.finance.receivables'],
+            ['Expenses', 'cart', 'route' => 'admin.finance.expenses.index', 'is' => 'admin.finance.expenses.*'],
+            ['Payables', 'calendar', 'route' => 'admin.finance.payables', 'is' => 'admin.finance.payables'],
+            ['Team Payments', 'user', 'route' => 'admin.finance.team.index', 'is' => 'admin.finance.team.*'],
+            ['Vendors', 'handshake', 'route' => 'admin.finance.vendors.index', 'is' => 'admin.finance.vendors.*'],
+            ['Budgets', 'target', 'route' => 'admin.finance.budgets.index', 'is' => 'admin.finance.budgets.*'],
+            ['Fixed Assets', 'package', 'route' => 'admin.finance.assets.index', 'is' => 'admin.finance.assets.*'],
+            ['Legal & Tax', 'lock', 'route' => 'admin.finance.compliance.index', 'is' => 'admin.finance.compliance.*'],
+            ['Reports', 'bars', 'route' => 'admin.finance.reports.index', 'is' => 'admin.finance.reports.*'],
+        ],
         'Homepage' => [
             ['Announcement Bar', 'megaphone', 'route' => 'admin.announcements.index', 'is' => 'admin.announcements.*'],
             ['Section Headings', 'type', 'route' => 'admin.headings.index', 'is' => 'admin.headings.*'],
@@ -185,7 +200,7 @@
     </div>
 </main>
 
-@foreach(['mail', 'search', 'receipt', 'check-square', 'folder', 'users', 'layers', 'pen', 'palette', 'file', 'file-text', 'user', 'calculator', 'graduation-cap', 'plus', 'check', 'x', 'copy', 'trash', 'clock', 'alert', 'activity', 'badge-check', 'shield'] as $sprite)
+@foreach(['mail', 'search', 'receipt', 'check-square', 'folder', 'users', 'layers', 'pen', 'palette', 'file', 'file-text', 'user', 'calculator', 'graduation-cap', 'plus', 'check', 'x', 'copy', 'trash', 'clock', 'alert', 'activity', 'badge-check', 'shield', 'wallet', 'handshake', 'dollar', 'target', 'lock'] as $sprite)
 <template id="ic-{{ $sprite }}"><x-icon :name="$sprite" :size="17"/></template>
 @endforeach
 <script src="{{ \App\Support\Asset::url('js/admin.js') }}"></script>

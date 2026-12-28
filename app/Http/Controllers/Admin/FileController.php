@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Client;
+use App\Models\ComplianceItem;
+use App\Models\Expense;
 use App\Models\File;
 use App\Models\Project;
 use App\Support\Audit;
@@ -17,9 +19,10 @@ class FileController extends Controller
 {
     public function store(Request $request, string $type, int $id)
     {
-        $section = Str::plural($type);
+        $record = ['client' => Client::class, 'project' => Project::class, 'expense' => Expense::class, 'compliance' => ComplianceItem::class][$type]::findOrFail($id);
+        abort_unless($record->isVisibleTo($request->user()), 404);
+        $section = $record->accessSection();
         abort_unless($request->user()->allowed("$section.upload"), 403);
-        $record = ($type === 'client' ? Client::class : Project::class)::visibleTo($request->user())->findOrFail($id);
         $request->validate([
             'file'     => ['required', 'file', 'max:20480', 'mimes:'.config('access.file_types'), 'extensions:'.config('access.file_types')],
             'category' => ['required', Rule::in(array_keys(config('access.file_categories')))],

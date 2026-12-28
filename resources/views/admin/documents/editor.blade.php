@@ -13,6 +13,7 @@
     <a href="{{ route('admin.documents.index', $type) }}" class="round-btn" aria-label="Back to {{ strtolower($meta['plural']) }}"><x-icon name="arrow-left" :size="18"/></a>
     <div class="grow"><h1 id="ed-h1">{{ $document->exists ? $document->number : 'New '.strtolower($meta['label']) }}</h1><p id="ed-state" aria-live="polite">{{ $document->exists ? ($canSave ? 'Saved' : 'View only') : 'Not saved yet' }}</p></div>
     <div class="ed-actions">
+        @if($type === 'invoice' && $document->exists && auth()->user()->allowed('income.view'))<a class="btn btn-ghost" data-allowed="1" href="{{ route('admin.finance.income.invoice', $document) }}"><x-icon name="dollar" :size="16"/> Payments</a>@endif
         @can($type.'.export')<button type="button" class="btn btn-ghost" id="png"><x-icon name="image" :size="16"/> PNG</button>
         <button type="button" class="btn btn-ghost" id="pdf"><x-icon name="download" :size="16"/> PDF</button>@endcan
         @if($canSave)<button type="submit" form="ed-form" class="btn btn-primary" id="save"><x-icon name="save" :size="16"/> Save</button>@endif
@@ -29,7 +30,7 @@
     <fieldset class="ed-card"><legend>Details</legend>
         <div class="ed-grid">
             <label>{{ $meta['label'] }} number<input class="form-control" name="number" value="{{ $document->number }}" required maxlength="60"></label>
-            <label>Status<select class="form-control" name="status">@foreach($meta['statuses'] as $k => $l)<option value="{{ $k }}" @selected($document->status === $k)>{{ $l }}</option>@endforeach</select></label>
+            <label>Status<select class="form-control" name="status">@foreach($type === 'invoice' ? array_filter($meta['statuses'], fn ($k) => $k === $document->status || ! in_array($k, ['partial', 'paid']), ARRAY_FILTER_USE_KEY) : $meta['statuses'] as $k => $l)<option value="{{ $k }}" @selected($document->status === $k)>{{ $l }}</option>@endforeach</select></label>
             <label>Date<input class="form-control" type="date" name="issue_date" value="{{ $document->issue_date?->format('Y-m-d') }}" required></label>
             @if($meta['due_label'])<label>{{ $meta['due_label'] }}<input class="form-control" type="date" name="due_date" value="{{ $document->due_date?->format('Y-m-d') }}"></label>@endif
             @if($meta['priced'])<label>Currency<select class="form-control" name="currency">@foreach(config('documents.currencies') as $c)<option @selected($document->currency === $c)>{{ $c }}</option>@endforeach</select></label>
@@ -100,7 +101,7 @@
     <p class="ed-hint">{{ $design['image'] ? 'Using your uploaded A4 design.' : 'Using the site logo and contact details. Upload your own A4 page under' }} @if(!$design['image'])<a href="{{ route('admin.documents.designs') }}">A4 Design</a>.@endif</p></div>
 </div>
 @if(! $student && auth()->user()->allowed('clients.create'))@include('admin.partials.quick-client')@endif
-<script type="application/json" id="doc-config">{!! json_encode(['type' => $type, 'heading' => $meta['heading'], 'label' => $meta['label'], 'due' => $meta['due_label'], 'priced' => $meta['priced'], 'letter' => $letter, 'student' => $student, 'design' => $design, 'company' => $company, 'templates' => $student ? $templates : null, 'download' => auth()->user()->allowed($type.'.export') ? request('download') : null], JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
+<script type="application/json" id="doc-config">{!! json_encode(['type' => $type, 'heading' => $meta['heading'], 'label' => $meta['label'], 'due' => $meta['due_label'], 'priced' => $meta['priced'], 'received' => (float) $document->received, 'adjusted' => (float) $document->adjusted, 'letter' => $letter, 'student' => $student, 'design' => $design, 'company' => $company, 'templates' => $student ? $templates : null, 'download' => auth()->user()->allowed($type.'.export') ? request('download') : null], JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
 @endsection
 @section('scripts')
 <script src="{{ \App\Support\Asset::url('vendor/html-to-image.js') }}" defer></script>

@@ -14,12 +14,13 @@ class Project extends Model
 
     public const STATUSES = ['planned' => 'Planned', 'active' => 'Active', 'on_hold' => 'On hold', 'completed' => 'Completed'];
 
-    protected $fillable = ['name', 'client_id', 'status', 'start_date', 'deadline', 'description'];
+    protected $fillable = ['name', 'client_id', 'status', 'start_date', 'deadline', 'description', 'contract_value', 'contract_currency'];
 
-    protected $casts = ['start_date' => 'date', 'deadline' => 'date', 'completed_at' => 'datetime'];
+    protected $casts = ['start_date' => 'date', 'deadline' => 'date', 'completed_at' => 'datetime', 'contract_value' => 'decimal:2'];
 
     protected static function booted(): void
     {
+        static::deleting(fn ($project) => \App\Support\Finance::guardDelete($project));
         static::saving(function (Project $project) {
             $project->completed_at = $project->status === 'completed' ? ($project->completed_at ?? now()) : null;
         });
