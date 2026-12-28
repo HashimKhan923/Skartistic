@@ -388,6 +388,10 @@ it('reports the website after two failed checks and says when it is back', funct
     expect(open($this->boss))->toContain('The website is not working')->and(Notice::where('type', 'system.website')->count())->toBe(1);
     $answer = 200;
     expect(Jobs::run('website-check'))->toBeTrue()->and(open($this->boss))->not->toContain('The website is not working');
+    $web = fn () => collect(Health::checks())->firstWhere('label', 'Website')['ok'];
+    expect($web())->toBeTrue();
+    $this->travel(2)->hours();
+    expect($web())->toBeNull(); // an old answer is not shown as fine
 });
 
 it('removes finished notifications after a while and keeps open ones', function () {

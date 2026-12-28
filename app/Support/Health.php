@@ -29,7 +29,9 @@ class Health
             $add('Database', false, 'Not reachable');
         }
         $site = self::site();
-        $add('Website', $site ? $site['ok'] : null, ! $site ? 'Not checked yet' : ($site['ok'] ? 'Answers in '.$site['ms'].' ms' : $site['note']));
+        // An old answer says nothing about now
+        $old = $site && $site['at'] < now()->subHour()->timestamp;
+        $add('Website', $site && ! $old ? $site['ok'] : null, ! $site ? 'Not checked yet' : ($old ? 'Last checked '.Carbon::createFromTimestamp($site['at'], config('app.timezone'))->format('j M, H:i') : ($site['ok'] ? 'Answers in '.$site['ms'].' ms' : $site['note'])));
         if ($until = $site['cert'] ?? null) {
             $add('Security certificate', $until > now()->addDays(14)->timestamp, 'Valid until '.Carbon::createFromTimestamp($until, config('app.timezone'))->format('j M Y'));
         }
