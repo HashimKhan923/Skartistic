@@ -20,6 +20,11 @@ use App\Models\Contact;
 use App\Models\Contract;
 use App\Models\ContractPeriod;
 use App\Models\Document;
+use App\Models\EmailAccount;
+use App\Models\EmailCampaign;
+use App\Models\EmailContact;
+use App\Models\EmailMessage;
+use App\Models\EmailTemplate;
 use App\Models\Engagement;
 use App\Models\Expense;
 use App\Models\Page;
@@ -317,6 +322,7 @@ class DashboardController extends Controller
         }
         $this->operationNotes($user, $items);
         $this->knowledgeNotes($user, $items);
+        $this->emailNotes($user, $items);
         foreach (Task::visibleTo($user)->where('status', '!=', 'done')->whereDate('due_date', '<=', today())->orderBy('due_date')->take(10)->get() as $t) {
             $late = $t->due_date->lt(today());
             $items->push(['key' => "task-$t->id-".$t->due_date->format('Ymd').($late ? 'l' : ''), 'icon' => 'check-square', 'tone' => $late ? 'bad' : 'warn', 'title' => $t->title, 'sub' => $late ? 'Task overdue' : 'Task due today', 'at' => $t->due_date->toIso8601String(), 'url' => $t->activityUrl()]);
@@ -326,6 +332,28 @@ class DashboardController extends Controller
         }
 
         return response()->json(['items' => $items->sortByDesc('at')->values()]);
+    }
+
+    /** Emails that wait for a check or did not leave, and a mailbox that stopped working. */
+    private function emailNotes(User $user, $items): void
+    {
+        $add = fn (string $key, string $tone, string $title, string $sub, $at, string $url) => $items->push(['key' => $key, 'icon' => 'mail', 'tone' => $tone, 'title' => $title, 'sub' => $sub, 'at' => $at->toIso8601String(), 'url' => $url]);
+        if ($user->allowed('clientmail.view')) {
+            foreach (EmailMessage::readableBy($user)->where(fn ($q) => $q->where('status', 'review')->orWhere(fn ($x) => $x->whereIn('status', ['failed', 'bounced'])->where('updated_at', '>', now()->subDays(7))))->latest('id')->take(8)->get() as $m) {
+                $review = $m->status === 'review';
+                $add("mail-$m->id-$m->status", $review ? 'warn' : 'bad', $m->title ?: $m->type, ($review ? 'Email waits for your check, to ' : 'Email did not arrive, to ').($m->to_name ?: $m->to_email), $review ? $m->created_at : $m->updated_at, $m->activityUrl());
+            }
+        }
+        if ($user->allowed('email.view')) {
+            foreach (EmailCampaign::where('status', 'sent')->where('finished_at', '>', now()->subDays(3))->latest('finished_at')->take(3)->get() as $c) {
+                $add("campaign-$c->id", 'info', $c->name, 'Campaign finished', $c->finished_at, $c->activityUrl());
+            }
+        }
+        foreach ($user->allowed('email.settings') ? EmailAccount::where('active', true)->get() : [] as $a) {
+            if ($a->badge[0] === 'Not working') {
+                $add('mailbox-'.$a->id.'-'.$a->last_error_at->format('Ymd'), 'bad', $a->email.' cannot send', Str::limit($a->last_error, 90), $a->last_error_at, route('admin.email.mailboxes.index', [], false));
+            }
+        }
     }
 
     /** New instructions for this person's role, and drafts that wait for someone who may make them official. */
@@ -419,6 +447,10 @@ class DashboardController extends Controller
         $add('Bug', 'bug', Bug::visibleTo($user), ['title'], fn ($r) => ['label' => $r->number.' '.$r->title, 'url' => $r->activityUrl()]);
         $add('Release', 'rocket', Release::visibleTo($user)->with('project:id,name'), ['version', 'name'], fn ($r) => ['label' => $r->project->name.' '.$r->version, 'url' => $r->activityUrl()]);
         $add('Knowledge Base', 'book', KnowledgeItem::visibleTo($user)->where('status', '!=', 'archived')->orderByRaw("case when title like ? then 0 else 1 end", [$like]), ['title', 'description', 'tags', 'body'], fn ($r) => ['label' => $r->title, 'url' => $r->activityUrl()]);
+        $add('Campaign', 'megaphone', $see('email', EmailCampaign::class), ['name', 'subject'], fn ($r) => ['label' => $r->name, 'url' => $r->activityUrl()]);
+        $add('Email template', 'layers', $user->allowed('email.edit') ? EmailTemplate::query() : null, ['name', 'subject'], fn ($r) => ['label' => $r->name, 'url' => $r->activityUrl()]);
+        $add('Email contact', 'users', $user->allowed('email.view') && $user->allowed('email.edit') ? EmailContact::query() : null, ['name', 'email', 'company'], fn ($r) => ['label' => $r->name ?: $r->email, 'url' => $r->activityUrl()]);
+        $add('Client email', 'mail', $user->allowed('clientmail.view') ? EmailMessage::readableBy($user)->latest('id') : null, ['title', 'to_name', 'to_email'], fn ($r) => ['label' => trim($r->title.', '.$r->to_name, ', '), 'url' => $r->activityUrl()]);
         $add('Expense', 'wallet', Expense::readableBy($user), ['title', 'reference'], fn ($r) => ['label' => $r->number.' '.$r->title, 'url' => $r->activityUrl()]);
         $add('Vendor', 'handshake', $user->allowed('vendors.edit') ? Vendor::query() : null, ['name', 'business_name', 'email'], fn ($r) => ['label' => $r->name, 'url' => $r->activityUrl()]);
         $add('Maintenance', 'server', Contract::visibleTo($user), ['title', 'website'], fn ($r) => ['label' => $r->title, 'url' => $r->activityUrl()]);

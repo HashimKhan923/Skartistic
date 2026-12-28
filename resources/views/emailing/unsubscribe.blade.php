@@ -1,0 +1,8 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Unsubscribe | {{ $name }}</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f3f2fb;font:16px/1.6 Inter,Arial,sans-serif;color:#3a3558;padding:20px;box-sizing:border-box}main{max-width:460px;width:100%;box-sizing:border-box;background:#fff;border-radius:22px;padding:36px 32px;box-shadow:0 18px 50px rgba(44,36,100,.1)}h1{margin:0 0 10px;font-size:26px;line-height:1.25;letter-spacing:-.02em;color:#2c2464}p{margin:0 0 20px;overflow-wrap:anywhere}button{width:100%;min-height:50px;border:0;border-radius:26px;background:#6756e8;color:#fff;font:600 16px inherit;font-family:inherit;cursor:pointer}button:hover{background:#5343cf}button:focus-visible,a:focus-visible{outline:3px solid #2c2464;outline-offset:3px}a{color:#5343cf;font-weight:600}</style></head>
+<body><main>
+@if(! $m)<h1>This link does not work</h1><p>It may be incomplete. Open the link in the email again, or reply to the email and we will remove you.</p>
+@elseif($done)<h1>You are unsubscribed</h1><p>{{ $m->to_email }} gets no more news from {{ $name }}. Emails about work we do for you, such as invoices, still arrive.</p>
+@else<h1>Stop getting our news?</h1><p>We will send no more news to {{ $m->to_email }}. Emails about work we do for you, such as invoices, still arrive.</p>
+<form method="POST" action="{{ route('email.unsubscribe', $m->token) }}"><button>Unsubscribe</button></form>@endif
+<p style="margin:20px 0 0"><a href="{{ route('home') }}">Go to our website</a></p></main></body></html>

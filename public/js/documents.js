@@ -145,6 +145,17 @@
     if(form.dataset.saved!=='1')return;
     fetch(form.action+'/exported',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',Accept:'application/json','X-CSRF-TOKEN':A.token()},body:JSON.stringify({format:kind})}).catch(function(){});
   }
+  /* The same PDF, handed to the email page instead of the download folder */
+  var mail=$('#mail');
+  if(mail)mail.addEventListener('click',function(){
+    if(dirty)return error('Save your changes first, so that the email shows the same as the document.');
+    var pdf=new jspdf.jsPDF({unit:'mm',format:'a4',compress:true}),chain=Promise.resolve();busy(mail,true,'Preparing…');error('');
+    pages.forEach(function(p,i){chain=chain.then(function(){return shot(p)}).then(function(c){if(i)pdf.addPage();pdf.addImage(c.toDataURL('image/jpeg',.9),'JPEG',0,0,210,297)})});
+    chain.then(function(){
+      pdf.setProperties({title:read().number});var fd=new FormData();fd.append('pdf',pdf.output('blob'),'d.pdf');fd.append('name',fileName());fd.append('document',mail.dataset.id);
+      return fetch(mail.dataset.url,{method:'POST',body:fd,headers:{Accept:'application/json','X-CSRF-TOKEN':A.token()}});
+    }).then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!r.ok)throw new Error(j.message||'');location.href=j.url})}).catch(function(e){error(e.message||'The PDF could not be prepared. Reload the page and try again.');busy(mail,false)});
+  });
   function exportAs(kind){
     var b=$('#'+kind),name=fileName(),chain=Promise.resolve(),pdf;
     busy(b,true,'Preparing…');

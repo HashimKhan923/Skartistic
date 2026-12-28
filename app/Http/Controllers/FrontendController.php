@@ -256,6 +256,7 @@ public function portfolio(Request $request)
             'message' => 'required|string|max:5000',
         ]);
         $contact = Contact::create($validated);
+        \App\Support\ClientMail::enquiry($contact, 'New website message', [['Name', $contact->name], ['Email', $contact->email], ['Phone', $contact->phone], ['Subject', $contact->subject], ['Service', $contact->service], ['Budget', $contact->budget], ['Message', $contact->message]]);
         try {
             $adminEmail = Setting::get('site_email');
             if ($adminEmail) Mail::to($adminEmail)->send(new NewContactMail($contact));
@@ -288,6 +289,7 @@ public function portfolio(Request $request)
             'services_needed.*' => 'string|max:255',
         ]);
         $lead = AuditLead::create($validated);
+        \App\Support\ClientMail::enquiry($lead, 'New audit request', [['Name', $lead->name], ['Email', $lead->email], ['Phone', $lead->phone], ['Website', $lead->website_url]]);
         try {
             $adminEmail = Setting::get('site_email');
             if ($adminEmail) Mail::to($adminEmail)->send(new NewAuditMail($lead));

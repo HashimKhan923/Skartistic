@@ -21,7 +21,15 @@
   }
   function icon(name){var t=$('#ic-'+name);return el('span',{class:'ico',html:t?t.innerHTML:''}).firstElementChild||document.createTextNode('')}
   function token(){return $('meta[name=csrf-token]').content}
-  window.SKAdmin={token:token,el:el,ago:ago,icon:icon,$:$,$$:$$,store:store};
+  /* Marks go around the selection, or in front of each line */
+  function mark(f,a,z){
+    var s=f.selectionStart,e=f.selectionEnd,v=f.value,text,from=s;
+    if(z)text=a+(v.slice(s,e)||'text')+z;
+    else{from=v.lastIndexOf('\n',s-1)+1;var n=0;text=v.slice(from,e).split('\n').map(function(l){n++;return(a==='1. '?n+'. ':a)+l}).join('\n')}
+    f.focus();f.setSelectionRange(from,e);
+    if(!document.execCommand('insertText',false,text)){f.setRangeText(text,from,e,'end');f.dispatchEvent(new Event('input',{bubbles:true}))}
+  }
+  window.SKAdmin={mark:mark,token:token,el:el,ago:ago,icon:icon,$:$,$$:$$,store:store};
 
   /* ── Sidebar ── */
   var side=$('#sidebar'),scrim=$('#sidebar-scrim'),btn=$('#menu-btn'),spb=$('#spb');

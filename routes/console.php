@@ -17,4 +17,5 @@ Artisan::command('business:daily', function () {
 Schedule::call(fn () => \App\Support\Finance::catchUp())->name('business-daily')->everyFifteenMinutes()->withoutOverlapping();
 Schedule::call(fn () => \App\Support\Vault::runDue())->name('backups')->everyTenMinutes()->withoutOverlapping(120);
 Schedule::call(fn () => \App\Models\Presence::where('seen_at', '<', now()->subDays(config('ops.presence.keep_days')))->delete())->name('forget-old-presence')->dailyAt('04:00');
+Schedule::call(fn () => \App\Support\Mailroom::tick())->name('email-queue')->everyMinute()->withoutOverlapping(5);
 Schedule::call(fn () => \Illuminate\Support\Facades\Cache::forever('scheduler-seen', now()->timestamp))->name('heartbeat')->everyMinute();

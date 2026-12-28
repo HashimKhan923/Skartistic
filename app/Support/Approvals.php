@@ -62,6 +62,10 @@ class Approvals
             return $approval->subject && ($approval->action === 'deploy' ? $user->allowed('releases.approve') && $approval->subject->release->isVisibleTo($user) : $user->allowed('backups.approve'));
         }
 
+        if ($approval->action === 'campaign') {
+            return $approval->subject && $user->allowed('email.approve');
+        }
+
         return $user->allowed($approval->action === 'role' ? 'access.settings' : 'access.edit')
             && $approval->subject && ($approval->action === 'role' ? $approval->subject->isNot($user->accessRole) : $user->canManage($approval->subject))
             && $user->covers(self::abilitiesIn($approval->action, $approval->payload), $approval->payload['scopes'] ?? Role::find($approval->payload['role_id'] ?? null)?->scopes ?? array_fill_keys(array_keys(config('access.sections')), 'assigned'))
@@ -142,6 +146,9 @@ class Approvals
                 break;
             case 'deploy':
                 Shipping::approve($subject, $by);
+                break;
+            case 'campaign':
+                Campaigns::launch($subject, $payload);
                 break;
             case 'restore':
                 if ($subject->status !== 'waiting') {

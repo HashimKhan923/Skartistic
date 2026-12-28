@@ -14,6 +14,10 @@
         @if($credit->isNotEmpty())<div class="card-body" style="padding-bottom:8px">Unused credit: <b>{{ $credit->map(fn ($v, $c) => $c.' '.number_format($v, 2))->implode(', ') }}</b></div>@endif
         @forelse($pays->take(6) as $p)<a class="list-row" href="{{ route('admin.finance.income.show', $p) }}"><span class="grow"><b>{{ $p->number }}</b><small>{{ $p->date->format('j M Y') }}</small></span><b>{{ $p->kind === 'refund' ? '−' : '+' }} {{ $p->currency }} {{ number_format($p->amount, 2) }}</b></a>@empty<div class="empty">No payments from this client yet.</div>@endforelse</section>
     @endif
+    @if($m === 'clients' && $me->allowed('clientmail.view'))
+    <section class="card"><div class="card-head"><div class="card-title"><x-icon name="mail"/> Emails</div>@if($me->allowed('clientmail.create') && $record->email)<a class="btn btn-ghost btn-sm" data-allowed="1" href="{{ route('admin.clientmail.create', ['client' => $record->id]) }}">Write email</a>@endif</div>
+        @forelse(\App\Models\EmailMessage::readableBy($me)->where('client_id', $record->id)->latest('id')->limit(5)->get() as $e)<a class="list-row" data-allowed="1" href="{{ $e->activityUrl() }}"><span class="grow"><b>{{ $e->title ?: $e->type }}</b><small>{{ ($e->sent_at ?? $e->created_at)->format('j M Y') }}</small></span><span class="badge {{ $e->badge[1] }}">{{ $e->badge[0] }}</span></a>@empty<div class="empty">{{ $record->email ? 'No emails to this client yet.' : 'Add an email address to write to this client.' }}</div>@endforelse</section>
+    @endif
     @if($m === 'projects' && $record->client && $me->allowed('clients.view'))
     <section class="card"><div class="card-head"><div class="card-title"><x-icon name="users"/> Client</div></div>
         <a class="list-row" href="{{ route('admin.work.edit', ['clients', $record->client_id]) }}"><span class="grow"><b>{{ $record->client->name }}</b><small>{{ $record->client->company ?: 'Open client record' }}</small></span><x-icon name="chevron-right" :size="16"/></a></section>

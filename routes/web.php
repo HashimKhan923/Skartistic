@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\FrontendController;
+use App\Http\Controllers\Admin\Email;
 use App\Http\Controllers\Admin\Finance;
 use App\Http\Controllers\Admin\Services;
 use App\Http\Controllers\Admin\Team;
@@ -72,6 +73,16 @@ Route::get('/lang/{locale}', function ($locale) {
 
 // Bare /admin would otherwise fall through to the page catch-all and 404
 Route::redirect('/admin', '/admin/dashboard');
+
+// Links inside campaign emails
+Route::prefix('e')->name('email.')->controller(\App\Http\Controllers\EmailLinkController::class)->withoutMiddleware([\App\Http\Middleware\TrackPageView::class])->where(['token' => '[a-z0-9]{40}'])->group(function () {
+    Route::get('/o/{token}', 'open')->name('open');
+    Route::get('/c/{token}', 'click')->name('click');
+    Route::get('/v/{token}', 'view')->name('view');
+    Route::get('/u/{token}', 'ask')->name('unsubscribe');
+    // Gmail and other programs call this themselves, so it cannot carry a form token; the secret number in the address stands for it
+    Route::post('/u/{token}', 'leave')->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class])->middleware('throttle:60,1,leave');
+});
 
 // Static pages — MUST be last frontend route (catch-all)
 Route::get('/{slug}', [FrontendController::class, 'page'])->name('page');
@@ -149,6 +160,81 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/live-activity/data', [Team\MonitorController::class, 'data'])->name('monitoring.data');
 
         // Knowledge Base. Every step asks App\Support\Library about the folder or entry.
+        // Email: contacts, templates, campaigns, mailboxes
+        Route::prefix('email')->name('email.')->group(function () {
+            Route::prefix('contacts')->name('contacts.')->controller(Email\ContactController::class)->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('/create', 'create')->name('create');
+                Route::post('/', 'store')->name('store');
+                Route::get('/export', 'export')->name('export');
+                Route::get('/import', 'import')->name('import');
+                Route::post('/import', 'upload')->name('upload');
+                Route::post('/import/finish', 'finish')->name('finish');
+                Route::post('/gather', 'gather')->name('gather');
+                Route::post('/bulk', 'bulk')->name('bulk');
+                Route::post('/groups', 'group')->name('groups.store');
+                Route::put('/groups/{group}', 'group')->whereNumber('group')->name('groups.update');
+                Route::delete('/groups/{group}', 'dropGroup')->whereNumber('group')->name('groups.destroy');
+                Route::get('/{contact}/edit', 'edit')->whereNumber('contact')->name('edit');
+                Route::put('/{contact}', 'update')->whereNumber('contact')->name('update');
+                Route::put('/{contact}/block', 'block')->whereNumber('contact')->name('block');
+                Route::delete('/{contact}', 'destroy')->whereNumber('contact')->name('destroy');
+            });
+            Route::prefix('templates')->name('templates.')->controller(Email\TemplateController::class)->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('/create', 'create')->name('create');
+                Route::post('/', 'store')->name('store');
+                Route::post('/draw', 'draw')->name('draw');
+                Route::post('/test', 'test')->middleware('throttle:10,1,mailtest')->name('test');
+                Route::post('/picture', 'picture')->name('picture');
+                Route::get('/{template}/edit', 'edit')->whereNumber('template')->name('edit');
+                Route::get('/{template}/look', 'look')->whereNumber('template')->name('look');
+                Route::put('/{template}', 'update')->whereNumber('template')->name('update');
+                Route::post('/{template}/duplicate', 'duplicate')->whereNumber('template')->name('duplicate');
+                Route::delete('/{template}', 'destroy')->whereNumber('template')->name('destroy');
+            });
+            Route::prefix('campaigns')->name('campaigns.')->controller(Email\CampaignController::class)->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('/create', 'create')->name('create');
+                Route::post('/', 'store')->name('store');
+                Route::post('/count', 'audienceCount')->name('count');
+                Route::get('/{campaign}', 'show')->whereNumber('campaign')->name('show');
+                Route::get('/{campaign}/edit', 'edit')->whereNumber('campaign')->name('edit');
+                Route::get('/{campaign}/look', 'look')->whereNumber('campaign')->name('look');
+                Route::get('/{campaign}/progress', 'progress')->whereNumber('campaign')->name('progress');
+                Route::put('/{campaign}', 'update')->whereNumber('campaign')->name('update');
+                Route::post('/{campaign}/test', 'test')->whereNumber('campaign')->middleware('throttle:10,1,mailtest')->name('test');
+                Route::post('/{campaign}/launch', 'launch')->whereNumber('campaign')->name('launch');
+                Route::put('/{campaign}/change', 'change')->whereNumber('campaign')->name('change');
+                Route::put('/{campaign}/retry', 'retry')->whereNumber('campaign')->name('retry');
+                Route::post('/{campaign}/duplicate', 'duplicate')->whereNumber('campaign')->name('duplicate');
+                Route::delete('/{campaign}', 'destroy')->whereNumber('campaign')->name('destroy');
+            });
+            Route::prefix('mailboxes')->name('mailboxes.')->controller(Email\MailboxController::class)->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('/create', 'create')->name('create');
+                Route::post('/', 'store')->name('store');
+                Route::put('/automatic/{key}', 'workflow')->name('workflow');
+                Route::get('/{account}/edit', 'edit')->whereNumber('account')->name('edit');
+                Route::put('/{account}', 'update')->whereNumber('account')->name('update');
+                Route::post('/{account}/check', 'check')->whereNumber('account')->middleware('throttle:10,1,mailtest')->name('check');
+                Route::post('/{account}/test', 'test')->whereNumber('account')->middleware('throttle:10,1,mailtest')->name('test');
+                Route::put('/{account}/main', 'main')->whereNumber('account')->name('main');
+                Route::delete('/{account}', 'destroy')->whereNumber('account')->name('destroy');
+            });
+        });
+        Route::prefix('client-mail')->name('clientmail.')->controller(Email\ClientMailController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/create', 'create')->name('create');
+            Route::post('/', 'store')->name('store');
+            Route::post('/preview', 'preview')->name('preview');
+            Route::post('/attach', 'attach')->name('attach');
+            Route::get('/{message}', 'show')->whereNumber('message')->name('show');
+            Route::get('/{message}/look', 'look')->whereNumber('message')->name('look');
+            Route::get('/{message}/files/{file}', 'download')->whereNumber(['message', 'file'])->name('download');
+            Route::put('/{message}', 'decide')->whereNumber('message')->name('decide');
+        });
+
         Route::prefix('knowledge')->name('knowledge.')->controller(Team\KnowledgeController::class)->group(function () {
             Route::get('/', 'index')->name('index');
             Route::get('/create', 'create')->name('create');

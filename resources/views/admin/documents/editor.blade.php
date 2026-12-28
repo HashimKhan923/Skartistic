@@ -14,6 +14,7 @@
     <div class="grow"><h1 id="ed-h1">{{ $document->exists ? $document->number : 'New '.strtolower($meta['label']) }}</h1><p id="ed-state" aria-live="polite">{{ $document->exists ? ($canSave ? 'Saved' : 'View only') : 'Not saved yet' }}</p></div>
     <div class="ed-actions">
         @if($type === 'invoice' && $document->exists && auth()->user()->allowed('income.view'))<a class="btn btn-ghost" data-allowed="1" href="{{ route('admin.finance.income.invoice', $document) }}"><x-icon name="dollar" :size="16"/> Payments</a>@endif
+        @if($document->exists && ! $student && $document->type !== 'letterhead' && auth()->user()->allowed('clientmail.create') && auth()->user()->allowed($type.'.export'))<button type="button" class="btn btn-ghost" id="mail" data-url="{{ route('admin.clientmail.attach') }}" data-id="{{ $document->id }}"><x-icon name="mail" :size="16"/> Email</button>@endif
         @can($type.'.export')<button type="button" class="btn btn-ghost" id="png"><x-icon name="image" :size="16"/> PNG</button>
         <button type="button" class="btn btn-ghost" id="pdf"><x-icon name="download" :size="16"/> PDF</button>@endcan
         @if($canSave)<button type="submit" form="ed-form" class="btn btn-primary" id="save"><x-icon name="save" :size="16"/> Save</button>@endif

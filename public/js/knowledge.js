@@ -28,15 +28,9 @@
   if(hex){var pick=$('.kb-hex input[type=color]'),rgb=function(){var m=/^#?([0-9a-f]{6})$/i.exec(hex.value.trim());$('#rgb').textContent=m?'RGB '+m[1].match(/../g).map(function(x){return parseInt(x,16)}).join(', '):'';if(m)pick.value='#'+m[1].toLowerCase()};
     hex.addEventListener('input',rgb);hex.addEventListener('change',function(){if(/^[0-9a-f]{6}$/i.test(hex.value.trim()))hex.value='#'+hex.value.trim();rgb()});pick.addEventListener('input',function(){hex.value=pick.value;rgb()});rgb()}
 
-  /* Format buttons: marks go around the selection or in front of each line */
+  /* Format buttons */
   var body=$('#body');
-  $$('.kb-tools button').forEach(function(b){b.addEventListener('click',function(){
-    var a=b.dataset.a,z=b.dataset.b,s=body.selectionStart,e=body.selectionEnd,v=body.value,text,from=s;
-    if(z)text=a+(v.slice(s,e)||'text')+z;
-    else{from=v.lastIndexOf('\n',s-1)+1;var n=0;text=v.slice(from,e).split('\n').map(function(l){n++;return(a==='1. '?n+'. ':a)+l}).join('\n')}
-    body.focus();body.setSelectionRange(from,e);
-    if(!document.execCommand('insertText',false,text))body.setRangeText(text,from,e,'end');
-  })});
+  $$('.kb-tools button').forEach(function(b){b.addEventListener('click',function(){SKAdmin.mark(body,b.dataset.a,b.dataset.b)})});
   var dirty=false;form.addEventListener('input',function(){dirty=true});form.addEventListener('submit',function(){dirty=false});
   addEventListener('beforeunload',function(e){if(dirty){e.preventDefault();e.returnValue=''}});
 })();
