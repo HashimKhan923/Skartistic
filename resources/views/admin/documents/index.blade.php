@@ -9,6 +9,7 @@
     $peak = max(1, $months->max('n'));
     $filtered = collect($filters)->filter()->isNotEmpty();
     $tone = ['paid' => 'badge-ok', 'accepted' => 'badge-ok', 'issued' => 'badge-ok', 'final' => 'badge-ok', 'unpaid' => 'badge-red', 'declined' => 'badge-red', 'pending' => 'badge-warn', 'sent' => 'badge-purple'];
+    $me = auth()->user(); $may = fn ($a) => $me->allowed("$type.$a") && ($a === 'delete' || $a === 'edit' || $sensitive); $priced = $meta['priced'] && $sensitive;
     $money = fn ($d) => $d->currency.' '.number_format((float) $d->total, 2);
 @endphp
 @section('banner')
@@ -16,7 +17,7 @@
 <div class="doc-title">
     <a href="{{ route('admin.dashboard') }}" class="round-btn" aria-label="Back to dashboard"><x-icon name="arrow-left" :size="18"/></a>
     <div class="grow"><h1>{{ $meta['plural'] }}</h1><p>Create, track and download every {{ strtolower($meta['label']) }} in one place.</p></div>
-    <a href="{{ route('admin.documents.create', $type) }}" class="btn btn-primary doc-create"><x-icon name="plus" :size="18" :stroke="2.2"/> Create {{ $meta['label'] }}</a>
+    @if($may('create'))<a href="{{ route('admin.documents.create', $type) }}" class="btn btn-primary doc-create"><x-icon name="plus" :size="18" :stroke="2.2"/> Create {{ $meta['label'] }}</a>@endif
 </div>
 @endsection
 @section('content')
@@ -29,7 +30,7 @@
     @php $n = $count($status); $share = $total ? round($n / $total * 100) : 0; @endphp
     <a class="doc-card {{ $loop->first ? 'is-main' : '' }}" href="{{ route('admin.documents.index', [$type, 'status' => $status]) }}#list">
         <span>{{ $meta['statuses'][$status] }}</span><b>{{ number_format($n) }}</b>
-        @if($meta['priced'])<div class="doc-amounts">@forelse($amounts($status)->take(3) as $amount)<em>{{ $amount }}</em>@empty<em class="none">No amount yet</em>@endforelse</div>@endif
+        @if($priced)<div class="doc-amounts">@forelse($amounts($status)->take(3) as $amount)<em>{{ $amount }}</em>@empty<em class="none">No amount yet</em>@endforelse</div>@endif
         <div class="meter" role="img" aria-label="{{ $share }}% of all"><i style="width:{{ $share }}%"></i></div><small>{{ $share }}% of all {{ strtolower($meta['plural']) }}</small>
     </a>
     @endforeach
@@ -43,7 +44,7 @@
             <span class="open-av">{{ mb_strtoupper(mb_substr($d->client_name ?: '?', 0, 1)) }}</span>
             <span class="grow"><b>{{ $d->number }}</b><small>{{ $d->is_overdue ? 'Overdue '.trans_choice('{1} 1 day|[2,*] :count days', (int) $d->due_date->diffInDays(today())) : ($d->due_date ? 'Due '.$d->due_date->format('j M') : $d->issue_date?->format('j M Y')) }}</small></span>
             <span class="open-pill">{{ $meta['statuses'][$d->status] }}</span>
-            @if($meta['priced'])<span class="open-sum">{{ $money($d) }}</span>@endif
+            @if($priced)<span class="open-sum">{{ $money($d) }}</span>@endif
         </button>
         @empty
         <div class="open-none"><x-icon name="badge-check" :size="30"/><b>Nothing waiting</b><span>{{ $total ? 'You are up to date.' : 'Create your first '.strtolower($meta['label']).' to see it here.' }}</span></div>
@@ -57,20 +58,20 @@
                 <div><small>{{ $type === 'internship' ? 'Student' : 'Client' }}</small><b>{{ $d->client_name }}</b>@if(!empty($d->data['client_company']))<span>{{ $d->data['client_company'] }}</span>@endif</div>
                 <div><small>{{ $d->due_date ? $meta['due_label'] : 'Date' }}</small><b>{{ ($d->due_date ?? $d->issue_date)?->format('j M Y') }}</b></div>
             </div>
-            <div class="det-items">
+            @if($sensitive)<div class="det-items">
                 @foreach(array_slice($d->data['items'] ?? [], 0, 3) as $item)
                 <div><b>{{ number_format((float) ($item['qty'] ?? 0) * (float) ($item['price'] ?? 0), 2) }}</b><span>{{ $item['name'] ?? 'Item' }}</span></div>
                 @endforeach
                 @if($meta['priced'])<a href="{{ route('admin.documents.edit', [$type, $d]) }}" class="det-add"><x-icon name="plus" :size="18"/> {{ count($d->data['items'] ?? []) > 3 ? (count($d->data['items']) - 3).' more' : 'Add item' }}</a>
                 @else<div style="grid-column:1/-1"><span>{{ Str::limit($d->data['subject'] ?? $d->title ?? 'No subject', 120) }}</span></div>@endif
-            </div>
+            </div>@else<div class="det-items"><div style="grid-column:1/-1"><span>You can follow the status here. The contents are limited to people who may view sensitive information.</span></div></div>@endif
             <div class="det-foot">
-                @if($meta['priced'])<div><small>Total</small><b>{{ $money($d) }}</b></div>@endif
+                @if($priced)<div><small>Total</small><b>{{ $money($d) }}</b></div>@endif
                 <div class="row" style="margin-left:auto">
-                    <a href="{{ route('admin.documents.edit', [$type, $d]) }}" class="det-ico" aria-label="Edit"><x-icon name="pen" :size="17"/></a>
-                    <a href="{{ route('admin.documents.edit', [$type, $d, 'download' => 'pdf']) }}" class="det-ico" aria-label="Download PDF"><x-icon name="download" :size="17"/></a>
+                    @if($sensitive)<a href="{{ route('admin.documents.edit', [$type, $d]) }}" class="det-ico" aria-label="Open"><x-icon name="{{ $may('edit') ? 'pen' : 'eye' }}" :size="17"/></a>@endif
+                    @if($may('export'))<a href="{{ route('admin.documents.edit', [$type, $d, 'download' => 'pdf']) }}" class="det-ico" aria-label="Download PDF"><x-icon name="download" :size="17"/></a>@endif
                     @php $next = ['pending' => 'paid', 'unpaid' => 'paid', 'sent' => 'accepted', 'draft' => array_key_exists('sent', $meta['statuses']) ? 'sent' : $meta['cards'][0]][$d->status] ?? null; @endphp
-                    @if($next)<form method="POST" action="{{ route('admin.documents.status', [$type, $d]) }}">@csrf @method('PATCH')<input type="hidden" name="status" value="{{ $next }}"><button class="det-main">Mark {{ strtolower($meta['statuses'][$next]) }}</button></form>@endif
+                    @if($next && $may('edit'))<form method="POST" action="{{ route('admin.documents.status', [$type, $d]) }}">@csrf @method('PATCH')<input type="hidden" name="status" value="{{ $next }}"><button class="det-main">Mark {{ strtolower($meta['statuses'][$next]) }}</button></form>@endif
                 </div>
             </div>
         </div>
@@ -98,18 +99,18 @@
     @forelse($documents as $d)
     <div class="list-row">
         <span class="note-ico"><x-icon :name="$meta['icon']" :size="18"/></span>
-        <a class="grow" href="{{ route('admin.documents.edit', [$type, $d]) }}"><b>{{ $d->number }}<span class="muted" style="font-weight:500">&ensp;{{ $d->client_name }}</span></b><small>{{ collect([$d->issue_date?->format('j M Y'), $d->title, $d->is_overdue ? 'Overdue since '.$d->due_date->format('j M') : null])->filter()->implode(' · ') }}</small></a>
-        @if($meta['priced'])<b class="doc-sum">{{ $money($d) }}</b>@endif
-        <form method="POST" action="{{ route('admin.documents.status', [$type, $d]) }}">@csrf @method('PATCH')<select name="status" class="status-pick badge {{ $tone[$d->status] ?? 'badge-yellow' }}" onchange="this.form.requestSubmit()" aria-label="Status of {{ $d->number }}">@foreach($meta['statuses'] as $k => $l)<option value="{{ $k }}" @selected($d->status === $k)>{{ $l }}</option>@endforeach</select></form>
+        <a class="grow" @if($sensitive) href="{{ route('admin.documents.edit', [$type, $d]) }}" @endif><b>{{ $d->number }}<span class="muted" style="font-weight:500">&ensp;{{ $d->client_name }}</span></b><small>{{ collect([$d->issue_date?->format('j M Y'), $d->title, $me->allowed('projects.view') ? $d->project?->name : null, $d->is_overdue ? 'Overdue since '.$d->due_date->format('j M') : null])->filter()->implode(' · ') }}</small></a>
+        @if($priced)<b class="doc-sum">{{ $money($d) }}</b>@endif
+        @if(! $may('edit'))<span class="badge {{ $tone[$d->status] ?? 'badge-yellow' }}">{{ $meta['statuses'][$d->status] }}</span>@else<form method="POST" action="{{ route('admin.documents.status', [$type, $d]) }}">@csrf @method('PATCH')<select name="status" class="status-pick badge {{ $tone[$d->status] ?? 'badge-yellow' }}" onchange="this.form.requestSubmit()" aria-label="Status of {{ $d->number }}">@foreach($meta['statuses'] as $k => $l)<option value="{{ $k }}" @selected($d->status === $k)>{{ $l }}</option>@endforeach</select></form>@endif
         <div class="row" style="gap:6px;flex-wrap:nowrap">
-            <a class="icon-btn" href="{{ route('admin.documents.edit', [$type, $d, 'download' => 'pdf']) }}" aria-label="Download {{ $d->number }} as PDF" title="PDF"><x-icon name="download" :size="16"/></a>
-            <form method="POST" action="{{ route('admin.documents.duplicate', [$type, $d]) }}">@csrf<button class="icon-btn" aria-label="Duplicate {{ $d->number }}" title="Duplicate"><x-icon name="copy" :size="16"/></button></form>
-            <form method="POST" action="{{ route('admin.documents.destroy', [$type, $d]) }}" data-confirm="Delete {{ $d->number }}? This cannot be undone.">@csrf @method('DELETE')<button class="icon-btn danger" aria-label="Delete {{ $d->number }}" title="Delete"><x-icon name="trash" :size="16"/></button></form>
+            @if($may('export'))<a class="icon-btn" href="{{ route('admin.documents.edit', [$type, $d, 'download' => 'pdf']) }}" aria-label="Download {{ $d->number }} as PDF" title="PDF"><x-icon name="download" :size="16"/></a>@endif
+            @if($may('create'))<form method="POST" action="{{ route('admin.documents.duplicate', [$type, $d]) }}">@csrf<button class="icon-btn" aria-label="Duplicate {{ $d->number }}" title="Duplicate"><x-icon name="copy" :size="16"/></button></form>@endif
+            @if($may('delete'))<form method="POST" action="{{ route('admin.documents.destroy', [$type, $d]) }}" data-confirm="Delete {{ $d->number }}?">@csrf @method('DELETE')<button class="icon-btn danger" aria-label="Delete {{ $d->number }}" title="Delete"><x-icon name="trash" :size="16"/></button></form>@endif
         </div>
     </div>
     @empty
     <div class="empty"><x-icon :name="$meta['icon']" :size="36"/><b>{{ $filtered ? 'Nothing matches these filters' : 'No '.strtolower($meta['plural']).' yet' }}</b>
-        @if($filtered)<a href="{{ route('admin.documents.index', $type) }}#list" class="btn btn-ghost">Clear filters</a>@else<a href="{{ route('admin.documents.create', $type) }}" class="btn btn-primary">Create {{ strtolower($meta['label']) }}</a>@endif</div>
+        @if($filtered)<a href="{{ route('admin.documents.index', $type) }}#list" class="btn btn-ghost">Clear filters</a>@elseif($may('create'))<a href="{{ route('admin.documents.create', $type) }}" class="btn btn-primary">Create {{ strtolower($meta['label']) }}</a>@endif</div>
     @endforelse
 </div>
 <div class="pagination-wrap">{{ $documents->links() }}</div>

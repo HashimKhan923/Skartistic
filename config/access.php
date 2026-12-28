@@ -1,0 +1,101 @@
+<?php
+
+// Every admin section, the actions it supports, and the routes it owns.
+// A route that is not listed here is open to the Super Admin only.
+$document = ['view', 'create', 'edit', 'delete', 'export', 'sensitive'];
+$content = ['view', 'create', 'edit', 'delete', 'upload'];
+
+return [
+    'actions' => [
+        'view' => 'View', 'create' => 'Create', 'edit' => 'Edit', 'delete' => 'Delete', 'approve' => 'Approve', 'export' => 'Export',
+        'download' => 'Download', 'upload' => 'Upload', 'assign' => 'Assign', 'settings' => 'Manage settings', 'sensitive' => 'View sensitive information',
+    ],
+
+    'sections' => [
+        'clients'    => ['label' => 'Clients', 'group' => 'Business', 'actions' => ['view', 'create', 'edit', 'delete', 'upload', 'download', 'sensitive'], 'scoped' => true, 'hint' => 'Sensitive: email, phone, address and private notes'],
+        'projects'   => ['label' => 'Projects', 'group' => 'Business', 'actions' => ['view', 'create', 'edit', 'delete', 'upload', 'download', 'assign'], 'scoped' => true],
+        'tasks'      => ['label' => 'Tasks', 'group' => 'Business', 'actions' => ['view', 'create', 'edit', 'delete', 'assign'], 'scoped' => true],
+        'invoice'    => ['label' => 'Invoices', 'group' => 'Documents', 'actions' => $document, 'scoped' => true, 'hint' => 'Sensitive: amounts and bank details'],
+        'proposal'   => ['label' => 'Proposals', 'group' => 'Documents', 'actions' => $document, 'scoped' => true, 'hint' => 'Sensitive: amounts'],
+        'quotation'  => ['label' => 'Quotations', 'group' => 'Documents', 'actions' => $document, 'scoped' => true, 'hint' => 'Sensitive: amounts'],
+        'letterhead' => ['label' => 'Letterheads', 'group' => 'Documents', 'actions' => $document, 'scoped' => true, 'hint' => 'Sensitive: the letter itself'],
+        'internship' => ['label' => 'Internship letters', 'group' => 'Documents', 'actions' => $document, 'scoped' => true, 'hint' => 'Sensitive: the letter itself'],
+        'designs'    => ['label' => 'A4 design', 'group' => 'Documents', 'actions' => ['view', 'upload']],
+        'messages'   => ['label' => 'Messages and audit leads', 'group' => 'Inbox', 'actions' => ['view', 'delete']],
+        'homepage'   => ['label' => 'Homepage and About', 'group' => 'Website', 'actions' => $content],
+        'pages'      => ['label' => 'Pages and services', 'group' => 'Website', 'actions' => $content],
+        'blog'       => ['label' => 'Blog', 'group' => 'Website', 'actions' => $content],
+        'portfolio'  => ['label' => 'Portfolio and gallery', 'group' => 'Website', 'actions' => $content],
+        'people'     => ['label' => 'Team page, testimonials, FAQs and careers', 'group' => 'Website', 'actions' => $content],
+        'pricing'    => ['label' => 'Pricing and quote builder', 'group' => 'Website', 'actions' => $content],
+        'media'      => ['label' => 'Media library', 'group' => 'Website', 'actions' => ['view', 'edit', 'upload', 'delete']],
+        'analytics'  => ['label' => 'Analytics', 'group' => 'Website', 'actions' => ['view']],
+        'seo'        => ['label' => 'SEO manager', 'group' => 'Website', 'actions' => ['settings']],
+        'settings'   => ['label' => 'General settings', 'group' => 'System', 'actions' => ['settings']],
+        'access'     => ['label' => 'Team access and roles', 'group' => 'System', 'actions' => ['view', 'create', 'edit', 'settings'], 'hint' => 'Edit covers status, passwords, sessions and grants. Manage settings covers roles.'],
+        'approvals'  => ['label' => 'Approvals', 'group' => 'System', 'actions' => ['approve', 'settings']],
+        'audit'      => ['label' => 'Audit log', 'group' => 'System', 'actions' => ['view', 'export', 'sensitive'], 'hint' => 'Sensitive: the old and new values of each change'],
+    ],
+
+    // Route name (without "admin.") => section, or section.action when the action cannot be read from the route
+    'routes' => [
+        'documents.designs' => 'designs.view', 'documents.designs.update' => 'designs.upload',
+        'contacts.*' => 'messages', 'audit-leads.*' => 'messages',
+        'announcements.*' => 'homepage', 'headings.*' => 'homepage', 'trust.*' => 'homepage', 'client-logos.*' => 'homepage', 'about' => 'homepage', 'about.*' => 'homepage',
+        'pages.*' => 'pages', 'services.*' => 'pages', 'technologies.*' => 'pages',
+        'blog.*' => 'blog', 'portfolio.*' => 'portfolio', 'gallery.*' => 'portfolio',
+        'team.*' => 'people', 'testimonials.*' => 'people', 'faqs.*' => 'people', 'careers.*' => 'people',
+        'pricing.*' => 'pricing', 'compare' => 'pricing', 'compare.*' => 'pricing', 'quote' => 'pricing', 'quote.*' => 'pricing',
+        'media.upload' => 'media.upload', 'media.*' => 'media',
+        'analytics' => 'analytics.view', 'seo.*' => 'seo.settings', 'settings' => 'settings.settings', 'settings.*' => 'settings.settings',
+        'access.roles.*' => 'access.settings', 'access.users.create' => 'access.create', 'access.users.store' => 'access.create',
+        'access.users.index' => 'access.view', 'access.users.show' => 'access.view', 'access.*' => 'access.edit',
+        'approvals.rules' => 'approvals.settings', 'audit.export' => 'audit.export', 'audit.*' => 'audit.view',
+    ],
+
+    // Open to every signed-in team member; each page shows only what that person may see
+    'open' => ['documents.first', 'dashboard', 'dashboard.data', 'notifications', 'search', 'profile', 'profile.*', 'logout', 'password.*', 'approvals.index', 'approvals.show', 'approvals.comment', 'approvals.decide', 'approvals.cancel', 'files.*'],
+
+    'starter_roles' => [
+        'Super Admin' => ['super' => true, 'description' => 'Full control of everything'],
+        'Project Manager' => [
+            'description' => 'Runs client work and assigns the team',
+            'permissions' => ['clients.view', 'clients.create', 'clients.edit', 'clients.upload', 'clients.download', 'clients.sensitive', 'projects.view', 'projects.create', 'projects.edit', 'projects.upload', 'projects.download', 'projects.assign', 'tasks.view', 'tasks.create', 'tasks.edit', 'tasks.delete', 'tasks.assign', 'proposal.view', 'quotation.view', 'messages.view'],
+        ],
+        'Developer' => [
+            'description' => 'Works on assigned projects and tasks',
+            'permissions' => ['projects.view', 'projects.download', 'tasks.view', 'tasks.create', 'tasks.edit'],
+            'scopes' => ['projects' => 'assigned', 'tasks' => 'assigned'],
+        ],
+        'UI/UX Designer' => [
+            'description' => 'Works on assigned projects and the portfolio',
+            'permissions' => ['projects.view', 'projects.upload', 'projects.download', 'tasks.view', 'tasks.create', 'tasks.edit', 'portfolio.view', 'portfolio.create', 'portfolio.edit', 'portfolio.upload', 'media.view', 'media.upload'],
+            'scopes' => ['projects' => 'assigned', 'tasks' => 'assigned'],
+        ],
+        'Video Editor' => [
+            'description' => 'Works on assigned projects and media',
+            'permissions' => ['projects.view', 'projects.upload', 'projects.download', 'tasks.view', 'tasks.edit', 'media.view', 'media.upload'],
+            'scopes' => ['projects' => 'assigned', 'tasks' => 'assigned'],
+        ],
+        'Marketing' => [
+            'description' => 'Runs the website, blog and enquiries',
+            'permissions' => ['messages.view', 'homepage.view', 'homepage.edit', 'homepage.create', 'homepage.upload', 'pages.view', 'pages.edit', 'blog.view', 'blog.create', 'blog.edit', 'blog.upload', 'portfolio.view', 'portfolio.create', 'portfolio.edit', 'portfolio.upload', 'media.view', 'media.upload', 'media.edit', 'analytics.view', 'seo.settings', 'tasks.view', 'tasks.edit'],
+            'scopes' => ['tasks' => 'assigned'],
+        ],
+        'Finance' => [
+            'description' => 'Handles invoices, quotations and client billing',
+            'permissions' => ['clients.view', 'clients.create', 'clients.edit', 'clients.sensitive', 'projects.view', 'invoice.view', 'invoice.create', 'invoice.edit', 'invoice.export', 'invoice.sensitive', 'quotation.view', 'quotation.create', 'quotation.edit', 'quotation.export', 'quotation.sensitive', 'proposal.view', 'proposal.sensitive'],
+        ],
+    ],
+
+    // Actions that can wait for a second person. The Super Admin acts directly.
+    'approvals' => [
+        'delete' => 'Deleting clients, projects and documents',
+        'role'   => 'Changing what a role may do',
+        'user'   => "Changing a person's role",
+        'grant'  => 'Giving someone extra access',
+    ],
+
+    'file_types' => 'pdf,png,jpg,jpeg,webp,doc,docx,xls,xlsx,csv,txt,ppt,pptx,zip',
+    'file_categories' => ['contract' => 'Contract', 'nda' => 'NDA', 'brief' => 'Brief', 'design' => 'Design', 'invoice' => 'Invoice or receipt', 'other' => 'Other'],
+];

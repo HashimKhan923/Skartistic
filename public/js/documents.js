@@ -4,9 +4,12 @@
   'use strict';
   var A=SKAdmin,el=A.el,$=A.$,$$=A.$$,cfg=JSON.parse($('#doc-config').textContent),form=$('#ed-form'),host=$('#pages'),state=$('#ed-state'),MM=96/25.4,PW=794,PH=1123,dirty=false;
 
+  var all=$('.ed-all',form),fixed=all.disabled;
   function read(){
-    var out={};
-    new FormData(form).forEach(function(v,name){
+    var out={},fd;
+    // Disabled fields are left out of FormData, but a view-only document still has to be drawn
+    all.disabled=false;fd=new FormData(form);all.disabled=fixed;
+    fd.forEach(function(v,name){
       var path=name.replace(/\]/g,'').split('['),o=out;
       path.forEach(function(k,i){if(i===path.length-1)o[k]=v;else o=o[k]=o[k]||{}});
     });
@@ -135,6 +138,10 @@
   function give(url,name){var a=el('a',{href:url,download:name});document.body.append(a);a.click();a.remove()}
   function fileName(){var v=read();return(v.number+' '+(v.client_name||'')).trim().replace(/[^\w\-. ]+/g,'').replace(/\s+/g,'-')}
   function busy(b,on,label){b.disabled=on;if(on){b.dataset.t=b.innerHTML;b.textContent=label}else b.innerHTML=b.dataset.t}
+  function logExport(kind){
+    if(form.dataset.saved!=='1')return;
+    fetch(form.action+'/exported',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',Accept:'application/json','X-CSRF-TOKEN':A.token()},body:JSON.stringify({format:kind})}).catch(function(){});
+  }
   function exportAs(kind){
     var b=$('#'+kind),name=fileName(),chain=Promise.resolve(),pdf;
     busy(b,true,'Preparing…');
@@ -143,20 +150,20 @@
       if(pdf){if(i)pdf.addPage();pdf.addImage(c.toDataURL('image/jpeg',.95),'JPEG',0,0,210,297)}
       else return new Promise(function(done,fail){c.toBlob(function(blob){if(!blob)return fail();var u=URL.createObjectURL(blob);give(u,name+(pages.length>1?'-page-'+(i+1):'')+'.png');setTimeout(function(){URL.revokeObjectURL(u);done()},400)},'image/png')});
     })});
-    return chain.then(function(){if(pdf){pdf.setProperties({title:read().number});pdf.save(name+'.pdf')}}).catch(function(e){console.error(e);error('The file could not be created. Reload the page and try again.')}).then(function(){busy(b,false)});
+    return chain.then(function(){logExport(kind);if(pdf){pdf.setProperties({title:read().number});pdf.save(name+'.pdf')}}).catch(function(e){console.error(e);error('The file could not be created. Reload the page and try again.')}).then(function(){busy(b,false)});
   }
-  $('#pdf').addEventListener('click',function(){exportAs('pdf')});$('#png').addEventListener('click',function(){exportAs('png')});
+  if($('#pdf')){$('#pdf').addEventListener('click',function(){exportAs('pdf')});$('#png').addEventListener('click',function(){exportAs('png')})}
 
   /* ── Saving ── */
   function error(m){var b=$('#ed-error');b.textContent=m||'';b.hidden=!m;if(m)b.scrollIntoView({block:'center',behavior:'smooth'})}
   form.addEventListener('submit',function(e){
-    e.preventDefault();e.stopPropagation();
+    e.preventDefault();e.stopPropagation();if(fixed)return;
     var fd=new FormData();fd.append('_token',form._token.value);if(form.dataset.saved==='1')fd.append('_method','PUT');
     var v=read(),b=$('#save');
     (function walk(o,p){Object.keys(o).forEach(function(k){if(!p&&k[0]==='_')return;var key=p?p+'['+k+']':k;if(o[k]&&typeof o[k]==='object')walk(o[k],key);else fd.append(key,o[k]==null?'':o[k])})})(v,'');
     busy(b,true,'Saving…');error('');
     fetch(form.action,{method:'POST',body:fd,headers:{Accept:'application/json'}}).then(function(r){return r.json().catch(function(){return{}}).then(function(j){
-      if(!r.ok)throw new Error(r.status===422?Object.values(j.errors||{}).map(function(x){return x[0]}).join(' '):r.status===419?'Your session ended. Open the login page in another tab, sign in, then save again.':'Could not save. Check your connection and try again.');
+      if(!r.ok)throw new Error(r.status===422?Object.values(j.errors||{}).map(function(x){return x[0]}).join(' '):r.status===403?'You no longer have permission to save this.':r.status===419?'Your session ended. Open the login page in another tab, sign in, then save again.':'Could not save. Check your connection and try again.');
       form.action=j.action;form.dataset.saved='1';history.replaceState(null,'',j.url);dirty=false;state.textContent='Saved at '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});$('#ed-h1').textContent=v.number;
     })}).catch(function(x){error(x.message||'Could not save. Check your connection and try again.')}).then(function(){busy(b,false)});
   });
@@ -168,6 +175,11 @@
   if(client)client.addEventListener('change',function(){
     var o=client.selectedOptions[0],c=o&&o.dataset.client?JSON.parse(o.dataset.client):null;if(!c)return;
     form.client_name.value=c.name||'';['company','email','phone','address'].forEach(function(k){form['data[client_'+k+']'].value=c[k]||''});
+  });
+  var project=$('#project');
+  if(project)project.addEventListener('change',function(){
+    var own=project.selectedOptions[0].dataset.owner;
+    if(own&&client&&client.value!==own&&$('option[value="'+own+'"]',client)){client.value=own;client.dispatchEvent(new Event('change',{bubbles:true}))}
   });
   var tpl=$('#template');
   if(tpl)tpl.addEventListener('change',function(){

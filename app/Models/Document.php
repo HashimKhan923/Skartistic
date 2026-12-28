@@ -3,13 +3,15 @@
 namespace App\Models;
 
 use App\Models\Concerns\LogsActivity;
+use App\Models\Concerns\RecordAccess;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 class Document extends Model
 {
-    use LogsActivity;
+    use LogsActivity, RecordAccess;
 
-    protected $fillable = ['type', 'number', 'title', 'client_id', 'client_name', 'status', 'issue_date', 'due_date', 'currency', 'data'];
+    protected $fillable = ['type', 'number', 'title', 'client_id', 'project_id', 'client_name', 'status', 'issue_date', 'due_date', 'currency', 'data'];
 
     protected $casts = ['data' => 'array', 'issue_date' => 'date', 'due_date' => 'date', 'paid_at' => 'datetime', 'total' => 'decimal:2'];
 
@@ -49,6 +51,31 @@ class Document extends Model
     public function client()
     {
         return $this->belongsTo(Client::class);
+    }
+
+    public function project()
+    {
+        return $this->belongsTo(Project::class);
+    }
+
+    public function accessSection(): string
+    {
+        return $this->type;
+    }
+
+    protected function assignedTo(Builder $query, User $user): void
+    {
+        $query->whereIn('client_id', $user->grantedRecords('client'))->orWhereHas('project.members', fn ($q) => $q->whereKey($user->id));
+    }
+
+    /** Every document type this person may see, each limited to its own scope. */
+    public function scopeVisibleInAnyType(Builder $query, User $user): Builder
+    {
+        return $query->where(function ($q) use ($user) {
+            foreach (array_keys(config('documents.types')) as $type) {
+                $q->orWhere(fn ($one) => $one->where('type', $type)->visibleTo($user, $type));
+            }
+        });
     }
 
     public function getIsOverdueAttribute(): bool

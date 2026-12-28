@@ -9,7 +9,7 @@ class TeamMember extends Model {
         'name','slug','position','bio','photo',
         'expertise','education','achievements','gallery',
         'linkedin','twitter','instagram','facebook','github','youtube','whatsapp','website',
-        'is_published','sort_order',
+        'is_published','sort_order','user_id',
     ];
 
     protected $casts = [

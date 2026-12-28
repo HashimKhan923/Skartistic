@@ -11,11 +11,11 @@
 @section('banner')
 <div class="doc-title ed-title">
     <a href="{{ route('admin.documents.index', $type) }}" class="round-btn" aria-label="Back to {{ strtolower($meta['plural']) }}"><x-icon name="arrow-left" :size="18"/></a>
-    <div class="grow"><h1 id="ed-h1">{{ $document->exists ? $document->number : 'New '.strtolower($meta['label']) }}</h1><p id="ed-state" aria-live="polite">{{ $document->exists ? 'Saved' : 'Not saved yet' }}</p></div>
+    <div class="grow"><h1 id="ed-h1">{{ $document->exists ? $document->number : 'New '.strtolower($meta['label']) }}</h1><p id="ed-state" aria-live="polite">{{ $document->exists ? ($canSave ? 'Saved' : 'View only') : 'Not saved yet' }}</p></div>
     <div class="ed-actions">
-        <button type="button" class="btn btn-ghost" id="png"><x-icon name="image" :size="16"/> PNG</button>
-        <button type="button" class="btn btn-ghost" id="pdf"><x-icon name="download" :size="16"/> PDF</button>
-        <button type="submit" form="ed-form" class="btn btn-primary" id="save"><x-icon name="save" :size="16"/> Save</button>
+        @can($type.'.export')<button type="button" class="btn btn-ghost" id="png"><x-icon name="image" :size="16"/> PNG</button>
+        <button type="button" class="btn btn-ghost" id="pdf"><x-icon name="download" :size="16"/> PDF</button>@endcan
+        @if($canSave)<button type="submit" form="ed-form" class="btn btn-primary" id="save"><x-icon name="save" :size="16"/> Save</button>@endif
     </div>
 </div>
 <div class="seg-tabs" role="tablist"><button type="button" role="tab" aria-selected="true" data-tab="form">Edit</button><button type="button" role="tab" aria-selected="false" data-tab="preview">Preview</button></div>
@@ -25,6 +25,7 @@
 <div class="editor" id="editor" data-view="form">
 <form id="ed-form" class="ed-form" data-lenis-prevent method="POST" action="{{ $document->exists ? route('admin.documents.update', [$type, $document]) : route('admin.documents.store', $type) }}" data-saved="{{ $document->exists ? 1 : 0 }}">
     @csrf
+    <fieldset class="ed-all" @disabled(! $canSave)>
     <fieldset class="ed-card"><legend>Details</legend>
         <div class="ed-grid">
             <label>{{ $meta['label'] }} number<input class="form-control" name="number" value="{{ $document->number }}" required maxlength="60"></label>
@@ -49,7 +50,8 @@
     </fieldset>
     @else
     <fieldset class="ed-card"><legend>{{ $letter ? 'Recipient' : 'Client' }}</legend>
-        @if($clients->count())<label>Fill in from a saved client<select class="form-control" name="client_id" id="client"><option value="">Choose a client</option>@foreach($clients as $c)<option value="{{ $c->id }}" @selected($document->client_id === $c->id) data-client="{{ json_encode($c->only(['name', 'company', 'email', 'phone', 'address'])) }}">{{ $c->name }}{{ $c->company ? ' ('.$c->company.')' : '' }}</option>@endforeach</select></label>@endif
+        @php $canAdd = auth()->user()->allowed('clients.create'); $fill = auth()->user()->allowed('clients.sensitive') ? ['name', 'company', 'email', 'phone', 'address'] : ['name', 'company']; @endphp
+        @if($clients->count() || $canAdd)<label>Client record<select class="form-control" name="client_id" id="client" data-picker @if($canAdd) data-new="quick-client" @endif><option value="">Search or choose a client</option>@foreach($clients as $c)<option value="{{ $c->id }}" @selected($document->client_id === $c->id) data-client="{{ json_encode($c->only($fill)) }}">{{ $c->name }}{{ $c->company ? ' ('.$c->company.')' : '' }}</option>@endforeach</select></label>@endif
         <div class="ed-grid">
             <label>Name<input class="form-control" name="client_name" value="{{ $document->client_name }}" required></label>
             <label>Company<input class="form-control" name="data[client_company]" value="{{ $d['client_company'] ?? '' }}"></label>
@@ -57,6 +59,7 @@
             <label>Phone<input class="form-control" name="data[client_phone]" value="{{ $d['client_phone'] ?? '' }}"></label>
         </div>
         <label>Address<textarea class="form-control" name="data[client_address]" rows="2">{{ $d['client_address'] ?? '' }}</textarea></label>
+        @if($projects->count())<label>Project (optional)<select class="form-control" name="project_id" id="project" data-picker><option value="">No project</option>@foreach($projects as $p)<option value="{{ $p->id }}" data-owner="{{ $p->client_id }}" @selected($document->project_id === $p->id)>{{ $p->name }}</option>@endforeach</select></label>@endif
     </fieldset>
     @endif
 
@@ -91,11 +94,13 @@
     @endif
     @if(in_array('payment', $meta['extra']))<fieldset class="ed-card"><legend>Payment details</legend><textarea class="form-control" name="data[payment]" rows="4" aria-label="Payment details" placeholder="Bank name&#10;Account title&#10;IBAN">{{ $d['payment'] ?? '' }}</textarea></fieldset>@endif
     @if(in_array('notes', $meta['extra']))<fieldset class="ed-card"><legend>Notes and terms</legend><textarea class="form-control" name="data[notes]" rows="4" aria-label="Notes and terms">{{ $d['notes'] ?? '' }}</textarea></fieldset>@endif
+    </fieldset>
 </form>
 <div class="ed-preview" id="preview"><div class="ed-pages" id="pages" aria-label="A4 preview"></div>
     <p class="ed-hint">{{ $design['image'] ? 'Using your uploaded A4 design.' : 'Using the site logo and contact details. Upload your own A4 page under' }} @if(!$design['image'])<a href="{{ route('admin.documents.designs') }}">A4 Design</a>.@endif</p></div>
 </div>
-<script type="application/json" id="doc-config">{!! json_encode(['type' => $type, 'heading' => $meta['heading'], 'label' => $meta['label'], 'due' => $meta['due_label'], 'priced' => $meta['priced'], 'letter' => $letter, 'student' => $student, 'design' => $design, 'company' => $company, 'templates' => $student ? $templates : null, 'download' => request('download')], JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
+@if(! $student && auth()->user()->allowed('clients.create'))@include('admin.partials.quick-client')@endif
+<script type="application/json" id="doc-config">{!! json_encode(['type' => $type, 'heading' => $meta['heading'], 'label' => $meta['label'], 'due' => $meta['due_label'], 'priced' => $meta['priced'], 'letter' => $letter, 'student' => $student, 'design' => $design, 'company' => $company, 'templates' => $student ? $templates : null, 'download' => auth()->user()->allowed($type.'.export') ? request('download') : null], JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
 @endsection
 @section('scripts')
 <script src="{{ \App\Support\Asset::url('vendor/html-to-image.js') }}" defer></script>

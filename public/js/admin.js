@@ -20,7 +20,8 @@
     return f?'in '+t:t;
   }
   function icon(name){var t=$('#ic-'+name);return el('span',{class:'ico',html:t?t.innerHTML:''}).firstElementChild||document.createTextNode('')}
-  window.SKAdmin={el:el,ago:ago,icon:icon,$:$,$$:$$,store:store};
+  function token(){return $('meta[name=csrf-token]').content}
+  window.SKAdmin={token:token,el:el,ago:ago,icon:icon,$:$,$$:$$,store:store};
 
   /* ── Sidebar ── */
   var side=$('#sidebar'),scrim=$('#sidebar-scrim'),btn=$('#menu-btn'),spb=$('#spb');
@@ -118,5 +119,80 @@
       var mv=e.target.closest('[data-move]');
       if(mv){var r=mv.closest('[data-row]');if(mv.dataset.move==='up'&&r.previousElementSibling)r.previousElementSibling.before(r);if(mv.dataset.move==='down'&&r.nextElementSibling)r.nextElementSibling.after(r);box.dispatchEvent(new Event('input',{bubbles:true}))}
     });
+  });
+
+  /* Hide what this person may not do here. The server checks every request as well. */
+  var no=($('.main').dataset.cannot||'').split(' ').filter(Boolean);
+  if(no.length){
+    var may=function(a){return no.indexOf(a)<0};
+    $$('.content a[href]').forEach(function(a){var p=a.pathname||'';if(/\/admin\//.test(p)&&((/\/create$/.test(p)&&!may('create'))||(/\/edit$/.test(p)&&!may('edit')&&!a.closest('.list-row,.doc-dark'))))a.hidden=true});
+    $$('.content form').forEach(function(f){
+      if(f.method!=='post'||/\/(files|approvals|profile|documents|work)\//.test(f.action))return;
+      var m=(f.elements._method||{}).value||'POST',ok=m==='DELETE'?may('delete'):m==='POST'?may('create')||may('edit'):may('edit');
+      if(ok)return;
+      if(m==='DELETE')f.hidden=true;else{$$('button,input[type=submit]',f).forEach(function(b){b.hidden=true});$$('input,select,textarea',f).forEach(function(x){x.disabled=true})}
+    });
+    if(!may('upload'))$$('.content input[type=file]').forEach(function(x){x.disabled=true;x.title='Your role cannot upload files here'});
+  }
+
+  /* ── Searchable select: <select data-picker>. The select stays the real field. ── */
+  $$('select[data-picker]').forEach(function(sel,n){
+    var inp=el('input',{type:'text',class:'form-control',role:'combobox','aria-expanded':'false','aria-autocomplete':'list','aria-controls':'pk'+n,autocomplete:'off',placeholder:sel.options[0].text}),
+        box=el('div',{class:'picker'}),list=el('div',{class:'picker-list',id:'pk'+n,role:'listbox',hidden:true}),at=-1;
+    var label=sel.id&&$('label[for="'+sel.id+'"]')||sel.closest('label');
+    if(label)inp.setAttribute('aria-label',(label.firstChild.textContent||label.textContent).trim());
+    sel.before(box);box.append(sel,inp,list);sel.hidden=true;sel.tabIndex=-1;
+    function show(){inp.value=sel.value?sel.selectedOptions[0].text:'';inp.disabled=sel.matches(':disabled')}
+    function close(){list.hidden=true;inp.setAttribute('aria-expanded','false');inp.removeAttribute('aria-activedescendant');at=-1}
+    function pick(v){sel.value=v;sel.dispatchEvent(new Event('change',{bubbles:true}));show();close()}
+    function open(typed){
+      var q=(typed||'').trim().toLowerCase();list.textContent='';at=-1;
+      var hits=$$('option',sel).filter(function(o){return o.text.toLowerCase().indexOf(q)>-1&&(o.value||!q)});
+      hits.slice(0,60).forEach(function(o,i){list.append(el('button',{type:'button',role:'option',id:'pk'+n+'-'+i,tabindex:'-1','aria-selected':String(o.selected),text:o.text,onclick:function(e){e.preventDefault();pick(o.value)}}))});
+      if(hits.length>60)list.append(el('div',{class:'picker-note',text:'Type to narrow the list'}));
+      if(!hits.length)list.append(el('div',{class:'picker-note',text:'Nothing found'}));
+      if(sel.dataset.new)list.append(el('button',{type:'button',class:'picker-new',role:'option',tabindex:'-1',onclick:function(e){e.preventDefault();show();close();dispatchEvent(new CustomEvent('sk-new-client',{detail:{select:sel,name:(typed||'').trim()}}))}},[icon('plus'),q?'Add "'+typed.trim()+'"':'Add a new client']));
+      list.hidden=false;inp.setAttribute('aria-expanded','true');
+    }
+    inp.addEventListener('focus',function(){inp.select();open('')});
+    inp.addEventListener('input',function(e){e.stopPropagation();open(inp.value)});
+    inp.addEventListener('change',function(e){e.stopPropagation()});
+    inp.addEventListener('keydown',function(e){
+      var o=$$('button',list);
+      if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(list.hidden)return open('');at=(at+(e.key==='ArrowDown'?1:-1)+o.length)%o.length;o.forEach(function(b,i){b.classList.toggle('on',i===at)});inp.setAttribute('aria-activedescendant',o[at].id);o[at].scrollIntoView({block:'nearest'})}
+      if(e.key==='Enter'&&!list.hidden){e.preventDefault();var b=o[at<0?0:at];if(b)b.click()}
+      if(e.key==='Escape'){show();close()}
+    });
+    list.addEventListener('pointerdown',function(e){if(e.pointerType==='mouse')e.preventDefault()});
+    box.addEventListener('focusout',function(e){if(!box.contains(e.relatedTarget)){if(!inp.value&&sel.value&&!sel.options[0].value)pick('');else show();close()}});
+    sel.addEventListener('change',show);show();
+  });
+
+  /* ── New client without leaving the page ── */
+  var dlg=$('#quick-client');
+  if(dlg){
+    var qf=$('form',dlg),target,err=$('[data-error]',dlg),same=$('[data-same]',dlg),found;
+    addEventListener('sk-new-client',function(e){target=e.detail.select;qf.reset();qf.keep_both.value='';qf.name.value=e.detail.name||'';err.hidden=same.hidden=true;dlg.showModal();qf.name.focus()});
+    var use=function(c){
+      var o=$('option[value="'+c.id+'"]',target)||el('option',{value:c.id});
+      o.textContent=c.name+(c.company?' ('+c.company+')':'');o.dataset.client=JSON.stringify(c);target.append(o);target.value=c.id;target.dispatchEvent(new Event('change',{bubbles:true}));dlg.close();
+    };
+    $$('[data-close]',dlg).forEach(function(b){b.addEventListener('click',function(){dlg.close()})});
+    $('[data-use]',dlg).addEventListener('click',function(){if(found)use(found)});
+    $('[data-keep]',dlg).addEventListener('click',function(){qf.keep_both.value='1';qf.requestSubmit()});
+    qf.addEventListener('submit',function(e){
+      e.preventDefault();e.stopPropagation();var b=$('[data-save]',qf);b.disabled=true;err.hidden=same.hidden=true;
+      fetch(qf.action,{method:'POST',body:new FormData(qf),headers:{Accept:'application/json'}}).then(function(r){return r.json().catch(function(){return{}}).then(function(j){
+        if(r.ok)return use(j.client);
+        if(r.status===409){found=j.existing;$('b',same).textContent=j.message;$('[data-use]',dlg).hidden=!found;same.hidden=false;return}
+        throw new Error(r.status===422?Object.values(j.errors).map(function(x){return x[0]}).join(' '):'The client could not be saved. Check your connection and try again.');
+      })}).catch(function(x){err.textContent=x.message||'The client could not be saved.';err.hidden=false}).then(function(){b.disabled=false});
+    });
+  }
+
+  /* Copy buttons */
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('[data-copy]');if(!b)return;var f=$(b.dataset.copy),t=b.textContent;f.select();
+    navigator.clipboard.writeText(f.value).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent=t},1800)}).catch(function(){b.textContent='Press Ctrl+C'});
   });
 })();

@@ -39,8 +39,8 @@
         <p class="form-hint" id="contrast" style="margin:-12px 0 20px" aria-live="polite"></p>
         <div class="form-grid-3">
             <div class="form-group"><label class="form-label" for="align">Alignment</label><select class="form-control" id="align" name="align"><option value="center" @selected($v('align') === 'center')>Centre</option><option value="left" @selected($v('align') === 'left')>Left</option></select></div>
-            <div class="form-group"><label class="form-label" for="starts_at">Show from (optional, UTC)</label><input type="datetime-local" class="form-control" id="starts_at" name="starts_at" value="{{ old('starts_at', $a->starts_at?->format('Y-m-d\TH:i')) }}"></div>
-            <div class="form-group"><label class="form-label" for="ends_at">Hide after (optional, UTC)</label><input type="datetime-local" class="form-control" id="ends_at" name="ends_at" value="{{ old('ends_at', $a->ends_at?->format('Y-m-d\TH:i')) }}"></div>
+            <div class="form-group"><label class="form-label" for="starts_at">Show from (optional, Pakistan time)</label><input type="datetime-local" class="form-control" id="starts_at" name="starts_at" value="{{ old('starts_at', $a->starts_at?->format('Y-m-d\TH:i')) }}"></div>
+            <div class="form-group"><label class="form-label" for="ends_at">Hide after (optional, Pakistan time)</label><input type="datetime-local" class="form-control" id="ends_at" name="ends_at" value="{{ old('ends_at', $a->ends_at?->format('Y-m-d\TH:i')) }}"></div>
         </div>
         <div class="row" style="gap:28px">
             <label class="toggle"><input type="checkbox" name="is_published" value="1" @checked($check('is_published'))><i></i> Published</label>
@@ -57,7 +57,7 @@
     <div class="list-row">
         <span class="ann-chip" style="background:{{ $item->bg_color }};color:{{ $item->text_color }}">Aa</span>
         <div class="grow"><b>{{ $item->message }}</b>
-            <small>{{ $item->link_text ? 'Link: '.$item->link_text : 'No link' }}@if($item->ends_at) · until {{ $item->ends_at->format('j M Y, H:i') }} UTC @endif</small></div>
+            <small>{{ $item->link_text ? 'Link: '.$item->link_text : 'No link' }}@if($item->ends_at) · until {{ $item->ends_at->format('j M Y, H:i') }} @endif</small></div>
         <span class="badge {{ $enabled && in_array($item->id, $liveIds) ? 'badge-ok' : 'badge-yellow' }}">{{ ! $item->is_published ? 'Draft' : (in_array($item->id, $liveIds) ? ($enabled ? 'Live' : 'Bar is off') : ($item->starts_at?->isFuture() ? 'Scheduled' : 'Ended')) }}</span>
         <form method="POST" action="{{ route('admin.announcements.toggle', $item) }}">@csrf<button class="btn btn-ghost btn-sm">{{ $item->is_published ? 'Unpublish' : 'Publish' }}</button></form>
         <a href="{{ route('admin.announcements.index', ['edit' => $item->id]) }}" class="icon-btn" aria-label="Edit"><x-icon name="pen" :size="16"/></a>

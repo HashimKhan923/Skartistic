@@ -30,6 +30,10 @@ use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\TechnologyController;
 use App\Http\Controllers\Admin\TrustController;
 use App\Http\Controllers\Admin\WorkController;
+use App\Http\Controllers\Admin\AccessController;
+use App\Http\Controllers\Admin\ApprovalController;
+use App\Http\Controllers\Admin\AuditController;
+use App\Http\Controllers\Admin\FileController;
 
 /*
 |--------------------------------------------------------------------------
@@ -79,6 +83,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
     // ── Public admin routes (no auth required) ────────────────────────
     Route::get('/login',  [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1')->name('login.post');
+    Route::get('/set-password/{token}',  [AuthController::class, 'showSetup'])->name('setup');
+    Route::post('/set-password/{token}', [AuthController::class, 'setup'])->middleware('throttle:10,1')->name('setup.store');
 
     // ── Protected admin routes (requires admin middleware) ────────────
     Route::middleware(['admin'])->group(function () {
@@ -95,6 +101,48 @@ Route::prefix('admin')->name('admin.')->group(function () {
         // Profile
         Route::get('/profile', [ProfileController::class, 'edit'])->name('profile');
         Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+
+        Route::get('/password', [AuthController::class, 'showChange'])->name('password.change');
+        Route::put('/password', [AuthController::class, 'change'])->middleware('throttle:10,1')->name('password.update');
+
+        // Team access and roles
+        Route::prefix('access')->name('access.')->controller(AccessController::class)->group(function () {
+            Route::get('/roles/create', 'editRole')->name('roles.create');
+            Route::post('/roles', 'storeRole')->name('roles.store');
+            Route::get('/roles/{role}', 'editRole')->whereNumber('role')->name('roles.edit');
+            Route::put('/roles/{role}', 'updateRole')->whereNumber('role')->name('roles.update');
+            Route::delete('/roles/{role}', 'destroyRole')->whereNumber('role')->name('roles.destroy');
+            Route::get('/', 'index')->name('users.index');
+            Route::get('/people/create', 'create')->name('users.create');
+            Route::post('/people', 'store')->name('users.store');
+            Route::prefix('people/{user}')->whereNumber('user')->group(function () {
+                Route::get('/', 'show')->name('users.show');
+                Route::put('/', 'update')->name('users.update');
+                Route::put('/role', 'role')->name('users.role');
+                Route::patch('/status', 'status')->name('users.status');
+                Route::post('/setup-link', 'link')->middleware('throttle:10,1')->name('users.link');
+                Route::delete('/sessions', 'endSessions')->name('users.sessions');
+                Route::post('/grants', 'grant')->name('users.grant');
+                Route::delete('/grants/{grant}', 'revoke')->name('users.revoke');
+            });
+        });
+
+        // Approvals and audit log
+        Route::prefix('approvals')->name('approvals.')->controller(ApprovalController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::put('/rules', 'rules')->name('rules');
+            Route::get('/{approval}', 'show')->whereNumber('approval')->name('show');
+            Route::post('/{approval}/decide', 'decide')->whereNumber('approval')->name('decide');
+            Route::post('/{approval}/comments', 'comment')->whereNumber('approval')->name('comment');
+            Route::delete('/{approval}', 'cancel')->whereNumber('approval')->name('cancel');
+        });
+        Route::get('/audit-log', [AuditController::class, 'index'])->name('audit.index');
+        Route::get('/audit-log/export', [AuditController::class, 'export'])->name('audit.export');
+
+        // Private files on clients and projects
+        Route::post('/files/{type}/{id}', [FileController::class, 'store'])->whereIn('type', ['client', 'project'])->whereNumber('id')->name('files.store');
+        Route::get('/files/{file:uuid}', [FileController::class, 'download'])->name('files.download');
+        Route::delete('/files/{file:uuid}', [FileController::class, 'destroy'])->name('files.destroy');
 
         // Announcement bar
         Route::post('/announcements/enable', [AnnouncementController::class, 'enable'])->name('announcements.enable');
@@ -128,7 +176,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         // Documents
         Route::get('/documents/designs', [DocumentController::class, 'designs'])->name('documents.designs');
         Route::put('/documents/designs/{slot}', [DocumentController::class, 'saveDesign'])->name('documents.designs.update');
-        Route::redirect('/documents', '/admin/documents/invoice');
+        Route::get('/documents', [DocumentController::class, 'first'])->name('documents.first');
         Route::prefix('documents/{type}')->name('documents.')->controller(DocumentController::class)->group(function () {
             Route::get('/', 'index')->name('index');
             Route::get('/create', 'create')->name('create');
@@ -136,6 +184,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::get('/{document}/edit', 'edit')->whereNumber('document')->name('edit');
             Route::put('/{document}', 'update')->whereNumber('document')->name('update');
             Route::patch('/{document}/status', 'status')->whereNumber('document')->name('status');
+            Route::post('/{document}/exported', 'exported')->whereNumber('document')->name('exported');
             Route::post('/{document}/duplicate', 'duplicate')->whereNumber('document')->name('duplicate');
             Route::delete('/{document}', 'destroy')->whereNumber('document')->name('destroy');
         });

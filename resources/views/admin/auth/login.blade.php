@@ -46,6 +46,8 @@
     <div class="login-box has-spot" data-rise>
         @if($errors->any())
         <div class="login-error" role="alert" data-shake>{{ $errors->first() }}</div>
+        @elseif(session('status'))
+        <div class="login-error" role="status" style="color:var(--p);border-color:var(--p);background:rgba(var(--p-rgb),.08)">{{ session('status') }}</div>
         @elseif(session('error'))
         <div class="login-error" role="alert" data-shake>{{ session('error') }}</div>
         @endif

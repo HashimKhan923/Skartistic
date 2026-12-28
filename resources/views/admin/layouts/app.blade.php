@@ -16,9 +16,11 @@
 
 {{-- SIDEBAR --}}
 @php
-    $unread = \App\Models\Contact::where('is_read', false)->count();
-    $newLeads = \App\Models\AuditLead::where('is_read', false)->count();
     $adminUser = auth()->user();
+    $inbox = $adminUser->allowed('messages.view');
+    $unread = $inbox ? \App\Models\Contact::where('is_read', false)->count() : 0;
+    $newLeads = $inbox ? \App\Models\AuditLead::where('is_read', false)->count() : 0;
+    $waiting = $adminUser->allowed('approvals.approve') ? \App\Models\Approval::where('status', 'pending')->count() : 0;
     $docs = fn ($type) => ['route' => 'admin.documents.index', 'params' => $type, 'is' => 'admin.documents.*', 'when' => request()->route('type') === $type];
     $work = fn ($module) => ['route' => 'admin.work.index', 'params' => $module, 'is' => 'admin.work.*', 'when' => request()->route('module') === $module];
     $menu = [
@@ -70,11 +72,21 @@
             ['SEO Manager', 'compass', 'route' => 'admin.seo.index', 'is' => 'admin.seo.*'],
             ['Media Library', 'image', 'route' => 'admin.media.index', 'is' => 'admin.media.*'],
         ],
+        'Team & Security' => [
+            ['Team Access', 'users', 'route' => 'admin.access.users.index', 'is' => 'admin.access.*'],
+            ['Approvals', 'shield', 'route' => 'admin.approvals.index', 'is' => 'admin.approvals.*', 'badge' => $waiting],
+            ['Audit Log', 'eye', 'route' => 'admin.audit.index', 'is' => 'admin.audit.*'],
+        ],
         'Customize' => [
             ['General Settings', 'settings', 'route' => 'admin.settings', 'is' => 'admin.settings'],
             ['My Profile', 'user', 'route' => 'admin.profile', 'is' => 'admin.profile'],
         ],
     ];
+    $menu = array_filter(array_map(fn ($links) => array_filter($links, fn ($l) => $l['route'] === 'home' || \App\Support\Access::opens($adminUser, $l['route'], $l['params'] ?? [])), $menu));
+    // Buttons a person cannot use are hidden by admin.js; the server refuses them either way
+    $here = $adminUser->isSuper() ? null : \App\Support\Access::needed(request());
+    $section = $here ? Str::before($here[0], '.') : null;
+    $cannot = $section ? array_values(array_filter(['create', 'edit', 'delete', 'upload'], fn ($a) => in_array($a, config("access.sections.$section.actions")) && ! $adminUser->allowed("$section.$a"))) : [];
 @endphp
 <aside class="sidebar" id="sidebar" data-lenis-prevent aria-label="Admin menu">
     <div class="sidebar-top">
@@ -108,7 +120,7 @@
             <span class="user-avatar">@if($adminUser->avatar)<img src="{{ asset('storage/'.$adminUser->avatar) }}" alt="">@else{{ strtoupper(substr($adminUser->name ?? 'A', 0, 1)) }}@endif</span>
             <span class="user-meta">
                 <span class="user-name">{{ $adminUser->name ?? 'Admin' }}</span>
-                <span class="user-role">Administrator</span>
+                <span class="user-role">{{ $adminUser->designation ?: ($adminUser->accessRole?->name ?? 'Administrator') }}</span>
             </span>
         </a>
         <form method="POST" action="{{ route('admin.logout') }}" data-label="Signing out…">
@@ -147,8 +159,9 @@
 </header>
 
 {{-- MAIN --}}
-<main class="main">
+<main class="main" data-cannot="{{ implode(' ', $cannot) }}">
     <div class="content">
+        <meta name="csrf-token" content="{{ csrf_token() }}">
         @hasSection('banner')
         @yield('banner')
         @else
@@ -172,7 +185,7 @@
     </div>
 </main>
 
-@foreach(['mail', 'search', 'receipt', 'check-square', 'folder', 'users', 'layers', 'pen', 'palette', 'file', 'file-text', 'user', 'calculator', 'graduation-cap', 'plus', 'check', 'x', 'copy', 'trash', 'clock', 'alert', 'activity', 'badge-check'] as $sprite)
+@foreach(['mail', 'search', 'receipt', 'check-square', 'folder', 'users', 'layers', 'pen', 'palette', 'file', 'file-text', 'user', 'calculator', 'graduation-cap', 'plus', 'check', 'x', 'copy', 'trash', 'clock', 'alert', 'activity', 'badge-check', 'shield'] as $sprite)
 <template id="ic-{{ $sprite }}"><x-icon :name="$sprite" :size="17"/></template>
 @endforeach
 <script src="{{ \App\Support\Asset::url('js/admin.js') }}"></script>

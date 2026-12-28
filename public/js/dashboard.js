@@ -4,7 +4,7 @@
   var num=function(n){return Number(n).toLocaleString()},NS='http://www.w3.org/2000/svg';
   function money(n,c){try{return new Intl.NumberFormat(undefined,{style:'currency',currency:c,maximumFractionDigits:n%1?2:0}).format(n)}catch(e){return c+' '+num(n)}}
   function svg(tag,at){var n=document.createElementNS(NS,tag);for(var k in at)n.setAttribute(k,at[k]);return n}
-  function fill(id,nodes,empty){var h=$('#'+id);h.textContent='';if(!nodes.length)h.append(typeof empty==='string'?el('div',{class:'empty',text:empty}):empty);else h.append.apply(h,nodes)}
+  function fill(id,nodes,empty){var h=$('#'+id);if(!h)return;h.textContent='';if(!nodes.length)h.append(typeof empty==='string'?el('div',{class:'empty',text:empty}):empty);else h.append.apply(h,nodes)}
 
   /* ── Greeting and clock, from the visitor's own time ── */
   function clock(){
@@ -66,7 +66,7 @@
     return n<0?['late',n===-1?'Yesterday':-n+' days late']:n===0?['soon','Today']:n===1?['soon','Tomorrow']:['',d.toLocaleDateString(undefined,{day:'numeric',month:'short'})];
   }
   function drawMoney(){
-    var host=$('#money'),cur=$('#currency');host.textContent='';cur.textContent='';
+    var host=$('#money'),cur=$('#currency');if(!host||!data.money)return;host.textContent='';cur.textContent='';
     if(!data.money.length){host.append(el('div',{class:'empty'},[el('b',{text:'No invoices yet'}),'Paid and outstanding amounts appear here once you create an invoice.']));return}
     var m=data.money.filter(function(x){return x.currency===currency})[0]||data.money[0];currency=m.currency;
     if(data.money.length>1)data.money.forEach(function(x){cur.append(el('button',{type:'button',text:x.currency,'aria-pressed':String(x.currency===currency),onclick:function(){currency=x.currency;drawMoney()}}))});
@@ -78,15 +78,24 @@
   var NAMES={contact:'Message',auditlead:'Audit request',internship:'Internship letter',letterhead:'Letter'};
   function draw(){
     $$('[data-stat]').forEach(function(n){var v=num(data.stats[n.dataset.stat]);if(n.textContent!==v)n.textContent=v});
-    var a=data.analytics,n=a.now,b=a.before,rate=function(x){return x.visitors?x.enquiries/x.visitors*100:0};
+    /* Parts this person may not see arrive as null and have no panel */
+    var a=data.analytics;if(a)drawVisits(a);
+    drawMoney();drawLists();
+    $('#updated').textContent='Updated '+new Date(data.at).toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+  }
+  function drawVisits(a){
+    var n=a.now,b=a.before,rate=function(x){return x.visitors?x.enquiries/x.visitors*100:0};
     fill('metrics',[['Page views',num(n.views),change(n.views,b.views)],['Visitors',num(n.visitors),change(n.visitors,b.visitors)],['Enquiries',num(n.enquiries),change(n.enquiries,b.enquiries)],['Enquiry rate',rate(n).toFixed(1)+'%',el('em',{text:'of visitors'})]].map(function(m){return el('div',{class:'metric'},[el('span',{text:m[0]}),el('b',{text:m[1]}),m[2]])}),'');
     chart($('#views-chart'),a.series,'line','Page views',function(v){return num(v)+(v===1?' view':' views')});
-    drawMoney();
-    fill('activity',data.activity.map(function(x){
+    var max=a.top.length?a.top[0].n:1;
+    fill('top',a.top.map(function(t){return el('div',{class:'hbar'},[el('span',{text:t.label==='/'?'Homepage':t.label,title:t.label}),el('i',{style:'--w:'+(t.n/max*100)+'%'}),el('b',{text:num(t.n)})])}),'No visits in this period.');
+  }
+  function drawLists(){
+    fill('activity',(data.activity||[]).map(function(x){
       var name=NAMES[x.subject]||x.subject.charAt(0).toUpperCase()+x.subject.slice(1);
       return el(x.url?'a':'div',{class:'note',href:x.url},[el('span',{class:'note-ico'},[A.icon(ICONS[x.subject]||'activity')]),el('span',{},[el('b',{text:x.title}),el('small',{text:name+' '+x.action})]),el('time',{text:A.ago(x.at)})]);
     }),'New invoices, clients, tasks and enquiries will show up here.');
-    fill('projects',data.projects.map(function(p){
+    fill('projects',(data.projects||[]).map(function(p){
       return el('a',{class:'line-item',href:p.url},[el('span',{},[el('b',{text:p.name}),el('small',{text:[p.client,p.label].filter(Boolean).join(' · ')})]),p.progress===null?el('span',{class:'progress',style:'flex:0 0 auto',text:'No tasks'}):el('span',{class:'progress',style:'flex:0 0 84px'},[p.progress+'%',el('i',{style:'--w:'+p.progress+'%'})])]);
     }),el('div',{class:'empty'},['No projects yet.',el('br'),el('a',{class:'btn btn-primary btn-sm',href:'/admin/work/projects/create',text:'Create project'})]));
     fill('deadlines',data.deadlines.map(function(d){
@@ -96,15 +105,12 @@
       row.append(el('span',{},[el('a',{href:d.url},[el('b',{text:d.title})]),el('small',{text:d.sub||d.kind})]),el('em',{class:'when '+w[0],style:'font-style:normal',text:w[1]}));
       return row;
     }),'Nothing due. Tasks and projects with a date appear here.');
-    fill('checks',data.system.map(function(c){return el('li',{class:c.ok?'':'no'},[A.icon(c.ok?'check':'alert'),c.label,el('span',{text:c.note})])}),'');
-    fill('content-list',data.content.map(function(c){return el('a',{href:c.url},[c.label,el('b',{text:num(c.n)})])}),'');
-    var max=a.top.length?a.top[0].n:1;
-    fill('top',a.top.map(function(t){return el('div',{class:'hbar'},[el('span',{text:t.label==='/'?'Homepage':t.label,title:t.label}),el('i',{style:'--w:'+(t.n/max*100)+'%'}),el('b',{text:num(t.n)})])}),'No visits in this period.');
-    $('#updated').textContent='Updated '+new Date(data.at).toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+    fill('checks',(data.system||[]).map(function(c){return el('li',{class:c.ok?'':'no'},[A.icon(c.ok?'check':'alert'),c.label,el('span',{text:c.note})])}),'');
+    fill('content-list',(data.content||[]).map(function(c){return el('a',{href:c.url},[c.label,el('b',{text:num(c.n)})])}),'');
   }
   function done(d,b){
     b.disabled=true;
-    fetch('/admin/work/tasks/'+d.id+'/status',{method:'PATCH',headers:{'Content-Type':'application/json',Accept:'application/json','X-CSRF-TOKEN':$('input[name=_token]').value},body:JSON.stringify({status:'done'})})
+    fetch('/admin/work/tasks/'+d.id+'/status',{method:'PATCH',headers:{'Content-Type':'application/json',Accept:'application/json','X-CSRF-TOKEN':A.token()},body:JSON.stringify({status:'done'})})
       .then(function(r){if(!r.ok)throw 0;return load()}).catch(function(){b.disabled=false;$('#dash-error').hidden=false});
   }
 
@@ -131,7 +137,7 @@
 
   /* The site is up when this browser gets an answer from it, and this is how long that took */
   function ping(){
-    var t=performance.now(),b=$('#site-badge');
+    var t=performance.now(),b=$('#site-badge');if(!b)return;
     fetch('/robots.txt?ping='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;b.className='badge badge-ok';b.textContent='Online';$('#site-ms').textContent='Responds in '+Math.round(performance.now()-t)+' ms'}).catch(function(){b.className='badge badge-red';b.textContent='Not responding';$('#site-ms').textContent=''});
   }
   ping();setInterval(function(){if(!document.hidden)ping()},60000);

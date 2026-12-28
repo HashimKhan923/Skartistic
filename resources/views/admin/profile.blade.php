@@ -15,7 +15,7 @@
         </div>
         <div class="form-section" style="margin-bottom:0"><div class="form-section-title"><x-icon name="lock" :size="17"/> Change password</div>
             <div class="form-group"><label class="form-label" for="cp">Current password</label><input class="form-control" id="cp" type="password" name="current_password" autocomplete="current-password"><div class="form-hint">Needed only to change your email or password.</div></div>
-            <div class="form-grid"><div class="form-group" style="margin:0"><label class="form-label" for="np">New password</label><input class="form-control" id="np" type="password" name="password" minlength="8" autocomplete="new-password"></div>
+            <div class="form-grid"><div class="form-group" style="margin:0"><label class="form-label" for="np">New password</label><input class="form-control" id="np" type="password" name="password" minlength="10" autocomplete="new-password"><div class="form-hint">At least 10 characters, with letters and numbers.</div></div>
             <div class="form-group" style="margin:0"><label class="form-label" for="np2">Repeat new password</label><input class="form-control" id="np2" type="password" name="password_confirmation" autocomplete="new-password"></div></div></div>
     </div>
     <div class="card-footer"><button class="btn btn-primary"><x-icon name="save" :size="16"/> Save profile</button></div>

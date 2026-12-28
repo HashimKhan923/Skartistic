@@ -25,15 +25,15 @@
 @section('content')
 <nav class="quick" aria-label="Quick actions">
     @foreach([
-        ['Create Invoice', 'receipt', route('admin.documents.create', 'invoice')],
-        ['Create Quotation', 'calculator', route('admin.documents.create', 'quotation')],
-        ['Create Proposal', 'file-text', route('admin.documents.create', 'proposal')],
-        ['Add Client', 'user-plus', route('admin.work.create', 'clients')],
-        ['Create Project', 'folder', route('admin.work.create', 'projects')],
-        ['Add Task', 'check-square', route('admin.work.create', 'tasks')],
-        ['Manage Website', 'globe', route('admin.pages.index')],
-    ] as [$label, $icon, $url])
-    <a href="{{ $url }}"><x-icon :name="$icon" :size="17"/> {{ $label }}</a>
+        ['Create Invoice', 'receipt', route('admin.documents.create', 'invoice'), ['invoice.create', 'invoice.sensitive']],
+        ['Create Quotation', 'calculator', route('admin.documents.create', 'quotation'), ['quotation.create', 'quotation.sensitive']],
+        ['Create Proposal', 'file-text', route('admin.documents.create', 'proposal'), ['proposal.create', 'proposal.sensitive']],
+        ['Add Client', 'user-plus', route('admin.work.create', 'clients'), ['clients.create']],
+        ['Create Project', 'folder', route('admin.work.create', 'projects'), ['projects.create']],
+        ['Add Task', 'check-square', route('admin.work.create', 'tasks'), ['tasks.create']],
+        ['Manage Website', 'globe', route('admin.pages.index'), ['pages.view']],
+    ] as [$label, $icon, $url, $needs])
+    @can($needs[0]) @can($needs[1] ?? $needs[0])<a href="{{ $url }}"><x-icon :name="$icon" :size="17"/> {{ $label }}</a>@endcan @endcan
     @endforeach
 </nav>
 
@@ -51,16 +51,18 @@
             ['quotations', 'Quotations', 'calculator', route('admin.documents.index', 'quotation')],
             ['unread', 'Unread messages', 'mail', route('admin.contacts.index')],
         ] as [$key, $label, $icon, $url])
+        @can(['clients' => 'clients', 'active' => 'projects', 'completed' => 'projects', 'tasks' => 'tasks', 'invoices' => 'invoice', 'unpaid' => 'invoice', 'quotations' => 'quotation', 'unread' => 'messages'][$key].'.view')
         <a href="{{ $url }}" class="kpi">
             <span class="kpi-ico"><x-icon :name="$icon" :size="20"/></span>
             <span class="kpi-n" data-stat="{{ $key }}">{{ number_format($initial['stats'][$key]) }}</span>
             <span class="kpi-l">{{ $label }}</span>
             <x-icon name="arrow-up-right" :size="15" class="kpi-go"/>
         </a>
+        @endcan
         @endforeach
     </section>
 
-    <div class="filterbar">
+    <div class="filterbar" @if(! $initial['analytics'] && $initial['money'] === null) hidden @endif>
         <div class="seg" role="group" aria-label="Date range" id="range">
             @foreach(['7d' => '7 days', '30d' => '30 days', '90d' => '90 days', '12m' => '12 months', 'custom' => 'Custom'] as $key => $label)
             <button type="button" data-range="{{ $key }}" aria-pressed="{{ $key === '30d' ? 'true' : 'false' }}">{{ $label }}</button>
@@ -76,47 +78,61 @@
     </div>
 
     <div class="dash-main">
+        @if($initial['analytics'])
         <section class="panel span2">
             <header><h2><x-icon name="chart" :size="19"/> Website analytics</h2><a href="{{ route('admin.analytics') }}">View all</a></header>
             <div class="metrics" id="metrics"></div>
             <div class="chart" id="views-chart"></div>
         </section>
+        @endif
+        @if($initial['activity'] !== null)
         <section class="panel">
             <header><h2><x-icon name="activity" :size="19"/> Recent activity</h2></header>
             <div id="activity" class="feed"></div>
         </section>
+        @endif
 
+        @if($initial['money'] !== null)
         <section class="panel span2">
             <header><h2><x-icon name="wallet" :size="19"/> Financial overview</h2><div class="seg small" id="currency" role="group" aria-label="Currency"></div></header>
             <div id="money"></div>
         </section>
+        @endif
         <section class="panel">
             <header><h2><x-icon name="bell" :size="19"/> Notifications</h2></header>
             <div id="notes" class="feed"><div class="empty">Loading…</div></div>
         </section>
 
+        @if($initial['projects'] !== null)
         <section class="panel">
             <header><h2><x-icon name="folder" :size="19"/> Recent projects</h2><a href="{{ route('admin.work.index', 'projects') }}">View all</a></header>
             <div id="projects"></div>
         </section>
+        @endif
         <section class="panel">
-            <header><h2><x-icon name="calendar" :size="19"/> Deadlines</h2><a href="{{ route('admin.work.index', 'tasks') }}">View all</a></header>
+            <header><h2><x-icon name="calendar" :size="19"/> Deadlines</h2>@if(auth()->user()->allowed('tasks.view') || auth()->user()->allowed('projects.view'))<a href="{{ route('admin.work.index', auth()->user()->allowed('tasks.view') ? 'tasks' : 'projects') }}">View all</a>@endif</header>
             <div id="deadlines"></div>
         </section>
+        @if($initial['system'])
         <section class="panel">
             <header><h2><x-icon name="server" :size="19"/> System overview</h2><span class="badge" id="site-badge">Checking</span></header>
             <div class="site-line"><b>{{ parse_url(route('home'), PHP_URL_HOST) }}</b><span id="site-ms"></span></div>
             <ul class="checks" id="checks"></ul>
         </section>
+        @endif
 
+        @if($initial['analytics'])
         <section class="panel span2">
             <header><h2><x-icon name="trending" :size="19"/> Most visited pages</h2></header>
             <div id="top"></div>
         </section>
+        @endif
+        @if($initial['content'])
         <section class="panel">
             <header><h2><x-icon name="layers" :size="19"/> Published content</h2></header>
             <div id="content-list" class="rows"></div>
         </section>
+        @endif
     </div>
 </div>
 <script type="application/json" id="dash-data">{!! json_encode($initial, JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>

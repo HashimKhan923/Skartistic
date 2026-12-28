@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasFiles;
 use App\Models\Concerns\LogsActivity;
+use App\Models\Concerns\RecordAccess;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 class Project extends Model
 {
-    use LogsActivity;
+    use HasFiles, LogsActivity, RecordAccess;
 
     public const STATUSES = ['planned' => 'Planned', 'active' => 'Active', 'on_hold' => 'On hold', 'completed' => 'Completed'];
 
@@ -30,6 +33,21 @@ class Project extends Model
     public function tasks()
     {
         return $this->hasMany(Task::class);
+    }
+
+    public function documents()
+    {
+        return $this->hasMany(Document::class);
+    }
+
+    public function members()
+    {
+        return $this->belongsToMany(User::class);
+    }
+
+    protected function assignedTo(Builder $query, User $user): void
+    {
+        $query->whereHas('members', fn ($q) => $q->whereKey($user->id))->orWhereHas('tasks', fn ($q) => $q->where('assigned_to', $user->id));
     }
 
     /** Share of tasks done. Needs tasks_count and done_count loaded; null when there are no tasks. */

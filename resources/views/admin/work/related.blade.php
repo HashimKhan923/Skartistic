@@ -1,0 +1,33 @@
+{{-- Everything linked to this client or project --}}
+<div class="work-side">
+    @if($m === 'projects' && $record->client && $me->allowed('clients.view'))
+    <section class="card"><div class="card-head"><div class="card-title"><x-icon name="users"/> Client</div></div>
+        <a class="list-row" href="{{ route('admin.work.edit', ['clients', $record->client_id]) }}"><span class="grow"><b>{{ $record->client->name }}</b><small>{{ $record->client->company ?: 'Open client record' }}</small></span><x-icon name="chevron-right" :size="16"/></a></section>
+    @endif
+    @if($m === 'clients' && $me->allowed('projects.view'))
+    <section class="card"><div class="card-head"><div class="card-title"><x-icon name="folder"/> Projects</div>@can('projects.create')<a class="btn btn-ghost btn-sm" href="{{ route('admin.work.create', ['projects', 'client_id' => $record->id]) }}">Add project</a>@endcan</div>
+        @forelse($record->projects as $p)<a class="list-row" href="{{ route('admin.work.edit', ['projects', $p->id]) }}"><span class="grow"><b>{{ $p->name }}</b><small>{{ $p->deadline ? 'Due '.$p->deadline->format('j M Y') : 'No deadline' }}</small></span><span class="badge badge-yellow">{{ \App\Models\Project::STATUSES[$p->status] }}</span></a>@empty<div class="empty">No projects for this client yet.</div>@endforelse</section>
+    @endif
+    @if($m === 'projects' && $me->allowed('tasks.view'))
+    <section class="card"><div class="card-head"><div class="card-title"><x-icon name="check-square"/> Tasks</div>@can('tasks.create')<a class="btn btn-ghost btn-sm" href="{{ route('admin.work.create', ['tasks', 'project_id' => $record->id]) }}">Add task</a>@endcan</div>
+        @forelse($record->tasks as $t)<a class="list-row" href="{{ route('admin.work.edit', ['tasks', $t->id]) }}"><span class="grow"><b>{{ $t->title }}</b><small>{{ collect([$t->assignee?->name ?? 'Not assigned', $t->due_date ? 'Due '.$t->due_date->format('j M') : null])->filter()->implode(' · ') }}</small></span><span class="badge {{ $t->status === 'done' ? 'badge-ok' : 'badge-yellow' }}">{{ \App\Models\Task::STATUSES[$t->status] }}</span></a>@empty<div class="empty">No tasks yet.</div>@endforelse</section>
+    @endif
+    @php $types = collect(config('documents.types')); $seen = $types->keys()->filter(fn ($t) => $me->allowed("$t.view")); @endphp
+    @if($seen->isNotEmpty())
+    <section class="card"><div class="card-head"><div class="card-title"><x-icon name="receipt"/> Documents</div>@if($me->allowed('invoice.create') && $me->allowed('invoice.sensitive'))<a class="btn btn-ghost btn-sm" href="{{ route('admin.documents.create', ['invoice', ($m === 'clients' ? 'client' : 'project') => $record->id]) }}">New invoice</a>@endif</div>
+        @forelse($record->documents as $d)
+        @php $open = $me->allowed($d->type.'.sensitive'); @endphp
+        <a class="list-row" @if($open) href="{{ $d->activityUrl() }}" @endif><span class="grow"><b>{{ $d->number }}</b><small>{{ collect([$types[$d->type]['label'], $d->issue_date?->format('j M Y'), $open && $types[$d->type]['priced'] ? $d->currency.' '.number_format((float) $d->total, 2) : null])->filter()->implode(' · ') }}</small></span><span class="badge {{ $d->is_overdue ? 'badge-red' : 'badge-yellow' }}">{{ $d->is_overdue ? 'Overdue' : $types[$d->type]['statuses'][$d->status] }}</span></a>
+        @empty<div class="empty">No documents linked yet.</div>@endforelse</section>
+    @endif
+    <section class="card" id="files"><div class="card-head"><div class="card-title"><x-icon name="lock"/> Private files</div></div>
+        @forelse($record->files as $f)
+        <div class="list-row"><span class="grow"><b>{{ $f->name }}</b><small>{{ collect([config('access.file_categories.'.$f->category), $f->readable_size, $f->uploader?->name, $f->created_at->format('j M Y')])->filter()->implode(' · ') }}</small></span>
+            @can($m.'.download')<a class="icon-btn" href="{{ route('admin.files.download', $f) }}" data-no-curtain aria-label="Download {{ $f->name }}"><x-icon name="download" :size="16"/></a>@endcan
+            @can($m.'.delete')<form method="POST" action="{{ route('admin.files.destroy', $f) }}" data-confirm="Delete {{ $f->name }}? This cannot be undone.">@csrf @method('DELETE')<button class="icon-btn danger" aria-label="Delete {{ $f->name }}"><x-icon name="trash" :size="16"/></button></form>@endcan</div>
+        @empty<div class="empty">Contracts, briefs and other files kept here can only be opened by people with access to this {{ strtolower($meta['one']) }}.</div>@endforelse
+        @can($m.'.upload')<form class="card-footer file-add" method="POST" enctype="multipart/form-data" action="{{ route('admin.files.store', [Str::singular($m), $record->id]) }}">@csrf
+            <input class="form-control" type="file" name="file" required aria-label="File" accept="{{ collect(explode(',', config('access.file_types')))->map(fn ($e) => '.'.$e)->implode(',') }}">
+            <select class="form-control" name="category" aria-label="Kind of file">@foreach(config('access.file_categories') as $k => $l)<option value="{{ $k }}" @selected($k === 'other')>{{ $l }}</option>@endforeach</select>
+            <button class="btn btn-primary"><x-icon name="upload" :size="16"/> Upload</button></form>@endcan</section>
+</div>

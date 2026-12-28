@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use App\Models\User;
 use App\Models\Setting;
 use App\Models\Service;
@@ -24,9 +25,10 @@ class DatabaseSeeder extends Seeder
         User::create([
             'name'     => 'Admin',
             'email'    => 'admin@skartistic.com',
-            'password' => Hash::make('password'),
+            'password' => Hash::make($password = env('ADMIN_PASSWORD') ?: Str::password(18)),
             'role'     => 'admin',
-        ]);
+        ])->forceFill(['role_id' => \App\Models\Role::where('is_super', true)->value('id')])->save();
+        $this->command?->warn('Admin login: admin@skartistic.com / '.$password);
 
         // ================================================================
         // GENERAL SETTINGS
