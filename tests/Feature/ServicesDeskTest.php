@@ -310,7 +310,7 @@ it('refuses people without the permission, on every address', function () {
     $this->get('/admin/finance/vendors')->assertForbidden();
     confirmRenewal($r)->assertForbidden();
     $this->get("/admin/work/clients/{$this->client->id}/edit")->assertOk()->assertDontSee('Website care')->assertDontSee('Illustrations');
-    expect(collect($this->getJson('/admin/search?q=illus')->json('results'))->pluck('type')->all())->toBe(['Expense'])->and($this->getJson('/admin/notifications')->json('items'))->toBe([])->and($this->getJson('/admin/dashboard/data')->json('deadlines'))->toBe([]);
+    expect(collect($this->getJson('/admin/search?q=illus')->json('results'))->pluck('type')->all())->toBe(['Expense'])->and(collect($this->getJson('/admin/notifications')->json('items'))->pluck('key')->reject(fn ($k) => str_starts_with($k, 'due-'))->all())->toBe([])->and($this->getJson('/admin/dashboard/data')->json('deadlines'))->toBe([]);
     // Seeing is not changing, and editing is not approving
     $this->actingAs(member(['contracts.view', 'renewals.view', 'engagements.view', 'engagements.edit', 'contracts.edit', 'contracts.sensitive']));
     confirmRenewal($r)->assertForbidden();

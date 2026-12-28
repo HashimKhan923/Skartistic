@@ -6,6 +6,9 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#6655e7" id="meta-theme">
 <x-favicon/>
+<link rel="manifest" href="/admin-app.json">
+<link rel="apple-touch-icon" href="/img/app-192.png">
+<meta name="apple-mobile-web-app-title" content="SK Admin">
 <link rel="preload" href="{{ asset('fonts/inter-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{ \App\Support\Asset::url('css/inter.css') }}">
 <script>

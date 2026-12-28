@@ -65,6 +65,7 @@ class Icons
         'x' => '<path d="M6 6l12 12M18 6L6 18"/>',
         'arrow-right' => '<path d="M5 12h14M13 6l6 6-6 6"/>',
         'arrow-left' => '<path d="M19 12H5M11 6l-6 6 6 6"/>',
+        'archive' => '<rect x="3" y="4" width="18" height="4.500" rx="1.200"/><path d="M5 8.500V18a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.500M10 12.500h4"/>',
         'arrow-up-right' => '<path d="M7 17L17 7M8 7h9v9"/>',
         'chevron-down' => '<path d="M6 9l6 6 6-6"/>',
         'chevron-left' => '<path d="M15 6l-6 6 6 6"/>',

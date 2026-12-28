@@ -105,7 +105,7 @@
       row.append(el('span',{},[el('a',{href:d.url},[el('b',{text:d.title})]),el('small',{text:d.sub||d.kind})]),el('em',{class:'when '+w[0],style:'font-style:normal',text:w[1]}));
       return row;
     }),'Nothing due. Tasks, projects, renewals, outsourced work, bugs and releases with a date appear here.');
-    fill('checks',(data.system||[]).map(function(c){return el('li',{class:c.ok?'':'no'},[A.icon(c.ok?'check':'alert'),c.label,el('span',{text:c.note})])}),'');
+    fill('checks',(data.system||[]).map(function(c){return el('li',{class:c.ok===false?'no':''},[A.icon(c.ok?'check':c.ok===null?'clock':'alert'),c.label,el('span',{text:c.note})])}),'');
     fill('ops',(data.ops||[]).map(function(o){return el('a',{href:o.url},[o.label,el('b',{class:o.bad?'bad':'',text:typeof o.n==='number'?num(o.n):o.n})])}),'');
     fill('content-list',(data.content||[]).map(function(c){return el('a',{href:c.url},[c.label,el('b',{text:num(c.n)})])}),'');
   }
@@ -133,7 +133,7 @@
   setInterval(function(){if(!document.hidden)load()},45000);
   document.addEventListener('visibilitychange',function(){if(!document.hidden)load()});
   addEventListener('sk-notes',function(e){
-    fill('notes',e.detail.slice(0,6).map(function(i){return el('a',{class:'note '+i.tone,href:i.url},[el('span',{class:'note-ico'},[A.icon(i.icon)]),el('span',{},[el('b',{text:i.title}),i.sub&&el('small',{text:i.sub})]),el('time',{text:A.ago(i.at)})])}),'You are all caught up.');
+    fill('notes',e.detail.slice(0,6).map(function(i){return el('a',{class:'note '+i.tone+(i.read?'':' new'),href:i.url,onclick:function(){A.seen(i)}},[el('span',{class:'note-ico'},[A.icon(i.icon)]),el('span',{},[el('b',{text:i.title}),i.sub&&el('small',{text:i.sub})]),el('time',{text:A.ago(i.at)})])}),'You are all caught up.');
   });
 
   /* The site is up when this browser gets an answer from it, and this is how long that took */

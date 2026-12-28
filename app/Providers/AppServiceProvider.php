@@ -18,6 +18,8 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        \Illuminate\Pagination\Paginator::defaultView('admin.layouts.pages');
+        \Illuminate\Pagination\Paginator::defaultSimpleView('admin.layouts.pages');
         // Short names in the database instead of class names
         Relation::morphMap([
             'client' => Models\Client::class, 'project' => Models\Project::class, 'task' => Models\Task::class,
@@ -26,7 +28,7 @@ class AppServiceProvider extends ServiceProvider
             'ledger_account' => Models\LedgerAccount::class, 'compliance' => Models\ComplianceItem::class,
             'vendor' => Models\Vendor::class, 'contract' => Models\Contract::class, 'renewal' => Models\Renewal::class, 'engagement' => Models\Engagement::class,
             'bug' => Models\Bug::class, 'release' => Models\Release::class, 'deployment' => Models\Deployment::class, 'backup' => Models\Backup::class, 'backup_restore' => Models\BackupRestore::class, 'knowledge_item' => Models\KnowledgeItem::class,
-            'email_campaign' => Models\EmailCampaign::class, 'email_message' => Models\EmailMessage::class, 'contract_period' => Models\ContractPeriod::class,
+            'email_campaign' => Models\EmailCampaign::class, 'email_message' => Models\EmailMessage::class, 'contract_period' => Models\ContractPeriod::class, 'notify_rule' => Models\NotifyRule::class,
         ]);
 
         // @can('invoice.view') asks the same question as the middleware

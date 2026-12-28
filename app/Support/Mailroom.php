@@ -90,7 +90,7 @@ class Mailroom
             $next = EmailMessage::where('status', 'queued')->where(fn ($q) => $q->whereNull('next_at')->orWhere('next_at', '<=', now()))
                 ->where(fn ($q) => $q->where('account_id', $account->id)->when($main, fn ($w) => $w->orWhereNull('account_id')))
                 ->where(fn ($q) => $q->where('kind', '!=', 'campaign')->when($account->daily_limit - $account->sentSince(now()->subDay()) > $keep, fn ($w) => $w->orWhereIn('campaign_id', EmailCampaign::where('status', 'sending')->select('id'))))
-                ->orderByRaw("case kind when 'campaign' then 1 else 0 end")->orderBy('id')->first();
+                ->orderByRaw("case kind when 'campaign' then 2 when 'team' then 1 else 0 end")->orderBy('id')->first();
             // The claim is one statement, so two workers can never take the same email
             if (! $next) {
                 break;

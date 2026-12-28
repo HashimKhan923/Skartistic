@@ -14,8 +14,8 @@ Artisan::command('business:daily', function () {
 })->purpose('Create the contract invoices, repeating expenses and depreciation that are due');
 
 // These run inside the scheduler itself: the hosting account does not allow PHP to start other programs
-Schedule::call(fn () => \App\Support\Finance::catchUp())->name('business-daily')->everyFifteenMinutes()->withoutOverlapping();
-Schedule::call(fn () => \App\Support\Vault::runDue())->name('backups')->everyTenMinutes()->withoutOverlapping(120);
-Schedule::call(fn () => \App\Models\Presence::where('seen_at', '<', now()->subDays(config('ops.presence.keep_days')))->delete())->name('forget-old-presence')->dailyAt('04:00');
-Schedule::call(fn () => \App\Support\Mailroom::tick())->name('email-queue')->everyMinute()->withoutOverlapping(5);
+foreach (\App\Support\Jobs::all() as $name => [, $every, , $stuck]) {
+    $job = Schedule::call(fn () => \App\Support\Jobs::run($name))->name($name)->withoutOverlapping($stuck);
+    $every >= 1440 ? $job->dailyAt('04:00') : $job->cron($every === 1 ? '* * * * *' : "*/$every * * * *");
+}
 Schedule::call(fn () => \Illuminate\Support\Facades\Cache::forever('scheduler-seen', now()->timestamp))->name('heartbeat')->everyMinute();

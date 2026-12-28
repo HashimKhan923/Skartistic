@@ -1,0 +1,5 @@
+@if($paginator->hasPages())<nav class="pages" aria-label="Pages">
+    @if($paginator->onFirstPage())<span class="off" aria-hidden="true"><x-icon name="arrow-left" :size="16"/></span>@else<a href="{{ $paginator->previousPageUrl() }}" rel="prev" aria-label="Previous page"><x-icon name="arrow-left" :size="16"/></a>@endif
+    @foreach($elements ?? [] as $element)@if(is_string($element))<span class="off">…</span>@endif @if(is_array($element))@foreach($element as $page => $url)@if($page === $paginator->currentPage())<b aria-current="page">{{ $page }}</b>@else<a href="{{ $url }}" aria-label="Page {{ $page }}">{{ $page }}</a>@endif @endforeach @endif @endforeach
+    @if($paginator->hasMorePages())<a class="next" href="{{ $paginator->nextPageUrl() }}" rel="next" aria-label="Next page"><x-icon name="arrow-left" :size="16"/></a>@else<span class="off next" aria-hidden="true"><x-icon name="arrow-left" :size="16"/></span>@endif
+    @if(method_exists($paginator, 'total'))<small>{{ number_format($paginator->firstItem() ?? 0) }} to {{ number_format($paginator->lastItem() ?? 0) }} of {{ number_format($paginator->total()) }}</small>@endif</nav>@endif

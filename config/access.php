@@ -51,6 +51,7 @@ return [
         'access'     => ['label' => 'Team access and roles', 'group' => 'System', 'actions' => ['view', 'create', 'edit', 'settings'], 'hint' => 'Edit covers status, passwords, sessions and grants. Manage settings covers roles.'],
         'monitoring' => ['label' => 'Live team activity', 'group' => 'System', 'actions' => ['view'], 'hint' => 'Who has the dashboard open, on which device, and what they recently did'],
         'backups'    => ['label' => 'Backups', 'group' => 'System', 'actions' => ['view', 'create', 'edit', 'download', 'settings', 'approve'], 'hint' => 'A database backup holds everything, so give Download with care. Edit covers asking for a restoration, Approve covers allowing and running it.'],
+        'automation' => ['label' => 'Notification rules and system health', 'group' => 'System', 'actions' => ['view', 'settings'], 'hint' => 'View covers system health, the delivery log and alerts about the system. Manage settings covers the rules and running a job by hand. Rules never show anyone a record they may not open.'],
         'approvals'  => ['label' => 'Approvals', 'group' => 'System', 'actions' => ['approve', 'settings']],
         'audit'      => ['label' => 'Audit log', 'group' => 'System', 'actions' => ['view', 'export', 'sensitive'], 'hint' => 'Sensitive: the old and new values of each change'],
     ],
@@ -74,6 +75,7 @@ return [
         'releases.start' => 'releases.edit', 'releases.finish' => 'releases.edit', 'releases.back' => 'releases.approve', 'releases.*' => 'releases',
         'monitoring.*' => 'monitoring.view',
         'backups.download' => 'backups.download', 'backups.plans.*' => 'backups.settings', 'backups.restore' => 'backups.edit', 'backups.execute' => 'backups.approve', 'backups.run' => 'backups.create', 'backups.record' => 'backups.create', 'backups.check' => 'backups.create', 'backups.*' => 'backups.view',
+        'automation.health' => 'automation.view', 'automation.*' => 'automation.settings',
         'contacts.*' => 'messages', 'audit-leads.*' => 'messages',
         'announcements.*' => 'homepage', 'headings.*' => 'homepage', 'trust.*' => 'homepage', 'client-logos.*' => 'homepage', 'about' => 'homepage', 'about.*' => 'homepage',
         'pages.*' => 'pages', 'services.*' => 'pages', 'technologies.*' => 'pages',
@@ -88,7 +90,7 @@ return [
     ],
 
     // Open to every signed-in team member; each page shows only what that person may see
-    'open' => ['documents.first', 'dashboard', 'dashboard.data', 'pulse', 'notifications', 'search', 'profile', 'profile.*', 'logout', 'password.*', 'approvals.index', 'approvals.show', 'approvals.comment', 'approvals.decide', 'approvals.cancel', 'files.*'],
+    'open' => ['documents.first', 'dashboard', 'dashboard.data', 'pulse', 'notifications', 'notices.*', 'search', 'profile', 'profile.*', 'logout', 'password.*', 'approvals.index', 'approvals.show', 'approvals.comment', 'approvals.decide', 'approvals.cancel', 'files.*'],
 
     'starter_roles' => [
         'Super Admin' => ['super' => true, 'description' => 'Full control of everything'],

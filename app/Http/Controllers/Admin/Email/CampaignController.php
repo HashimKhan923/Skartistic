@@ -14,17 +14,17 @@ use App\Models\EmailTemplate;
 use App\Support\Approvals;
 use App\Support\Audit;
 use App\Support\Campaigns;
+use App\Support\Jobs;
 use App\Support\Mailroom;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Validation\Rule;
 
 class CampaignController extends Controller
 {
     public static function cron(): bool
     {
-        return ($seen = Cache::get('scheduler-seen')) && $seen > now()->subHour()->timestamp;
+        return Jobs::alive();
     }
 
     public function index(Request $request)

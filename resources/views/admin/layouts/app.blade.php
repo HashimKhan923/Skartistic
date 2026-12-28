@@ -26,6 +26,7 @@
     $menu = [
         'Main' => [
             ['Dashboard', 'grid', 'route' => 'admin.dashboard', 'is' => 'admin.dashboard'],
+            ['Notifications', 'bell', 'route' => 'admin.notices.index', 'is' => 'admin.notices.*'],
             ['View Website', 'globe', 'route' => 'home', 'is' => '-', 'new' => true],
         ],
         'Inbox' => [
@@ -107,6 +108,8 @@
             ['Media Library', 'image', 'route' => 'admin.media.index', 'is' => 'admin.media.*'],
         ],
         'Team & Security' => [
+            ['Notification Rules', 'sliders', 'route' => 'admin.automation.rules.index', 'is' => 'admin.automation.rules.*'],
+            ['System Health', 'server', 'route' => 'admin.automation.health', 'is' => 'admin.automation.health'],
             ['Team Access', 'users', 'route' => 'admin.access.users.index', 'is' => 'admin.access.*'],
             ['Approvals', 'shield', 'route' => 'admin.approvals.index', 'is' => 'admin.approvals.*', 'badge' => $waiting],
             ['Live Activity', 'activity', 'route' => 'admin.monitoring.index', 'is' => 'admin.monitoring.*'],
@@ -179,11 +182,12 @@
     </div>
     <div class="topbar-right">
         <button type="button" class="round-btn search-open" id="search-open" aria-label="Search"><x-icon name="search" :size="17" :stroke="2"/></button>
-        <div class="bell" id="bell" data-url="{{ route('admin.notifications') }}">
+        <div class="bell" id="bell" data-url="{{ route('admin.notifications') }}" data-notices="{{ route('admin.notices.index') }}">
             <button type="button" class="round-btn" id="bell-btn" aria-label="Notifications" aria-expanded="false"><x-icon name="bell" :size="18"/><span class="bell-dot" id="bell-dot" hidden></span></button>
             <div class="bell-panel" id="bell-panel" hidden data-lenis-prevent>
-                <div class="bell-head"><b>Notifications</b><button type="button" id="bell-read">Mark all as seen</button></div>
+                <div class="bell-head"><b>Notifications</b><button type="button" id="bell-read">Mark all as read</button></div>
                 <div class="bell-list" id="bell-list"><div class="bell-empty">Loading…</div></div>
+                <a class="bell-all" href="{{ route('admin.notices.index') }}">See all and settings</a>
             </div>
         </div>
         <button type="button" class="theme-btn" id="theme-btn" aria-label="Switch colour theme">

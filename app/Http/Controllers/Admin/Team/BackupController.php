@@ -11,7 +11,6 @@ use App\Support\Approvals;
 use App\Support\Audit;
 use App\Support\Vault;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Validation\Rule;
 
 class BackupController extends Controller
@@ -25,7 +24,7 @@ class BackupController extends Controller
         return view('admin.ops.backups', [
             'plans' => $plans, 'filters' => $f, 'used' => Vault::used(), 'limit' => Vault::limit(), 'problems' => Vault::problems(),
             'last' => Backup::where('kind', 'database')->where('status', 'success')->latest('started_at')->first(), 'next' => $plans->map->next->filter()->sort()->first(),
-            'cron' => ($seen = Cache::get('scheduler-seen')) && $seen > now()->subHour()->timestamp,
+            'cron' => \App\Support\Jobs::alive(),
             'backups' => Backup::with(['plan:id,name', 'creator:id,name'])->when($f['kind'] ?? null, fn ($q, $v) => $q->where('kind', $v))->when($f['status'] ?? null, fn ($q, $v) => $q->where('status', $v))->latest('started_at')->latest('id')->paginate(20)->withQueryString(),
             'restores' => BackupRestore::with(['backup', 'requester:id,name'])->latest('id')->limit(10)->get(),
         ]);

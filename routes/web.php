@@ -110,6 +110,28 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         Route::get('/dashboard/data', [DashboardController::class, 'data'])->name('dashboard.data');
         Route::get('/notifications', [DashboardController::class, 'notifications'])->name('notifications');
+        Route::prefix('notices')->name('notices.')->controller(\App\Http\Controllers\Admin\NoticeController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/latest', 'latest')->name('latest');
+            Route::post('/read', 'readAll')->name('read');
+            Route::put('/settings', 'settings')->name('settings');
+            Route::post('/device', 'device')->middleware('throttle:20,1,device')->name('device');
+            Route::delete('/device', 'dropDevice')->name('device.drop');
+            Route::post('/device/test', 'testDevice')->middleware('throttle:6,1,device-test')->name('device.test');
+            Route::put('/{notice}', 'change')->whereNumber('notice')->name('change');
+        });
+        Route::prefix('automation')->name('automation.')->controller(\App\Http\Controllers\Admin\AutomationController::class)->group(function () {
+            Route::get('/rules', 'index')->name('rules.index');
+            Route::get('/rules/create', 'create')->name('rules.create');
+            Route::post('/rules', 'store')->name('rules.store');
+            Route::get('/rules/{rule}/edit', 'edit')->whereNumber('rule')->name('rules.edit');
+            Route::put('/rules/{rule}', 'update')->whereNumber('rule')->name('rules.update');
+            Route::put('/rules/{rule}/toggle', 'toggle')->whereNumber('rule')->name('rules.toggle');
+            Route::delete('/rules/{rule}', 'destroy')->whereNumber('rule')->name('rules.destroy');
+            Route::get('/health', 'health')->name('health');
+            Route::post('/jobs/{job}', 'runJob')->middleware('throttle:10,1,jobs')->name('jobs.run');
+            Route::put('/sends/{send}/retry', 'retry')->whereNumber('send')->name('sends.retry');
+        });
         Route::get('/search', [DashboardController::class, 'search'])->name('search');
 
         // Profile

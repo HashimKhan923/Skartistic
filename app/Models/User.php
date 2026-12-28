@@ -54,6 +54,7 @@ class User extends Authenticatable
             'access_expires_at' => 'datetime',
             'last_login_at' => 'datetime',
             'must_change_password' => 'boolean',
+            'notify_mutes' => 'array',
         ];
     }
 

@@ -93,25 +93,26 @@
   });
   $('#search-open').addEventListener('click',function(){sbox.classList.add('open');sin.focus()});
 
-  /* ── Notifications: polled, and only counted until seen in this browser ── */
-  var bell=$('#bell'),bbtn=$('#bell-btn'),panel=$('#bell-panel'),dot=$('#bell-dot'),list=$('#bell-list'),items=[];
-  function seen(){return(store.get('sk-a-seen')||'').split(',')}
+  /* ── Notifications: polled. Read and archived are kept on the server, so they are the same on every device ── */
+  var bell=$('#bell'),bbtn=$('#bell-btn'),panel=$('#bell-panel'),dot=$('#bell-dot'),list=$('#bell-list'),items=[],unread=0,last=0;
+  function tell(path,data,method){var fd=new FormData();Object.keys(data).forEach(function(k){fd.append(k,data[k])});if(method)fd.append('_method',method);return fetch(bell.dataset.notices+path,{method:'POST',keepalive:true,headers:{Accept:'application/json','X-CSRF-TOKEN':token()},body:fd})}
+  function seen(i){if(!i.read){i.read=true;unread--;tell('/'+i.id,{do:'read'},'PUT').catch(function(){})}}
+  window.SKAdmin.seen=seen;
   function paintBell(){
-    var s=seen(),fresh=items.filter(function(i){return s.indexOf(i.key)<0});
-    dot.hidden=!fresh.length;dot.textContent=fresh.length>99?'99+':fresh.length;
-    bbtn.setAttribute('aria-label','Notifications'+(fresh.length?', '+fresh.length+' new':''));
+    dot.hidden=!unread;dot.textContent=unread>99?'99+':unread;$('#bell-read').hidden=!unread;
+    bbtn.setAttribute('aria-label','Notifications'+(unread?', '+unread+' unread':''));
     list.textContent='';
     if(!items.length)list.append(el('div',{class:'bell-empty',text:'You are all caught up.'}));
-    items.forEach(function(i){list.append(el('a',{class:'note '+i.tone+(s.indexOf(i.key)<0?' new':''),href:i.url},[el('span',{class:'note-ico'},[icon(i.icon)]),el('span',{},[el('b',{text:i.title}),i.sub&&el('small',{text:i.sub})]),el('time',{text:ago(i.at)})]))});
+    items.forEach(function(i){list.append(el('a',{class:'note '+i.tone+(i.read?'':' new'),href:i.url,onclick:function(){seen(i)}},[el('span',{class:'note-ico'},[icon(i.icon)]),el('span',{},[el('b',{text:i.title}),i.sub&&el('small',{text:i.sub})]),el('time',{text:ago(i.at)})]))});
     dispatchEvent(new CustomEvent('sk-notes',{detail:items}));
   }
   function loadBell(){
     if(document.hidden)return;
-    fetch(bell.dataset.url,{headers:{Accept:'application/json'}}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){items=d.items;paintBell()}).catch(function(){if(!items.length){list.textContent='';list.append(el('div',{class:'bell-empty',text:'Notifications could not be loaded. Trying again shortly.'}))}});
+    fetch(bell.dataset.url,{headers:{Accept:'application/json'}}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){items=d.items;unread=d.unread;last=d.last;paintBell()}).catch(function(){if(!items.length){list.textContent='';list.append(el('div',{class:'bell-empty',text:'Notifications could not be loaded. Trying again shortly.'}))}});
   }
   function openBell(o){panel.hidden=!o;bbtn.setAttribute('aria-expanded',o)}
   bbtn.addEventListener('click',function(){openBell(panel.hidden)});
-  $('#bell-read').addEventListener('click',function(){store.set('sk-a-seen',items.map(function(i){return i.key}).join(','));paintBell()});
+  $('#bell-read').addEventListener('click',function(){tell('/read',{last:last}).then(function(r){if(!r.ok)throw 0;loadBell()}).catch(loadBell)});
   document.addEventListener('click',function(e){if(!bell.contains(e.target))openBell(false);if(!sbox.contains(e.target)&&!e.target.closest('#search-open'))closeSearch()});
   document.addEventListener('keydown',function(e){if(e.key==='Escape')openBell(false)});
   loadBell();setInterval(loadBell,60000);document.addEventListener('visibilitychange',loadBell);

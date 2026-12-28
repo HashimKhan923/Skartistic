@@ -590,13 +590,16 @@ class Finance
     }
 
     /** Catches up when a finance or services page opens, so nothing is missed while the server has no scheduled job. */
-    public static function catchUp(): void
+    public static function catchUp(bool $throw = false): void
     {
         if (Cache::add('finance-daily:'.today()->toDateString(), 1, now()->addDay())) {
             try {
                 self::daily();
             } catch (\Throwable $e) {
                 Cache::forget('finance-daily:'.today()->toDateString());
+                if ($throw) {
+                    throw $e;
+                }
                 report($e);
             }
         }

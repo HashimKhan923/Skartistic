@@ -1,0 +1,1 @@
+<div class="kb-checks form-group">@foreach($all as $x)<label class="form-check"><input type="checkbox" name="{{ $name }}[]" value="{{ $x->id }}" @checked(in_array($x->id, $on))> <span>{{ $x->name }}</span></label>@endforeach</div>
